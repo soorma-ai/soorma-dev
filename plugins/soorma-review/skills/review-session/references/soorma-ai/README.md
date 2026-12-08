@@ -12,7 +12,7 @@ particular to soorma.ai's repositories; the procedure itself is in the skill's `
 | [contracts-and-tags.md](contracts-and-tags.md) | Contract tags, `+core.N` revisions, how a consumer re-pins, and PRD tags |
 | [methodology.md](methodology.md) | Where AI-PRD and AI-DLC are defined, at pinned commits, and what to watch in their sessions |
 | [harness.md](harness.md) | The soorma harness in soorma-ccw: how it reads the skill's markers, and the clauses its blocks carry |
-| [hazard-evidence.md](hazard-evidence.md) | The soorma-ai incidents behind each hazard |
+| [hazard-evidence.md](hazard-evidence.md) | The soorma-ai incidents behind each hazard and each review check |
 
 **Access:** soorma-prd, soorma-aidlc and soorma-ccw are private. Links into them are marked
 *(access-required)* and open only for members of the soorma-ai organisation.

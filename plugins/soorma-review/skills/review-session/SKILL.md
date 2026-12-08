@@ -147,6 +147,10 @@ before you check a claim about them or carry a decision from them to the human (
 Check one identifier from each new entry in the generator's records (a timestamp, a SHA, a run
 ID) against the output of the command that produced it (hazard 27).
 
+For a design or code stage, also run the checks in
+[references/review-checks.md](references/review-checks.md) that apply. Each found a defect that
+the generator's own tests passed.
+
 ### 4. Report
 
 Keep it short and lead with the verdict. The report comes before every question you put to the
@@ -157,9 +161,12 @@ question then summarises it so it stands alone. In order:
    `VERDICT: blocked`, with nothing else on it. The next line says, in one or two sentences, why
    and what happens next.
 2. **What I checked**, as bullets with the evidence: commit SHAs, run IDs, PR states.
-3. **Problems**, each with the fix you want. Put a `CONCERN:` line before a problem only when
-   the human must look at it before the generator goes on, never for a risk already accepted or
-   a choice that was the generator's to make.
+3. **Problems**, each with the fix you want, sorted. *Fix now* what is critical to the
+   milestone, cheap (a round or less), or would let something run unguarded with no one seeing
+   it. *Record for later* the rest, as a residual risk or a later item with its seam. Deferring
+   polish is fine; deferring safety by failing open is not. Put a `CONCERN:` line before a
+   problem only when the human must look at it before the generator goes on, never for a risk
+   already accepted or a choice that was the generator's to make.
 4. **Decisions for the human**, each with your recommendation and why. Where the generator
    has recommended, set yours beside its and say where they differ. It read everything the
    work depends on; you read selectively, to check claims, which suits checking and not
@@ -423,6 +430,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 - [references/hazards.md](references/hazards.md): each hazard's lesson, why it matters, and generic evidence.
 - [references/markers.md](references/markers.md): the fixed lines of a report, a block, and a merge or tag question.
 - [references/block-clauses.md](references/block-clauses.md): the standing clauses of a block that drives design or code work.
+- [references/review-checks.md](references/review-checks.md): checks for design and code stages, each with the defect it found.
 - [references/transcripts-claude-code.md](references/transcripts-claude-code.md): where Claude Code keeps transcripts and how to read them.
 - `references/<project>/`: one project's specifics, starting from its `README.md`.
 - `scripts/extract_turns.py`, `scripts/closing_keywords.py`, `scripts/wait_for_checks.sh`: run them; they don't need reading first.
