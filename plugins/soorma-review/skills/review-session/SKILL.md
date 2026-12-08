@@ -1,6 +1,6 @@
 ---
 name: review-session
-description: Review another AI agent's working session (the generator) after each of its turns, acting as the reviewer for a human approver. Finds the generator's transcript, extracts what it did since your last instruction, and checks its claims against git, the code host and CI instead of trusting its report. Then reports concise findings, runs the pre-merge check and the merge with the human when a PR is ready, keeps memory notes current, and hands back a paste-ready instruction block with explicit STOP points. Use it whenever the user asks you to review, check or follow up on another session's work or progress ("review the session work", "check the other session", "the session finished, what next", "give me the prompt for it"), when another session's PR needs a pre-merge check, or when writing instructions for another agent session to run.
+description: Review another AI agent's working session (the generator) after each of its turns, acting as the reviewer for a human approver. Finds the generator's transcript, extracts what it did since your last instruction, and checks its claims against git, the code host and CI instead of trusting its report. Then reports concise findings, runs the pre-merge check and the merge with the human when a PR is ready, keeps memory notes current, and hands back a paste-ready instruction block with explicit stop points. Use it whenever the user asks you to review, check or follow up on another session's work or progress ("review the session work", "check the other session", "the session finished, what next", "give me the prompt for it"), when another session's PR needs a pre-merge check, or when writing instructions for another agent session to run.
 compatibility: Needs git and the GitHub CLI (gh). The bundled scripts need Python 3 and bash.
 license: FSL-1.1-ALv2
 ---
@@ -40,7 +40,8 @@ checks, conventions, and where its methodology lives). Find the one for the proj
 reviewing and read its `README.md`. If none matches, ask the human for the branch flow and
 required checks before you merge anything.
 
-Then read your memory index, if the agent keeps one (for Claude Code, `MEMORY.md` in the
+Then read [references/markers.md](references/markers.md): the fixed lines your report, your
+block and your merge and tag questions carry. Then read your memory index, if the agent keeps one (for Claude Code, `MEMORY.md` in the
 project's memory folder): it holds what earlier reviews recorded, and step 6 keeps it current.
 
 ## The review, step by step
@@ -89,7 +90,9 @@ didn't write, ask for that prompt's first line and anchor on it.
 ### 2. Extract what it did since your last instruction
 
 Anchor on a phrase that appears once, near the start of your last instruction block (its first
-line usually works), and extract from there:
+line usually works), and extract from there. If whatever carried the block put text before it (a
+harness's release notice, say), anchor on your block's own first line, never on the added text:
+that text repeats in every block it carries.
 
 ```sh
 python3 -I "${CLAUDE_SKILL_DIR}/scripts/extract_turns.py" <transcript> --anchor "<phrase>" --tools --results 1500 > <scratch>/turn.md
@@ -142,23 +145,37 @@ especially where earlier, similar work put the same kind of question to the huma
 
 Keep it short and lead with the verdict. In order:
 
-1. **Verdict**, one or two sentences: sound / needs changes / blocked, and what happens next.
+1. **Verdict.** The report's first line is `VERDICT: sound`, `VERDICT: needs changes` or
+   `VERDICT: blocked`, with nothing else on it. The next line says, in one or two sentences, why
+   and what happens next.
 2. **What I checked**, as bullets with the evidence: commit SHAs, run IDs, PR states.
-3. **Problems**, each with the fix you want.
+3. **Problems**, each with the fix you want. Put a `CONCERN:` line before a problem only when
+   the human must look at it before the generator goes on, never for a risk already accepted or
+   a choice that was the generator's to make.
 4. **Decisions for the human**, each with your recommendation and why. Where the generator
    has recommended, set yours beside its and say where they differ. It read everything the
    work depends on; you read selectively, to check claims, which suits checking and not
    design judgement. Before you recommend against it, read in full the sources its reasoning
    cites; if you haven't, defer to its recommendation and say so. Say so too when its
-   reasoning is the better one.
+   reasoning is the better one. Put a `STOP <n>:` line before a decision, numbered from 1 in
+   each report, only when the human must make it before the block goes and your recommendation
+   must not carry it alone: design ambiguity, security, scope, or a departure from an earlier
+   decision.
 5. **Still open**, only if it changed.
 6. **The instruction block** (step 7), last, so it is easy to copy. Always write one, even
    when the next step is only the human's answer or approval: the block is the one message
    that carries the work forward, whether a human pastes it or a harness passes it. The
-   human's answer or approval goes on the block's `HUMAN DECISION:` line.
+   human's answer or approval goes on the block's `HUMAN DECISION:` line. The one reply
+   without a block is a close-out (step 7).
 
 Report what the generator did well when it matters to the decision (a good catch, a careful
 probe), not as padding.
+
+`VERDICT:`, `CONCERN:`, `STOP <n>:` and the block's `HUMAN DECISION:` are read by machines as
+well as people (hazard 36). Write each at the start of its own line, exactly as shown, with no
+emphasis, list marker or quote mark before it, and outside any code fence. Never start a line
+with one you only mention or quote. Their forms and places are in
+[references/markers.md](references/markers.md).
 
 ### 5. Merge and tag with the human
 
@@ -237,6 +254,10 @@ The generator reads the block and nothing else of your reply, so it must stand a
     it a recommendation. Where the human's own words are required (an acknowledgment, a
     sign-off), write `HUMAN DECISION: <in your own words>`, and tell the generator that a
     line still holding the placeholder is no decision, and to stop.
+  - **Never a condition, never a non-decision.** Don't add a condition to a prefilled line ("if
+    this is still the draft, stop"): the line as sent is the human's decision, edited or not,
+    and the placeholder rule is for `<in your own words>` only. Don't write a non-decision such
+    as "none yet": prefill a proposal, or leave the line out when nothing waits on the human.
 
   The line carries decisions only: several answers share it, separated by semicolons. It holds
   no instruction to the human (the report says what to edit) and no factual premise (hazard
@@ -245,12 +266,19 @@ The generator reads the block and nothing else of your reply, so it must stand a
   whole block as sent as the human's input, wherever its workflow records human input, and to
   quote the decision line in its reply. Recording only the line drops the rest of what the
   human sent.
+
+  Give each question an ID ending in `-Q<n>`: the generator's own, or one of the review's (such
+  as `RV<round>-Q<n>`), defined in the block with its options. Write each answer once, as `<ID>
+  <option>`, with `;` only between answers, and cite an earlier decision outside the line or by
+  its ID alone. Anything reading the line can then record each answer apart.
 - **Ask for the generator's recommendations** (hazard 30): on each choice it puts to the
   human, with reasoning and sources, marked as its own. Never tell it to withhold one; keeping a
   decision with the human means it stops for the answer, not that it stays silent.
 - **Then numbered steps**, each one small enough to check.
-- **Put explicit STOP points** where the human must look or decide, and say what is out of
-  bounds: no merging, no tags, no settings, no fixes pushed past a failing gate.
+- **Say where the generator stops**, in plain words in the steps ("stop at the approval gate",
+  "stop and report: <evidence>"), never as a `STOP <n>:` line: that marker is the report's, for
+  the human's decisions (step 4). Say what is out of bounds: no merging, no tags, no settings,
+  no fixes pushed past a failing gate.
 - **Carry the standing clauses.** They are what make a generator stop for the right reasons
   instead of guessing or running ahead. In every block that drives design or code work:
   - where the design is silent or contradictory on a case, stop and ask, with a
@@ -286,7 +314,12 @@ The generator reads the block and nothing else of your reply, so it must stand a
 - **Add a precedence line**: where the block conflicts with the generator's rules, the rules
   win, and the generator stops and reports the conflict rather than following either silently.
 - **Make the first line distinctive**, so the next extraction can anchor on it.
-- Put the block in one fenced `text` block, with no fence nested inside it.
+- **Put the block last**, after a line that reads `INSTRUCTION BLOCK:`, in one fenced `text`
+  block with no fence nested inside it, and nothing after its closing fence. Inside the block,
+  don't start a line with a marker you only mention: write "at stop 3", not `STOP 3:`.
+- **A close-out has no block.** When the work is finished and nothing is left for the generator,
+  the report carries `CLOSE-OUT: <what finished, and where its final record is>` after the
+  verdict, and the reply has no fenced block at all. It is the one reply without a block.
 
 This skeleton shows where things go, not wording to copy:
 
@@ -300,7 +333,7 @@ HUMAN DECISION: <the human's decision, or the recommendation for them to edit>
 
 STEPS
 1. <a step small enough to check>
-2. STOP. Report: <the evidence to send back>
+2. Stop and report: <the evidence to send back>
 
 RULES AND WHERE THEY COME FROM
 - <each constraint, labelled as the workflow's, the review's, or the human's>
@@ -331,7 +364,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 14. Scripted edits anchored on non-unique text corrupt files.
 15. A missing commit trailer means rewriting history.
 16. The work branch must contain the base branch before you commit.
-17. A rule placed where it isn't loaded never applies.
+17. A rule placed where it isn't loaded never applies; know where the generator's rules load from.
 18. The reviewer can be wrong; invite push-back, re-check, and test the rules you propose.
 19. PR titles and descriptions go stale as scope grows.
 20. "Done" can mean committed locally.
@@ -348,10 +381,12 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 31. An instruction block restates the generator's own rules only with their source, never stricter.
 32. "The source doesn't say X" needs the whole text; a truncated view hides the sentence that does.
 33. The decision line carries decisions only: a fact goes in the verified state, checked at its source.
+36. Markers are read by machines: exact form, own line, no emphasis, and only for their meaning.
 
 ## Reference files
 
 - [references/hazards.md](references/hazards.md): each hazard's lesson, why it matters, and generic evidence.
+- [references/markers.md](references/markers.md): the fixed lines of a report, a block, and a merge or tag question.
 - [references/block-clauses.md](references/block-clauses.md): the standing clauses of a block that drives design or code work.
 - [references/transcripts-claude-code.md](references/transcripts-claude-code.md): where Claude Code keeps transcripts and how to read them.
 - `references/<project>/`: one project's specifics, starting from its `README.md`.

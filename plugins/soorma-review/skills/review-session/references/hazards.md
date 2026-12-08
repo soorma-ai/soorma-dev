@@ -41,6 +41,7 @@ project records them, are in that project's reference folder.
 31. [Instruction blocks that reword the workflow's rules](#31-instruction-blocks-that-reword-the-workflows-rules)
 32. [Truncated views and negative claims](#32-truncated-views-and-negative-claims)
 33. [Facts in the decision line](#33-facts-in-the-decision-line)
+36. [Markers are read by machines](#36-markers-are-read-by-machines)
 
 ## 1. Closing keywords
 
@@ -94,11 +95,14 @@ and reports nothing wrong, a revision string is silently mangled.
 
 **Do:** run scripts with `bash` explicitly, read multiple values with
 `read -r a b <<< "$line"`, brace every variable that is followed by `:` or text, and don't
-name a variable `path`. macOS ships bash 3: no associative arrays.
+name a variable `path`. macOS ships bash 3: no associative arrays. Print separators that don't
+start with `=` (`echo ----`): a gate that parses commands before they run may hold one it can't
+read, and holds the rest of the command with it.
 
 **Evidence:** a CI wait loop timed out after 25 minutes with every check finished; a link
 check passed a whole file list as one argument and read nothing; `===` separators failed in the
-reviewer's own commands more than a dozen times.
+reviewer's own commands more than a dozen times. Later, a harness's command gate couldn't parse
+a reviewer's `echo ======` and held the whole command for the human.
 
 ## 4. A refused command is a stop
 
@@ -294,10 +298,15 @@ had to be re-synced.
 enabled" is never read when the module is off.
 
 **Do:** for any change to rules or instructions, trace the loading path: which file is always
-loaded, which only on opt-in, which at a later stage.
+loaded, which only on opt-in, which at a later stage. The same goes for your blocks: before you
+write a precondition about the generator's setup ("stop if the rules are missing"), check where
+its workflow actually loads them from, which may be a different folder from the repository it
+works in.
 
 **Evidence:** a planned closing-keyword rule was first placed in an opt-in extension; it was
-moved to a file every session loads.
+moved to a file every session loads. Later, a reviewer's opening block told the generator to
+stop if the workflow's rule files were missing from the target repository; they lived in the
+generator's own workflow folder, so it stopped for nothing.
 
 ## 18. The reviewer can be wrong
 
@@ -416,8 +425,10 @@ starts with the exact marker `HUMAN DECISION:` (SKILL.md step 7). Where the huma
 write their decision there, in their words where they gave them. For an open choice, ask the
 human first, or prefill the line with your recommendation for the human to edit before
 sending; where the human's own words are required, leave a placeholder, which the generator
-treats as no decision. The line as sent is the human's decision; your report still calls a
-prefill a recommendation. Have the generator record the whole block as sent as the human's
+treats as no decision. The line as sent is the human's decision, edited or not; your report
+still calls a prefill a recommendation. So a prefilled line carries no condition of its own ("if
+this is unchanged, treat it as a draft and stop"), and the line never holds a non-decision such
+as "none yet". Have the generator record the whole block as sent as the human's
 input, not only the line, and stop for the answer wherever the block has no decision line for
 it.
 
@@ -428,7 +439,11 @@ line that is the human's to fill. Its text is the marker alone: words added to i
 **Evidence:** a trial review's instruction block listed two fixes under the human's decisions,
 to be made before the merge, when the human had not yet decided anything. Later, in one day,
 reviewers wrote the decision line's marker in two different forms, and one was split across
-a line break by wrapping, so nothing reading the blocks could find the line reliably.
+a line break by wrapping, so nothing reading the blocks could find the line reliably. In an
+autonomous trial, a reviewer added "if this line is still exactly this text, treat it as a
+draft and stop" to its prefilled answers, so a human release without edits would have stopped
+the generator; another opening block's line said "none yet", which a router read as a
+placeholder.
 
 ## 27. Predicted identifiers
 
@@ -573,3 +588,33 @@ governs what you prefill; the human may still give reasons in their own words.
 credentials, taken from the library's README. The library's code had a mode the README didn't
 mention. The generator caught it, recorded the human's words unchanged, and held the point
 open for another round.
+
+## 36. Markers are read by machines
+
+**Lesson:** the report's `VERDICT:`, `CONCERN:` and `STOP <n>:` lines, and the block's
+`HUMAN DECISION:`, `INSTRUCTION BLOCK:` and `CLOSE-OUT:` lines, are read by whatever carries the
+work, a human or a harness. A reader finds them only in their exact form, on a line of their
+own, in their place. Each also carries one meaning, and the reader acts on that meaning.
+
+**Why:** a marker a reader can't find is a fact it doesn't have: a verdict hidden by bold type
+reads as no verdict, and the block pauses for a human for no reason. A marker used for something
+else is worse: a `CONCERN:` written about a risk already accepted, or a `STOP <n>:` written for
+the generator's own next gate, tells the reader the human must act when nothing waits on them.
+And a marker line that only quotes or mentions one (a quoted report, a list of earlier stops)
+counts as a new one.
+
+**Do:** write each marker exactly as [markers.md](markers.md) gives it: at the start of its own
+line, with no emphasis, list marker, indent or quote mark before it, outside code fences, and
+the verdict's value alone on its line. Put each where markers.md says. Use `CONCERN:` only for
+what the human must look at before the generator goes on, and `STOP <n>:` only for a decision
+the human must make before the block goes; name the generator's own stops in plain words in the
+steps. Never start a line with a marker you only mention or quote.
+
+**Evidence:** in an autonomous trial a router read the reviewer's facts from its replies. The
+reviewer raised a concern about choices it had already called the generator's to make, and the
+block paused. It wrote `STOP` both for the human's decisions and for the generator's next
+approval gate, and the router counted both as open. It put its marker lines after the fenced
+block, where the harness then didn't look, and inside numbered steps. It wrote its verdict with a
+sentence after it, which the parser first read as unrecognised, and later in bold, which hid it.
+What worked, and should stay: the stops raised for security and design questions reached the
+human for the right reason.
