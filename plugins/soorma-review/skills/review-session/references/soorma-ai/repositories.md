@@ -24,7 +24,9 @@ organisation profile) follow the same branch flow.
   human's confirmation. `dev` is never deleted.
 - **Tags** (contract and PRD tags) are created from the review side too, each only on the
   human's confirmation of that tag, and pushed alone. See [contracts-and-tags.md](contracts-and-tags.md).
-- **After a merge**, `dev` is fast-forwarded to the merge commit and pushed.
+- **After a merge**, `dev` is fast-forwarded to the merge commit and pushed: the first step of
+  the block written after the merge (`git merge --ff-only origin/main`), never a merge commit
+  (hazard 16).
 - **A docs-only commit left on `dev`** after a merge (an initiative's close-out record, say)
   rides with that repository's next PR; it doesn't need a PR of its own.
 - **`cla-signatures`** (soorma-core, soorma-dev) is the CLA signature store. It diverges from

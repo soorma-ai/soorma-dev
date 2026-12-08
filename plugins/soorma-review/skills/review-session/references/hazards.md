@@ -41,6 +41,7 @@ project records them, are in that project's reference folder.
 31. [Instruction blocks that reword the workflow's rules](#31-instruction-blocks-that-reword-the-workflows-rules)
 32. [Truncated views and negative claims](#32-truncated-views-and-negative-claims)
 33. [Facts in the decision line](#33-facts-in-the-decision-line)
+35. [A block's steps against its own limits](#35-a-blocks-steps-against-its-own-limits)
 36. [Markers are read by machines](#36-markers-are-read-by-machines)
 
 ## 1. Closing keywords
@@ -285,10 +286,17 @@ that branch must contain the default branch's head before new work starts.
 behind, and the next PR carries a confusing diff or a conflict.
 
 **Do:** before committing, fetch, and check that the work branch contains `origin/<default>`
-and matches its own remote. Fast-forward it after each merge.
+and matches its own remote. Fast-forward it after each merge: a merge commit on the default
+branch leaves the work branch one commit behind it. So a block written after a merge starts
+with the sync (fetch, `git merge --ff-only origin/<default>`, push, stop if it fails), and the
+next review checks `git merge-base --is-ancestor origin/<default> origin/<work branch>`. A
+lesson kept only in memory doesn't act; the step in the block does.
 
 **Evidence:** a PR merged from a feature branch left the work branch behind, and the branches
-had to be re-synced.
+had to be re-synced. Later, twice in one day, the block a reviewer wrote after a merge carried
+over "no merge into the work branch" from the blocks before it and had no sync step, so the
+generator's records commit landed on a branch without the merge commit. The second time, the
+lesson was already in the reviewer's memory.
 
 ## 17. Rules placed where they aren't loaded
 
@@ -588,6 +596,27 @@ governs what you prefill; the human may still give reasons in their own words.
 credentials, taken from the library's README. The library's code had a mode the README didn't
 mention. The generator caught it, recorded the human's words unchanged, and held the point
 open for another round.
+
+## 35. A block's steps against its own limits
+
+**Lesson:** a block's limits (the network calls it allows, the reads it forbids, its OUT OF
+BOUNDS list) are written with care, and often carried over from the block before. Its steps can
+then need something the limits rule out.
+
+**Why:** a careful generator follows both, can't, and stops: a round is lost. A less careful one
+picks one of them silently. Either way the conflict was in the block before it was sent.
+
+**Do:** before sending a block, walk each step through its limits: every network call, read and
+command the step needs is on the allowed list, and nothing under OUT OF BOUNDS forbids it. When
+you carry a limit over from an earlier block, check it still fits this round (after a merge,
+"no merge into the work branch" no longer does: hazard 16). When the evidence you want sits
+where the generator may not read, check it yourself and say so in the block.
+
+**Evidence:** after a merge, a block required the work branch to contain the base while ruling
+out merging into it, so the fast-forward step couldn't pass. A block's "only these code-host
+calls" left out the check waits its own steps needed. A block's network list left out the
+package registry its gate installs from. A block asked for session IDs that only the agent's own
+data folder held, while forbidding reads there. Each time the generator stopped, correctly.
 
 ## 36. Markers are read by machines
 

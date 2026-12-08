@@ -213,8 +213,10 @@ Tags, and agents with no structured question: [references/markers.md](references
 On confirmation, run each `COMMAND:` line exactly as written, and nothing else: a merge commit,
 keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote base branch, its
 tree is the tree CI tested when that matters (before a tag), and no issue closed that should
-not have. Only then tell the generator it is merged, quoting the merge commit. A generator told
-"merged" before the merge either records a false state or stops and costs a round trip.
+not have. Only then tell the generator it is merged, quoting the merge commit, in a block whose first
+step is the sync (step 7). A generator told "merged" before the merge either records a false
+state or stops and costs a round trip. At the next review, check that the work branch contains
+the base: `git merge-base --is-ancestor origin/<base> origin/<work branch>`.
 
 **Tags** belong to the human as merges do. Where the human has you create them, create each
 one only on the human's confirmation of that tag, asked in the fixed form, after the merge it
@@ -315,6 +317,14 @@ The generator reads the block and nothing else of your reply, so it must stand a
   stops after each group of its plan; recommend yes. The full set of clauses, with boundaries
   and the report list, is in [references/block-clauses.md](references/block-clauses.md): read
   it before the first block of a design or code stage.
+- **After a merge, start with the sync.** A block written after a merge has as its first step:
+  fetch, fast-forward the work branch to the base (`git merge --ff-only origin/<base>`), push
+  it, and stop if the fast-forward fails; never a merge commit. "No merge into the work branch"
+  belongs only in blocks written before a merge (hazard 16).
+- **Check the block against itself.** Walk each step through the block's own limits: every
+  network call, read and command a step needs is allowed, and nothing under OUT OF BOUNDS
+  forbids it. Evidence the generator can't reach within them is the review's to check, and the
+  block says so (hazard 35).
 - **Ask for evidence back**: commit SHAs, run IDs, `git ls-remote` output,
   `closingIssuesReferences`. Evidence requested is evidence you don't have to dig for.
 - **Don't predict identifiers.** Never state a PR number, run ID or SHA that doesn't exist
@@ -380,7 +390,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 13. A local gate narrower than CI ships failures CI finds first.
 14. Scripted edits anchored on non-unique text corrupt files.
 15. A missing commit trailer means rewriting history.
-16. The work branch must contain the base branch before you commit.
+16. The work branch must contain the base branch before you commit; after a merge, the next block starts with the fast-forward.
 17. A rule placed where it isn't loaded never applies; know where the generator's rules load from.
 18. The reviewer can be wrong; invite push-back, re-check, and test the rules you propose.
 19. PR titles and descriptions go stale as scope grows.
@@ -398,6 +408,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 31. An instruction block restates the generator's own rules only with their source, never stricter.
 32. "The source doesn't say X" needs the whole text; a truncated view hides the sentence that does.
 33. The decision line carries decisions only: a fact goes in the verified state, checked at its source.
+35. A block's steps must be possible under its own limits.
 36. Markers are read by machines: exact form, own line, no emphasis, and only for their meaning.
 
 ## Reference files
