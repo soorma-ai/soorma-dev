@@ -41,6 +41,7 @@ project records them, are in that project's reference folder.
 31. [Instruction blocks that reword the workflow's rules](#31-instruction-blocks-that-reword-the-workflows-rules)
 32. [Truncated views and negative claims](#32-truncated-views-and-negative-claims)
 33. [Facts in the decision line](#33-facts-in-the-decision-line)
+34. [Git-ignored isn't unreadable](#34-git-ignored-isnt-unreadable)
 35. [A block's steps against its own limits](#35-a-blocks-steps-against-its-own-limits)
 36. [Markers are read by machines](#36-markers-are-read-by-machines)
 
@@ -326,12 +327,19 @@ generator's own workflow folder, so it stopped for nothing.
 against the source, and say plainly when you were wrong. Re-check your own earlier claims when
 a later review depends on them. A rule or wording you propose for the generator's work gets
 the same test as the generator's own: walk it through the real cases before it goes in a block.
+That includes an option you write yourself for the human's menu: check it against the earlier
+rules it touches and against every value the data can hold, not just the case in front of you.
+When you rewrite a prompt the generator wrote, diff it against the original for every job the
+original's sentences did.
 
 **Evidence:** reviews cited a specification section by its title and missed a subsection; a
 generator spotted that an instruction contradicted a settled convention and asked instead of
 following it. A precedence rule the reviewer added to a methodology change failed its first
 walkthrough, raised three further gaps without changing any result, and was removed before
-merge.
+merge. Later, three options the reviewer wrote itself each cost a round: one made links
+clickable for every scheme, against two earlier rules; one matched a session's repository by a
+folder that every session had; and a rewritten opening prompt dropped the sentence that gave the
+agent its role.
 
 ## 19. Stale PR titles and descriptions
 
@@ -456,17 +464,23 @@ placeholder.
 ## 27. Predicted identifiers
 
 **Lesson:** an instruction never states an identifier that doesn't exist yet: a PR or issue
-number, a run ID, a commit SHA.
+number, a run ID, a commit SHA. And no record states one that was typed rather than copied:
+each timestamp, SHA and run ID in a log or report comes from the output of the command that
+produced it.
 
 **Why:** numbers are assigned when the thing is created, and anything else created first (a bot's
 PR, another session's issue) takes the number you guessed. The generator then waits on, checks,
 or comments on the wrong item.
 
 **Do:** say "the new PR" or "the commit you make", and ask for the identifier the command
-returns. Use that identifier from then on.
+returns. Use that identifier from then on. Have the generator take every timestamp from the
+clock's output and every SHA and run ID from the command that produced it, and check one
+identifier from each new record entry against its source.
 
 **Evidence:** an instruction for a follow-up named it by the PR number it expected to get, before
-the PR existed.
+the PR existed. Later, a generator wrote into its audit log a timestamp it hadn't taken from the
+clock, and on another day a run ID that the code host answered with "not found"; each time it
+appended a correction.
 
 ## 28. Claiming versus checking
 
@@ -596,6 +610,23 @@ governs what you prefill; the human may still give reasons in their own words.
 credentials, taken from the library's README. The library's code had a mode the README didn't
 mention. The generator caught it, recorded the human's words unchanged, and held the point
 open for another round.
+
+## 34. Git-ignored isn't unreadable
+
+**Lesson:** a workflow often keeps its session files out of git: question files, plans and their
+checkboxes. Git can't show them, but they are on disk.
+
+**Why:** a reviewer that checks only what git shows skips them, and then relays the generator's
+summary of a question file to the human instead of the file, or reports a checkbox as unticked
+from an editor's preview that hadn't refreshed after a script changed the file.
+
+**Do:** read session files on disk, at the path the workflow writes them, before you check a
+claim about them or carry a decision from them to the human. Find when a checkbox was ticked
+from the generator's tool calls in its transcript, not from a preview.
+
+**Evidence:** a reviewer skipped a design stage's question file because it was git-ignored, and
+relayed the generator's summary of its questions; the file was readable on disk. Earlier, an
+editor's preview still showed a plan step unticked after the file on disk had it ticked.
 
 ## 35. A block's steps against its own limits
 

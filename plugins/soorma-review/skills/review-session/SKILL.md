@@ -141,6 +141,12 @@ not the generator's workflow asks it to list them. For each, say whether it was 
 generator's to make or the human's, and put the human's under *Decisions for the human*,
 especially where earlier, similar work put the same kind of question to the human.
 
+Files the workflow keeps out of git, such as question files, plans and their checkboxes, are
+still on disk. Read them there, not through git, an editor's preview or the generator's summary,
+before you check a claim about them or carry a decision from them to the human (hazard 34).
+Check one identifier from each new entry in the generator's records (a timestamp, a SHA, a run
+ID) against the output of the command that produced it (hazard 27).
+
 ### 4. Report
 
 Keep it short and lead with the verdict. The report comes before every question you put to the
@@ -310,7 +316,8 @@ The generator reads the block and nothing else of your reply, so it must stand a
     passes;
   - a refused command is a stop, never retried in another form (hazard 4); a network timeout
     gets one logged retry of the same command, then a stop;
-  - every timestamp, SHA and run ID is copied from the output of the command that produced it;
+  - every timestamp, SHA and run ID is copied from the output of the command that produced it
+    (hazard 27);
   - the report lists anything decided without asking.
 
   On a code stage's first block, ask the human, on the decision line, whether the generator
@@ -327,9 +334,8 @@ The generator reads the block and nothing else of your reply, so it must stand a
   block says so (hazard 35).
 - **Ask for evidence back**: commit SHAs, run IDs, `git ls-remote` output,
   `closingIssuesReferences`. Evidence requested is evidence you don't have to dig for.
-- **Don't predict identifiers.** Never state a PR number, run ID or SHA that doesn't exist
-  yet: say "the new PR", and ask for the number the command returns. A guessed number is
-  wrong as soon as anything else is opened first, and the generator will use it.
+- **Don't predict identifiers** (hazard 27): say "the new PR", and ask for the number the
+  command returns.
 - **Separate claiming from checking** (hazard 28): the generator doesn't present another
   actor's action as its own work, but verifies that action's result itself.
 - **Say where each constraint comes from** (hazard 31). Read the stage's section of the
@@ -392,7 +398,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 15. A missing commit trailer means rewriting history.
 16. The work branch must contain the base branch before you commit; after a merge, the next block starts with the fast-forward.
 17. A rule placed where it isn't loaded never applies; know where the generator's rules load from.
-18. The reviewer can be wrong; invite push-back, re-check, and test the rules you propose.
+18. The reviewer can be wrong; invite push-back, re-check, and test the rules, options and rewritten prompts you propose.
 19. PR titles and descriptions go stale as scope grows.
 20. "Done" can mean committed locally.
 21. Local tool versions drift from the project's pins.
@@ -401,13 +407,14 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 24. Gate order: a PR that a later gate reviews stays open until that gate.
 25. Shared memory edited by more than one session.
 26. An instruction block states as decided only what the human decided, on its one `HUMAN DECISION:` line; an open choice is prefilled there for the human to edit.
-27. Don't predict identifiers: no PR number, run ID or SHA before it exists.
+27. Don't predict identifiers, and don't type them: each comes from the output of the command that made it.
 28. Separate claiming from checking: never claim another actor's action, always verify its result.
 29. Project state lives in the repositories, not in the skill or in memory.
 30. Keeping a decision with the human never means silencing the generator's recommendation; disagree only after reading its sources in full.
 31. An instruction block restates the generator's own rules only with their source, never stricter.
 32. "The source doesn't say X" needs the whole text; a truncated view hides the sentence that does.
 33. The decision line carries decisions only: a fact goes in the verified state, checked at its source.
+34. Git-ignored isn't unreadable: read question files, plans and checkboxes on disk.
 35. A block's steps must be possible under its own limits.
 36. Markers are read by machines: exact form, own line, no emphasis, and only for their meaning.
 

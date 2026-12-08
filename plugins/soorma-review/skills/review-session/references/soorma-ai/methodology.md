@@ -96,7 +96,8 @@ checks against it. The rules are in those sections; read them there.
   (hazard 24).
 - **Questions and plans:** answers are in question files and plans in `working/`, both
   git-ignored; the audit log is their only durable record. A *Deferred* question is registered
-  in `aidlc-state.md`.
+  in `aidlc-state.md`. Read the question files and the plan's checkboxes on disk at each stop,
+  not through git or an editor's preview (hazard 34).
 - **Gaps:** a question the approved PRDs leave open is classified, not answered silently. A
   specification gap is raised against soorma-prd and blocks or is worked around with the
   workaround recorded; a technology gap is decided and recorded. A question a consumed
