@@ -143,7 +143,9 @@ especially where earlier, similar work put the same kind of question to the huma
 
 ### 4. Report
 
-Keep it short and lead with the verdict. In order:
+Keep it short and lead with the verdict. The report comes before every question you put to the
+human (a merge, a tag, a stage gate, a choice between options), even when it is short; the
+question then summarises it so it stands alone. In order:
 
 1. **Verdict.** The report's first line is `VERDICT: sound`, `VERDICT: needs changes` or
    `VERDICT: blocked`, with nothing else on it. The next line says, in one or two sentences, why
@@ -179,8 +181,8 @@ with one you only mention or quote. Their forms and places are in
 
 ### 5. Merge and tag with the human
 
-When a PR is ready, run this checklist, show the result, and ask the human to confirm the merge.
-Each merge needs its own confirmation.
+When a PR is ready, run this checklist, report the result (step 4), and ask the human to confirm
+the merge in the fixed form below. Each merge needs its own confirmation.
 
 1. The PR is open, its base is the branch you expect, and its head is the commit you reviewed.
    Nothing was pushed after your review.
@@ -194,14 +196,29 @@ Each merge needs its own confirmation.
 6. The project's commit conventions hold (sign-off, attribution trailers).
 7. The title and description still describe what the PR does.
 
-On confirmation, merge with a merge commit (`gh pr merge N --merge`), and keep long-lived
-branches. Then verify: the PR reads MERGED, the merge commit is on the remote base branch, its
+**Ask in the fixed form**, one question per merge or tag (for Claude Code, AskUserQuestion), its
+text starting with these lines and then a sentence summarising your report. A harness may grant
+exactly the command a confirmed question names, and nothing else:
+
+```text
+CONFIRM MERGE: <owner/repo>#<n> into <base>
+HEAD: <the head commit you reviewed, full SHA>
+CHECKLIST: 1 pass; 2 pass; 3 pass; 4 pass; 5 pass; 6 pass; 7 pass
+COMMAND: gh pr merge <n> --repo <owner/repo> --merge --match-head-commit <full SHA>
+```
+
+Options: `Merge #<n>` (recommended only when every item passed), `Request changes`, `Hold`.
+Tags, and agents with no structured question: [references/markers.md](references/markers.md).
+
+On confirmation, run each `COMMAND:` line exactly as written, and nothing else: a merge commit,
+keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote base branch, its
 tree is the tree CI tested when that matters (before a tag), and no issue closed that should
 not have. Only then tell the generator it is merged, quoting the merge commit. A generator told
 "merged" before the merge either records a false state or stops and costs a round trip.
 
 **Tags** belong to the human as merges do. Where the human has you create them, create each
-one only on the human's confirmation of that tag, after the merge it marks is verified: an
+one only on the human's confirmation of that tag, asked in the fixed form, after the merge it
+marks is verified: an
 annotated tag on the merge commit, with its message shown to the human first and written in
 the project's form, pushed alone (`git push origin refs/tags/<tag>`, never `--tags`). Then
 check with `git ls-remote --tags origin` that it peels to the merge commit and that no other

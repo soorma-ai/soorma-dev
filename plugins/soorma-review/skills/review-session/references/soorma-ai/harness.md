@@ -30,6 +30,11 @@ requirement FR-24, and the dependency rows DEP-1 to DEP-6, in
   and policy §2 weighs it as part of a block's plan, while policy §7 (trial pairs) treats any
   open STOP as the human's. The skill uses it only for the human's decisions before the block
   goes, as §7 reads it; check the current files for the harness's wording.
+- **Merge and tag confirmations** (DEP-5; the binding in FR-14): a confirmed structured
+  question that carries the exact command in the fixed form
+  ([../markers.md](../markers.md#confirming-a-merge-or-a-tag)) grants that command once. A merge
+  or tag with no matching grant is held, and confirmed at the command. The harness's grant code
+  isn't among the files pinned here: check it against the form before relying on the binding.
 - **The harness's own lines.** In an autonomous trial a block the router releases starts with
   two lines beginning `TRIAL AUTO-RELEASE:`, and the trial's opening prompt asks the reviewer
   for a `TRIAL GOAL MET:` line. Those are the harness's, not this skill's. Anchor on your block's

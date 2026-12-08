@@ -4,7 +4,8 @@
 
 A few lines in your reply have a fixed form, so that whatever carries the work, a human or a
 harness, finds them without guessing: the verdict, the concerns and stops for the human, the
-decision line, where the block starts, and a close-out. This file gives each one's form, place
+decision line, where the block starts, a close-out, and the question that confirms a merge or a
+tag. This file gives each one's form, place
 and meaning. SKILL.md steps 4 and 7 say when to write them; hazard 36 says why the form matters.
 
 ## The form, for every marker
@@ -94,3 +95,57 @@ VERDICT: sound
 The records commit is on the base branch and every check passed.
 CLOSE-OUT: the initiative is complete; its final record is <file> at <commit>.
 ~~~~
+
+## Confirming a merge or a tag
+
+Ask each merge or tag as a question of its own, after the report (SKILL.md step 5): a
+structured question where the agent offers one (for Claude Code, AskUserQuestion), otherwise
+the same lines in your reply, after the report, with the human answering by an option's label.
+A harness that grants commands may bind its grant to the `COMMAND:` lines of the question the
+human confirmed, and to nothing else.
+
+**A merge.** The question's text starts with these lines, then a sentence that summarises your
+report:
+
+```text
+CONFIRM MERGE: <owner/repo>#<n> into <base>
+HEAD: <the head commit you reviewed, full SHA>
+CHECKLIST: 1 pass; 2 pass; 3 pass; 4 pass; 5 pass; 6 pass; 7 pass
+COMMAND: gh pr merge <n> --repo <owner/repo> --merge --match-head-commit <full SHA>
+```
+
+- `CONFIRM MERGE:` names the PR by its full reference and the branch it merges into.
+- `HEAD:` is the full SHA of the head you reviewed, which is the PR's head when you ask.
+- `CHECKLIST:` gives step 5's items by number, each `pass` or `fail`, with a few words where
+  they help: `2 pass (CLEAN)`, `5 pass ([])`.
+- `COMMAND:` is the exact command. `--repo` makes it independent of the working directory, and
+  `--match-head-commit` merges only the head you reviewed: if anything was pushed since, the
+  merge fails rather than merging unreviewed work.
+
+Offer three options: the action, whose label starts `Merge #<n>` (marked recommended, in the
+agent's own way, only when every item passed), `Request changes`, and `Hold`. If the agent asks
+for a short header, use `Merge #<n>`.
+
+**A tag.** The same shape, with the annotation's text shown in the report above the question:
+
+```text
+CONFIRM TAG: <tag> in <owner/repo>
+TARGET: <the merge commit it marks, full SHA>
+CHECKLIST: merge verified; tree is the CI-tested tree; tag absent on the remote; message shown above
+COMMAND: git tag -a <tag> -F <message file> <full SHA>
+COMMAND: git push origin refs/tags/<tag>
+```
+
+Options: `Tag <tag>`, `Request changes`, `Hold`.
+
+**Running it.** On the action, run each `COMMAND:` line exactly as written, in order, and
+nothing else. Any other command needs a confirmation of its own.
+
+**Line breaks are unverified** (hazard 22). Whether a structured question keeps the line breaks
+in its text hasn't been checked, for Claude Code's AskUserQuestion or for any other agent.
+Each field starts with its label (`CONFIRM MERGE:`, `HEAD:`, `CHECKLIST:`, `COMMAND:`), so the
+question still reads, and each field can still be found by its label, if the lines run
+together. Check how the question shows at its first use, and record what you see.
+
+**Other code hosts.** The lines don't depend on the host. Only the `COMMAND:` lines do: give the
+host's own command for the merge or the tag.
