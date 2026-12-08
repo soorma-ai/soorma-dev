@@ -108,11 +108,16 @@ reviewer's own commands more than a dozen times.
 check, and the reason is usually not visible.
 
 **Do:** the generator stops and reports the refusal, with the exact command and any file it
-prepared. Retry the parts that are separable (push first, then open the PR). If it is still
-refused, the human or the reviewer takes the step, after reading what would be posted.
+prepared. It doesn't retry in another form, even when the refusal's message invites it to try
+another way. The review's next block decides what happens: it may have the generator retry the
+separable parts (push first, then open the PR), or the human or the reviewer takes the step,
+after reading what would be posted. Every block carries this clause (SKILL.md step 7): a
+generator whose block doesn't say it will follow the refusal's invitation.
 
 **Evidence:** a combined push-and-open-PR command was refused twice; the prepared body turned
-out to contain a closing keyword, which the reviewer fixed before opening the PR itself.
+out to contain a closing keyword, which the reviewer fixed before opening the PR itself. Later,
+in an autonomous trial whose reviewer's blocks didn't carry the clause, a generator reran a
+refused install five seconds later, with its output sent elsewhere.
 
 ## 5. Stale checks
 

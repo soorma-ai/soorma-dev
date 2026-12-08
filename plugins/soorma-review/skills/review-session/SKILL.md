@@ -245,38 +245,44 @@ The generator reads the block and nothing else of your reply, so it must stand a
   whole block as sent as the human's input, wherever its workflow records human input, and to
   quote the decision line in its reply. Recording only the line drops the rest of what the
   human sent.
-- **Ask for the generator's recommendations.** When the generator will put a choice to the
-  human, ask it for its recommendation on each one, with its reasoning and sources, marked as
-  its own. Never tell it to withhold one ("without answering them", "make no
-  recommendation"). It has read the sources in full, so its reasoning is usually the
-  best-informed the human will see. Keeping a decision with the human means the generator
-  stops for the answer, not that it stays silent.
+- **Ask for the generator's recommendations** (hazard 30): on each choice it puts to the
+  human, with reasoning and sources, marked as its own. Never tell it to withhold one; keeping a
+  decision with the human means it stops for the answer, not that it stays silent.
 - **Then numbered steps**, each one small enough to check.
 - **Put explicit STOP points** where the human must look or decide, and say what is out of
   bounds: no merging, no tags, no settings, no fixes pushed past a failing gate.
+- **Carry the standing clauses.** They are what make a generator stop for the right reasons
+  instead of guessing or running ahead. In every block that drives design or code work:
+  - where the design is silent or contradictory on a case, stop and ask, with a
+    recommendation; never pick an answer;
+  - read the whole group of work first, collect every open point, and stop once, most critical
+    first;
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved
+    work's code or tests is a stop unless the block names it as foreseen;
+  - never shape code or tests to avoid a check; a red check is fixed, never rerun until it
+    passes;
+  - a refused command is a stop, never retried in another form (hazard 4); a network timeout
+    gets one logged retry of the same command, then a stop;
+  - every timestamp, SHA and run ID is copied from the output of the command that produced it;
+  - the report lists anything decided without asking.
+
+  On a code stage's first block, ask the human, on the decision line, whether the generator
+  stops after each group of its plan; recommend yes. The full set of clauses, with boundaries
+  and the report list, is in [references/block-clauses.md](references/block-clauses.md): read
+  it before the first block of a design or code stage.
 - **Ask for evidence back**: commit SHAs, run IDs, `git ls-remote` output,
   `closingIssuesReferences`. Evidence requested is evidence you don't have to dig for.
 - **Don't predict identifiers.** Never state a PR number, run ID or SHA that doesn't exist
   yet: say "the new PR", and ask for the number the command returns. A guessed number is
   wrong as soon as anything else is opened first, and the generator will use it.
-- **Separate claiming from checking.** Tell the generator not to present another actor's
-  action (your merge, the human's tag or setting) as its own work, but let it verify that
-  action's result itself. "Don't re-check the merge" throws away a check; "don't claim the
-  merge" keeps the record straight.
-- **Say where each constraint comes from.** A generator running a workflow already loads that
-  workflow's rules, so the block must not become a second rulebook that competes with them.
-  Before writing a block for a stage, read that stage's section of the generator's rules.
-  Then give each constraint its source:
-  - **the workflow's own rule**: restate it only as a reminder, citing its section, and never
-    reword it into something stricter;
-  - **this review procedure, or the human's ownership** (no merging, tagging or settings
-    changes; hazards 8, 9, 23), which the workflow may not say: label it as the review's;
-  - **the human's own decision**, such as pacing ("don't start the next stage until told"):
-    label it as the human's.
-
-  The rules that bite most often still belong in the block, with their source: refer to
-  issues as "for #N", never with a closing keyword; the project's commit trailers; bash for
-  wait scripts.
+- **Separate claiming from checking** (hazard 28): the generator doesn't present another
+  actor's action as its own work, but verifies that action's result itself.
+- **Say where each constraint comes from** (hazard 31). Read the stage's section of the
+  generator's rules first; restate a workflow rule only as a reminder citing its section, never
+  stricter; label the review's own constraints (hazards 8, 9, 23) and the human's decisions,
+  such as pacing, as theirs. The rules that bite most often still belong in the block, with
+  their source: "for #N", never a closing keyword; the project's commit trailers; bash for wait
+  scripts.
 - **Add a precedence line**: where the block conflicts with the generator's rules, the rules
   win, and the generator stops and reports the conflict rather than following either silently.
 - **Make the first line distinctive**, so the next extraction can anchor on it.
@@ -298,6 +304,7 @@ STEPS
 
 RULES AND WHERE THEY COME FROM
 - <each constraint, labelled as the workflow's, the review's, or the human's>
+- A refused command is a stop, never retried in another form (the review's; hazard 4).
 - Precedence: where this block conflicts with your rules, the rules win; stop and report.
 
 OUT OF BOUNDS: <merging, tagging, settings, and anything else this turn must not do>
@@ -311,7 +318,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 1. Closing keywords close issues even when negated or split across lines; write "for #N", and leave an intended close alone.
 2. Trusted-trigger workflows run the default branch's copy: prove a change after merge.
 3. zsh-isms: no word splitting, `=word` expansion, `$VAR:x` modifiers, `path` tied to `PATH`.
-4. A refused command is a stop, not an obstacle to route around.
+4. A refused command is a stop, never retried in another form; the review decides what is retried.
 5. Checks are only as fresh as the base they ran against.
 6. Bot commands: one per comment, spaced out, no attribution line.
 7. Secrets left in scratch files.
@@ -345,6 +352,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 ## Reference files
 
 - [references/hazards.md](references/hazards.md): each hazard's lesson, why it matters, and generic evidence.
+- [references/block-clauses.md](references/block-clauses.md): the standing clauses of a block that drives design or code work.
 - [references/transcripts-claude-code.md](references/transcripts-claude-code.md): where Claude Code keeps transcripts and how to read them.
 - `references/<project>/`: one project's specifics, starting from its `README.md`.
 - `scripts/extract_turns.py`, `scripts/closing_keywords.py`, `scripts/wait_for_checks.sh`: run them; they don't need reading first.

@@ -2,15 +2,15 @@
 
 # soorma-ai incidents behind each hazard
 
-The hazard numbers match the skill's `references/hazards.md`. Dates are UTC. soorma-prd and
-soorma-aidlc are private: their references are *(access-required)*. Incidents are paraphrased.
+The hazard numbers match the skill's `references/hazards.md`. Dates are UTC. soorma-prd,
+soorma-aidlc and soorma-ccw are private: their references are *(access-required)*. Incidents are paraphrased.
 
 | # | Hazard | soorma-ai incidents |
 |---|---|---|
 | 1 | Closing keywords | soorma-prd#35, merged 2026-11-17, closed soorma-prd#25 through a "resolves" phrase; it was reopened *(access-required)*. soorma-core#39's text said "doesn't close" before an issue number and GitHub linked that issue for closing; it was reworded (2026-11-20). The body drafted for soorma-core#45 had the same phrase and was reworded before posting (2026-11-20). The draft body of soorma-prd#39 (2026-11-21) was caught by the grep *(access-required)*. soorma-aidlc#9 made the check a rule every session loads *(access-required)*. soorma-prd#46 (merged 2026-11-22) closed #27 and #37 as the AI-PRD rules intend for a gap's resolving PR. Before that, a review block had forbidden closing phrases even in artifact text, and the Observability session amended its approved capability brief until the wording was withdrawn. soorma-prd#49 left #24 open and referred to it as "for #24" (2026-11-24) *(access-required)* |
 | 2 | Trusted-trigger workflows | soorma-sdk's fix for its sign-off check under `pull_request_target` couldn't run on its own PR and was reverted; the risk was accepted instead (2026-11-20). soorma-core#46 changed the CLA action pin; its own CLA run used the old pin, and throwaway soorma-core#47 proved the new one (2026-11-21) |
 | 3 | zsh-isms | A CI wait loop for soorma-core#43 ran out its 25-minute timeout (2026-11-20). In the session behind soorma-aidlc#9, a link check got its file list as one argument and read nothing *(access-required)*. `===` separators failed in the reviewer's own commands from 2026-10 to 2026-11. A `$T:contract` expansion lost a character as a zsh modifier (2026-11). A soorma-prd session's loop variable named `path` emptied the command path (2026-11-21) |
-| 4 | Refused commands | The session behind soorma-core#45 had its push-and-open-PR command refused twice by the auto-mode safety check; it stopped, and the PR was opened from the review side after a closing keyword was removed from the body (2026-11-20) |
+| 4 | Refused commands | The session behind soorma-core#45 had its push-and-open-PR command refused twice by the auto-mode safety check; it stopped, and the PR was opened from the review side after a closing keyword was removed from the body (2026-11-20). In the harness's first autonomous trial (soorma-ccw, 2026-12-08), the reviewer had the plugin and no memory, and its blocks didn't carry the clause; the generator reran a refused `npm ci` five seconds later with its output redirected *(access-required)* |
 | 5 | Stale checks | soorma-core#33 was held for a fresh run after soorma-core#31 moved `main` (2026-11-20). Before tagging `contract-v0.1.0+core.1`, the merge commit of soorma-core#44 was confirmed to have the tree CI tested |
 | 6 | Bot commands | Three `@dependabot rebase` comments on soorma-core's Dependabot PRs, seconds apart, got one response; `@dependabot recreate` worked (2026-11-20). soorma-core#30 stayed open until Dependabot's next run after soorma-core#42 superseded it |
 | 7 | Secrets in scratch files | During soorma-core maintenance (2026-11-20), a test database's connection file with its password, and a scratch backup of `ci.yml`, were found and deleted |

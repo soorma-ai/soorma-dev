@@ -112,6 +112,7 @@ instead.
 |---|---|
 | [`skills/review-session/SKILL.md`](skills/review-session/SKILL.md) | The procedure |
 | [`skills/review-session/references/hazards.md`](skills/review-session/references/hazards.md) | Recurring hazards, each with its reason and evidence |
+| [`skills/review-session/references/block-clauses.md`](skills/review-session/references/block-clauses.md) | The standing clauses of a block that drives design or code work |
 | [`skills/review-session/references/transcripts-claude-code.md`](skills/review-session/references/transcripts-claude-code.md) | Reading Claude Code transcripts |
 | `skills/review-session/scripts/extract_turns.py` | Digest a transcript from your last instruction on |
 | `skills/review-session/scripts/closing_keywords.py` | Find closing keywords before issue references, as written and with line breaks joined |

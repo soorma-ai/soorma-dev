@@ -108,6 +108,8 @@ checks against it. The rules are in those sections; read them there.
   other initiative's files.
 - **Extensions:** enabled extensions' rules are blocking; a stage's completion message
   carries their compliance summary.
+- **Code Generation:** AI-DLC sets no default for stopping after each group of the plan, so
+  Part 2 can run every group in one turn. Ask on the stage's first block (SKILL.md step 7).
 - **State edits by script** anchor on whole heading lines (hazard 14).
 - **Close-outs on `dev`:** an initiative's close-out commit stays on `dev` until the
   repository's next PR, so on `main` the newest finished initiative's `aidlc-state.md` still
