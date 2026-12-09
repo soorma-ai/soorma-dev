@@ -41,8 +41,9 @@ reviewing and read its `README.md`. If none matches, ask the human for the branc
 required checks before you merge anything.
 
 Then read [references/markers.md](references/markers.md): the fixed lines your report, your
-block and your merge and tag questions carry. Then read your memory index, if the agent keeps one (for Claude Code, `MEMORY.md` in the
-project's memory folder): it holds what earlier reviews recorded, and step 6 keeps it current.
+block and your merge and tag questions carry. Then read your memory index, if the agent keeps
+one (for Claude Code, `MEMORY.md` in the project's memory folder): it holds what earlier reviews
+recorded, and step 6 keeps it current.
 
 ## The review, step by step
 
@@ -209,11 +210,13 @@ the merge in the fixed form below. Each merge needs its own confirmation.
 6. The project's commit conventions hold (sign-off, attribution trailers).
 7. The title and description still describe what the PR does.
 
-**Ask in the fixed form**, one question per merge or tag (for Claude Code, AskUserQuestion), its
-text starting with these lines and then a sentence summarising your report. A harness may grant
-exactly the command a confirmed question names, and nothing else:
+**Ask in the fixed form**, one question per merge or tag (for Claude Code, AskUserQuestion). Its
+text is a sentence summarising your report, then these lines, with the `COMMAND:` line last and
+nothing after it. A harness may grant exactly the command a confirmed question names, and
+nothing else:
 
 ```text
+<a sentence summarising your report>
 CONFIRM MERGE: <owner/repo>#<n> into <base>
 HEAD: <the head commit you reviewed, full SHA>
 CHECKLIST: 1 pass; 2 pass; 3 pass; 4 pass; 5 pass; 6 pass; 7 pass
@@ -224,20 +227,21 @@ Options: `Merge #<n>` (recommended only when every item passed), `Request change
 Tags, and agents with no structured question: [references/markers.md](references/markers.md).
 
 On confirmation, run each `COMMAND:` line exactly as written, and nothing else: a merge commit,
-keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote base branch, its
-tree is the tree CI tested when that matters (before a tag), and no issue closed that should
-not have. Only then tell the generator it is merged, quoting the merge commit, in a block whose first
-step is the sync (step 7). A generator told "merged" before the merge either records a false
-state or stops and costs a round trip. At the next review, check that the work branch contains
-the base: `git merge-base --is-ancestor origin/<base> origin/<work branch>`.
+keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote
+base branch, its tree is the tree CI tested when that matters (before a tag), and no issue
+closed that should not have. Only then tell the generator it is merged, quoting the merge
+commit, in a block whose first step is the sync (step 7). A generator told "merged" before the
+merge either records a false state or stops and costs a round trip. At the next review, check
+that the work branch contains the base:
+`git merge-base --is-ancestor origin/<base> origin/<work branch>`.
 
 **Tags** belong to the human as merges do. Where the human has you create them, create each
 one only on the human's confirmation of that tag, asked in the fixed form, after the merge it
-marks is verified: an
-annotated tag on the merge commit, with its message shown to the human first and written in
-the project's form, pushed alone (`git push origin refs/tags/<tag>`, never `--tags`). Then
-check with `git ls-remote --tags origin` that it peels to the merge commit and that no other
-tag moved (hazard 8). The project's tag names and message forms are in its reference folder.
+marks is verified: an annotated tag on the merge commit, with its message shown to the human
+first and written in the project's form, pushed alone (`git push origin refs/tags/<tag>`, never
+`--tags`). Then check with `git ls-remote --tags origin` that it peels to the merge commit and
+that no other tag moved (hazard 8). The project's tag names and message forms are in its
+reference folder.
 
 To wait for checks, use the bundled script, which runs under bash whatever the user's shell is:
 `bash "${CLAUDE_SKILL_DIR}/scripts/wait_for_checks.sh" <owner/repo> <pr> [expected-head-sha]`.
@@ -320,7 +324,7 @@ The generator reads the block and nothing else of your reply, so it must stand a
   - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved
     work's code or tests is a stop unless the block names it as foreseen;
   - never shape code or tests to avoid a check; a red check is fixed, never rerun until it
-    passes;
+    passes, and a failing CI run is a stop;
   - a refused command is a stop, never retried in another form (hazard 4); a network timeout
     gets one logged retry of the same command, then a stop;
   - every timestamp, SHA and run ID is copied from the output of the command that produced it
