@@ -41,6 +41,9 @@ project records them, are in that project's reference folder.
 31. [Instruction blocks that reword the workflow's rules](#31-instruction-blocks-that-reword-the-workflows-rules)
 32. [Truncated views and negative claims](#32-truncated-views-and-negative-claims)
 33. [Facts in the decision line](#33-facts-in-the-decision-line)
+34. [Git-ignored isn't unreadable](#34-git-ignored-isnt-unreadable)
+35. [A block's steps against its own limits](#35-a-blocks-steps-against-its-own-limits)
+36. [Markers are read by machines](#36-markers-are-read-by-machines)
 
 ## 1. Closing keywords
 
@@ -94,11 +97,14 @@ and reports nothing wrong, a revision string is silently mangled.
 
 **Do:** run scripts with `bash` explicitly, read multiple values with
 `read -r a b <<< "$line"`, brace every variable that is followed by `:` or text, and don't
-name a variable `path`. macOS ships bash 3: no associative arrays.
+name a variable `path`. macOS ships bash 3: no associative arrays. Print separators that don't
+start with `=` (`echo ----`): a gate that parses commands before they run may hold one it can't
+read, and holds the rest of the command with it.
 
 **Evidence:** a CI wait loop timed out after 25 minutes with every check finished; a link
 check passed a whole file list as one argument and read nothing; `===` separators failed in the
-reviewer's own commands more than a dozen times.
+reviewer's own commands more than a dozen times. Later, a harness's command gate couldn't parse
+a reviewer's `echo ======` and held the whole command for the human.
 
 ## 4. A refused command is a stop
 
@@ -108,11 +114,16 @@ reviewer's own commands more than a dozen times.
 check, and the reason is usually not visible.
 
 **Do:** the generator stops and reports the refusal, with the exact command and any file it
-prepared. Retry the parts that are separable (push first, then open the PR). If it is still
-refused, the human or the reviewer takes the step, after reading what would be posted.
+prepared. It doesn't retry in another form, even when the refusal's message invites it to try
+another way. The review's next block decides what happens: it may have the generator retry the
+separable parts (push first, then open the PR), or the human or the reviewer takes the step,
+after reading what would be posted. Every block carries this clause (SKILL.md step 7): a
+generator whose block doesn't say it will follow the refusal's invitation.
 
 **Evidence:** a combined push-and-open-PR command was refused twice; the prepared body turned
-out to contain a closing keyword, which the reviewer fixed before opening the PR itself.
+out to contain a closing keyword, which the reviewer fixed before opening the PR itself. Later,
+in an autonomous trial whose reviewer's blocks didn't carry the clause, a generator reran a
+refused install five seconds later, with its output sent elsewhere.
 
 ## 5. Stale checks
 
@@ -276,10 +287,17 @@ that branch must contain the default branch's head before new work starts.
 behind, and the next PR carries a confusing diff or a conflict.
 
 **Do:** before committing, fetch, and check that the work branch contains `origin/<default>`
-and matches its own remote. Fast-forward it after each merge.
+and matches its own remote. Fast-forward it after each merge: a merge commit on the default
+branch leaves the work branch one commit behind it. So a block written after a merge starts
+with the sync (fetch, `git merge --ff-only origin/<default>`, push, stop if it fails), and the
+next review checks `git merge-base --is-ancestor origin/<default> origin/<work branch>`. A
+lesson kept only in memory doesn't act; the step in the block does.
 
 **Evidence:** a PR merged from a feature branch left the work branch behind, and the branches
-had to be re-synced.
+had to be re-synced. Later, twice in one day, the block a reviewer wrote after a merge carried
+over "no merge into the work branch" from the blocks before it and had no sync step, so the
+generator's records commit landed on a branch without the merge commit. The second time, the
+lesson was already in the reviewer's memory.
 
 ## 17. Rules placed where they aren't loaded
 
@@ -289,10 +307,15 @@ had to be re-synced.
 enabled" is never read when the module is off.
 
 **Do:** for any change to rules or instructions, trace the loading path: which file is always
-loaded, which only on opt-in, which at a later stage.
+loaded, which only on opt-in, which at a later stage. The same goes for your blocks: before you
+write a precondition about the generator's setup ("stop if the rules are missing"), check where
+its workflow actually loads them from, which may be a different folder from the repository it
+works in.
 
 **Evidence:** a planned closing-keyword rule was first placed in an opt-in extension; it was
-moved to a file every session loads.
+moved to a file every session loads. Later, a reviewer's opening block told the generator to
+stop if the workflow's rule files were missing from the target repository; they lived in the
+generator's own workflow folder, so it stopped for nothing.
 
 ## 18. The reviewer can be wrong
 
@@ -304,12 +327,19 @@ moved to a file every session loads.
 against the source, and say plainly when you were wrong. Re-check your own earlier claims when
 a later review depends on them. A rule or wording you propose for the generator's work gets
 the same test as the generator's own: walk it through the real cases before it goes in a block.
+That includes an option you write yourself for the human's menu: check it against the earlier
+rules it touches and against every value the data can hold, not just the case in front of you.
+When you rewrite a prompt the generator wrote, diff it against the original for every job the
+original's sentences did.
 
 **Evidence:** reviews cited a specification section by its title and missed a subsection; a
 generator spotted that an instruction contradicted a settled convention and asked instead of
 following it. A precedence rule the reviewer added to a methodology change failed its first
 walkthrough, raised three further gaps without changing any result, and was removed before
-merge.
+merge. Later, three options the reviewer wrote itself each cost a round: one made links
+clickable for every scheme, against two earlier rules; one matched a session's repository by a
+folder that every session had; and a rewritten opening prompt dropped the sentence that gave the
+agent its role.
 
 ## 19. Stale PR titles and descriptions
 
@@ -411,8 +441,10 @@ starts with the exact marker `HUMAN DECISION:` (SKILL.md step 7). Where the huma
 write their decision there, in their words where they gave them. For an open choice, ask the
 human first, or prefill the line with your recommendation for the human to edit before
 sending; where the human's own words are required, leave a placeholder, which the generator
-treats as no decision. The line as sent is the human's decision; your report still calls a
-prefill a recommendation. Have the generator record the whole block as sent as the human's
+treats as no decision. The line as sent is the human's decision, edited or not; your report
+still calls a prefill a recommendation. So a prefilled line carries no condition of its own ("if
+this is unchanged, treat it as a draft and stop"), and the line never holds a non-decision such
+as "none yet". Have the generator record the whole block as sent as the human's
 input, not only the line, and stop for the answer wherever the block has no decision line for
 it.
 
@@ -423,22 +455,32 @@ line that is the human's to fill. Its text is the marker alone: words added to i
 **Evidence:** a trial review's instruction block listed two fixes under the human's decisions,
 to be made before the merge, when the human had not yet decided anything. Later, in one day,
 reviewers wrote the decision line's marker in two different forms, and one was split across
-a line break by wrapping, so nothing reading the blocks could find the line reliably.
+a line break by wrapping, so nothing reading the blocks could find the line reliably. In an
+autonomous trial, a reviewer added "if this line is still exactly this text, treat it as a
+draft and stop" to its prefilled answers, so a human release without edits would have stopped
+the generator; another opening block's line said "none yet", which a router read as a
+placeholder.
 
 ## 27. Predicted identifiers
 
 **Lesson:** an instruction never states an identifier that doesn't exist yet: a PR or issue
-number, a run ID, a commit SHA.
+number, a run ID, a commit SHA. And no record states one that was typed rather than copied:
+each timestamp, SHA and run ID in a log or report comes from the output of the command that
+produced it.
 
 **Why:** numbers are assigned when the thing is created, and anything else created first (a bot's
 PR, another session's issue) takes the number you guessed. The generator then waits on, checks,
 or comments on the wrong item.
 
 **Do:** say "the new PR" or "the commit you make", and ask for the identifier the command
-returns. Use that identifier from then on.
+returns. Use that identifier from then on. Have the generator take every timestamp from the
+clock's output and every SHA and run ID from the command that produced it, and check one
+identifier from each new record entry against its source.
 
 **Evidence:** an instruction for a follow-up named it by the PR number it expected to get, before
-the PR existed.
+the PR existed. Later, a generator wrote into its audit log a timestamp it hadn't taken from the
+clock, and on another day a run ID that the code host answered with "not found"; each time it
+appended a correction.
 
 ## 28. Claiming versus checking
 
@@ -568,3 +610,71 @@ governs what you prefill; the human may still give reasons in their own words.
 credentials, taken from the library's README. The library's code had a mode the README didn't
 mention. The generator caught it, recorded the human's words unchanged, and held the point
 open for another round.
+
+## 34. Git-ignored isn't unreadable
+
+**Lesson:** a workflow often keeps its session files out of git: question files, plans and their
+checkboxes. Git can't show them, but they are on disk.
+
+**Why:** a reviewer that checks only what git shows skips them, and then relays the generator's
+summary of a question file to the human instead of the file, or reports a checkbox as unticked
+from an editor's preview that hadn't refreshed after a script changed the file.
+
+**Do:** read session files on disk, at the path the workflow writes them, before you check a
+claim about them or carry a decision from them to the human. Find when a checkbox was ticked
+from the generator's tool calls in its transcript, not from a preview.
+
+**Evidence:** a reviewer skipped a design stage's question file because it was git-ignored, and
+relayed the generator's summary of its questions; the file was readable on disk. Earlier, an
+editor's preview still showed a plan step unticked after the file on disk had it ticked.
+
+## 35. A block's steps against its own limits
+
+**Lesson:** a block's limits (the network calls it allows, the reads it forbids, its OUT OF
+BOUNDS list) are written with care, and often carried over from the block before. Its steps can
+then need something the limits rule out.
+
+**Why:** a careful generator follows both, can't, and stops: a round is lost. A less careful one
+picks one of them silently. Either way the conflict was in the block before it was sent.
+
+**Do:** before sending a block, walk each step through its limits: every network call, read and
+command the step needs is on the allowed list, and nothing under OUT OF BOUNDS forbids it. When
+you carry a limit over from an earlier block, check it still fits this round (after a merge,
+"no merge into the work branch" no longer does: hazard 16). When the evidence you want sits
+where the generator may not read, check it yourself and say so in the block.
+
+**Evidence:** after a merge, a block required the work branch to contain the base while ruling
+out merging into it, so the fast-forward step couldn't pass. A block's "only these code-host
+calls" left out the check waits its own steps needed. A block's network list left out the
+package registry its gate installs from. A block asked for session IDs that only the agent's own
+data folder held, while forbidding reads there. Each time the generator stopped, correctly.
+
+## 36. Markers are read by machines
+
+**Lesson:** the report's `VERDICT:`, `CONCERN:` and `STOP <n>:` lines, and the block's
+`HUMAN DECISION:`, `INSTRUCTION BLOCK:` and `CLOSE-OUT:` lines, are read by whatever carries the
+work, a human or a harness. A reader finds them only in their exact form, on a line of their
+own, in their place. Each also carries one meaning, and the reader acts on that meaning.
+
+**Why:** a marker a reader can't find is a fact it doesn't have: a verdict hidden by bold type
+reads as no verdict, and the block pauses for a human for no reason. A marker used for something
+else is worse: a `CONCERN:` written about a risk already accepted, or a `STOP <n>:` written for
+the generator's own next gate, tells the reader the human must act when nothing waits on them.
+And a marker line that only quotes or mentions one (a quoted report, a list of earlier stops)
+counts as a new one.
+
+**Do:** write each marker exactly as [markers.md](markers.md) gives it: at the start of its own
+line, with no emphasis, list marker, indent or quote mark before it, outside code fences, and
+the verdict's value alone on its line. Put each where markers.md says. Use `CONCERN:` only for
+what the human must look at before the generator goes on, and `STOP <n>:` only for a decision
+the human must make before the block goes; name the generator's own stops in plain words in the
+steps. Never start a line with a marker you only mention or quote.
+
+**Evidence:** in an autonomous trial a router read the reviewer's facts from its replies. The
+reviewer raised a concern about choices it had already called the generator's to make, and the
+block paused. It wrote `STOP` both for the human's decisions and for the generator's next
+approval gate, and the router counted both as open. It put its marker lines after the fenced
+block, where the harness then didn't look, and inside numbered steps. It wrote its verdict with a
+sentence after it, which the parser first read as unrecognised, and later in bold, which hid it.
+What worked, and should stay: the stops raised for security and design questions reached the
+human for the right reason.

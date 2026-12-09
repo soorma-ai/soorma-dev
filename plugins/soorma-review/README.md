@@ -16,7 +16,7 @@ Work is split between three roles:
   against git, GitHub and CI, and reports.
 - **Human approver**: owns merges, tags, settings, legal text and decisions. The reviewer merges
   or tags only on the human's confirmation of that merge or tag, then hands the generator a
-  paste-ready instruction block with explicit STOP points.
+  paste-ready instruction block with explicit stop points.
 
 The skill's procedure is generic. What is particular to soorma.ai's repositories (branch flow,
 required checks, contract tags, where the methodology lives) is in
@@ -81,13 +81,14 @@ The plugin is loaded in place: after editing it, run `/reload-plugins` in that s
 
 1. **The reviewer writes the generator's instruction**, as a fenced text block. You paste it
    into the generator.
-2. **The generator works until a STOP** that the instruction names: a plan to approve, a PR
+2. **The generator works until a stop** that the instruction names: a plan to approve, a PR
    that is ready, a decision only you can make.
 3. **You type "review the session work"** in the reviewer, or `/soorma-review:review-session`.
    If you know the generator's session ID, give it with the first line of the block you
    pasted: the reviewer then reads that transcript directly instead of listing sessions.
-4. **The reviewer reports**: what it checked against git, GitHub and CI, the problems it found,
-   and the decisions it needs from you. When a PR is ready it runs the pre-merge check and
+4. **The reviewer reports**, starting with a `VERDICT:` line: what it checked against git,
+   GitHub and CI, the problems it found (a `CONCERN:` line marks one you must look at first),
+   and the decisions it needs from you (a `STOP <n>:` line marks one you must make yourself). When a PR is ready it runs the pre-merge check and
    merges **only when you confirm**. Then it hands back the next instruction block, every
    time. Any decision it needs from you is on the block's one line starting
    `HUMAN DECISION:`, prefilled with its recommendation: edit that line before pasting, and
@@ -112,6 +113,9 @@ instead.
 |---|---|
 | [`skills/review-session/SKILL.md`](skills/review-session/SKILL.md) | The procedure |
 | [`skills/review-session/references/hazards.md`](skills/review-session/references/hazards.md) | Recurring hazards, each with its reason and evidence |
+| [`skills/review-session/references/markers.md`](skills/review-session/references/markers.md) | The fixed lines of a report, a block, and a merge or tag question |
+| [`skills/review-session/references/block-clauses.md`](skills/review-session/references/block-clauses.md) | The standing clauses of a block that drives design or code work |
+| [`skills/review-session/references/review-checks.md`](skills/review-session/references/review-checks.md) | Checks for design and code stages, each with the defect it found |
 | [`skills/review-session/references/transcripts-claude-code.md`](skills/review-session/references/transcripts-claude-code.md) | Reading Claude Code transcripts |
 | `skills/review-session/scripts/extract_turns.py` | Digest a transcript from your last instruction on |
 | `skills/review-session/scripts/closing_keywords.py` | Find closing keywords before issue references, as written and with line breaks joined |

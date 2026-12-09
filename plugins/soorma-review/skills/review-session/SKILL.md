@@ -1,6 +1,6 @@
 ---
 name: review-session
-description: Review another AI agent's working session (the generator) after each of its turns, acting as the reviewer for a human approver. Finds the generator's transcript, extracts what it did since your last instruction, and checks its claims against git, the code host and CI instead of trusting its report. Then reports concise findings, runs the pre-merge check and the merge with the human when a PR is ready, keeps memory notes current, and hands back a paste-ready instruction block with explicit STOP points. Use it whenever the user asks you to review, check or follow up on another session's work or progress ("review the session work", "check the other session", "the session finished, what next", "give me the prompt for it"), when another session's PR needs a pre-merge check, or when writing instructions for another agent session to run.
+description: Review another AI agent's working session (the generator) after each of its turns, acting as the reviewer for a human approver. Finds the generator's transcript, extracts what it did since your last instruction, and checks its claims against git, the code host and CI instead of trusting its report. Then reports concise findings, runs the pre-merge check and the merge with the human when a PR is ready, keeps memory notes current, and hands back a paste-ready instruction block with explicit stop points. Use it whenever the user asks you to review, check or follow up on another session's work or progress ("review the session work", "check the other session", "the session finished, what next", "give me the prompt for it"), when another session's PR needs a pre-merge check, or when writing instructions for another agent session to run.
 compatibility: Needs git and the GitHub CLI (gh). The bundled scripts need Python 3 and bash.
 license: FSL-1.1-ALv2
 ---
@@ -40,8 +40,10 @@ checks, conventions, and where its methodology lives). Find the one for the proj
 reviewing and read its `README.md`. If none matches, ask the human for the branch flow and
 required checks before you merge anything.
 
-Then read your memory index, if the agent keeps one (for Claude Code, `MEMORY.md` in the
-project's memory folder): it holds what earlier reviews recorded, and step 6 keeps it current.
+Then read [references/markers.md](references/markers.md): the fixed lines your report, your
+block and your merge and tag questions carry. Then read your memory index, if the agent keeps
+one (for Claude Code, `MEMORY.md` in the project's memory folder): it holds what earlier reviews
+recorded, and step 6 keeps it current.
 
 ## The review, step by step
 
@@ -89,7 +91,9 @@ didn't write, ask for that prompt's first line and anchor on it.
 ### 2. Extract what it did since your last instruction
 
 Anchor on a phrase that appears once, near the start of your last instruction block (its first
-line usually works), and extract from there:
+line usually works), and extract from there. If whatever carried the block put text before it (a
+harness's release notice, say), anchor on your block's own first line, never on the added text:
+that text repeats in every block it carries.
 
 ```sh
 python3 -I "${CLAUDE_SKILL_DIR}/scripts/extract_turns.py" <transcript> --anchor "<phrase>" --tools --results 1500 > <scratch>/turn.md
@@ -138,32 +142,61 @@ not the generator's workflow asks it to list them. For each, say whether it was 
 generator's to make or the human's, and put the human's under *Decisions for the human*,
 especially where earlier, similar work put the same kind of question to the human.
 
+Files the workflow keeps out of git, such as question files, plans and their checkboxes, are
+still on disk. Read them there, not through git, an editor's preview or the generator's summary,
+before you check a claim about them or carry a decision from them to the human (hazard 34).
+Check one identifier from each new entry in the generator's records (a timestamp, a SHA, a run
+ID) against the output of the command that produced it (hazard 27).
+
+For a design or code stage, also run the checks in
+[references/review-checks.md](references/review-checks.md) that apply. Each found a defect that
+the generator's own tests passed.
+
 ### 4. Report
 
-Keep it short and lead with the verdict. In order:
+Keep it short and lead with the verdict. The report comes before every question you put to the
+human (a merge, a tag, a stage gate, a choice between options), even when it is short; the
+question then summarises it so it stands alone. In order:
 
-1. **Verdict**, one or two sentences: sound / needs changes / blocked, and what happens next.
+1. **Verdict.** The report's first line is `VERDICT: sound`, `VERDICT: needs changes` or
+   `VERDICT: blocked`, with nothing else on it. The next line says, in one or two sentences, why
+   and what happens next.
 2. **What I checked**, as bullets with the evidence: commit SHAs, run IDs, PR states.
-3. **Problems**, each with the fix you want.
+3. **Problems**, each with the fix you want, sorted. *Fix now* what is critical to the
+   milestone, cheap (a round or less), or would let something run unguarded with no one seeing
+   it. *Record for later* the rest, as a residual risk or a later item with its seam. Deferring
+   polish is fine; deferring safety by failing open is not. Put a `CONCERN:` line before a
+   problem only when the human must look at it before the generator goes on, never for a risk
+   already accepted or a choice that was the generator's to make.
 4. **Decisions for the human**, each with your recommendation and why. Where the generator
    has recommended, set yours beside its and say where they differ. It read everything the
    work depends on; you read selectively, to check claims, which suits checking and not
    design judgement. Before you recommend against it, read in full the sources its reasoning
    cites; if you haven't, defer to its recommendation and say so. Say so too when its
-   reasoning is the better one.
+   reasoning is the better one. Put a `STOP <n>:` line before a decision, numbered from 1 in
+   each report, only when the human must make it before the block goes and your recommendation
+   must not carry it alone: design ambiguity, security, scope, or a departure from an earlier
+   decision.
 5. **Still open**, only if it changed.
 6. **The instruction block** (step 7), last, so it is easy to copy. Always write one, even
    when the next step is only the human's answer or approval: the block is the one message
    that carries the work forward, whether a human pastes it or a harness passes it. The
-   human's answer or approval goes on the block's `HUMAN DECISION:` line.
+   human's answer or approval goes on the block's `HUMAN DECISION:` line. The one reply
+   without a block is a close-out (step 7).
 
 Report what the generator did well when it matters to the decision (a good catch, a careful
 probe), not as padding.
 
+`VERDICT:`, `CONCERN:`, `STOP <n>:` and the block's `HUMAN DECISION:` are read by machines as
+well as people (hazard 36). Write each at the start of its own line, exactly as shown, with no
+emphasis, list marker or quote mark before it, and outside any code fence. Never start a line
+with one you only mention or quote. Their forms and places are in
+[references/markers.md](references/markers.md).
+
 ### 5. Merge and tag with the human
 
-When a PR is ready, run this checklist, show the result, and ask the human to confirm the merge.
-Each merge needs its own confirmation.
+When a PR is ready, run this checklist, report the result (step 4), and ask the human to confirm
+the merge in the fixed form below. Each merge needs its own confirmation.
 
 1. The PR is open, its base is the branch you expect, and its head is the commit you reviewed.
    Nothing was pushed after your review.
@@ -177,18 +210,38 @@ Each merge needs its own confirmation.
 6. The project's commit conventions hold (sign-off, attribution trailers).
 7. The title and description still describe what the PR does.
 
-On confirmation, merge with a merge commit (`gh pr merge N --merge`), and keep long-lived
-branches. Then verify: the PR reads MERGED, the merge commit is on the remote base branch, its
-tree is the tree CI tested when that matters (before a tag), and no issue closed that should
-not have. Only then tell the generator it is merged, quoting the merge commit. A generator told
-"merged" before the merge either records a false state or stops and costs a round trip.
+**Ask in the fixed form**, one question per merge or tag (for Claude Code, AskUserQuestion). Its
+text is a sentence summarising your report, then these lines, with the `COMMAND:` line last and
+nothing after it. A harness may grant exactly the command a confirmed question names, and
+nothing else:
+
+```text
+<a sentence summarising your report>
+CONFIRM MERGE: <owner/repo>#<n> into <base>
+HEAD: <the head commit you reviewed, full SHA>
+CHECKLIST: 1 pass; 2 pass; 3 pass; 4 pass; 5 pass; 6 pass; 7 pass
+COMMAND: gh pr merge <n> --repo <owner/repo> --merge --match-head-commit <full SHA>
+```
+
+Options: `Merge #<n>` (recommended only when every item passed), `Request changes`, `Hold`.
+Tags, and agents with no structured question: [references/markers.md](references/markers.md).
+
+On confirmation, run each `COMMAND:` line exactly as written, and nothing else: a merge commit,
+keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote
+base branch, its tree is the tree CI tested when that matters (before a tag), and no issue
+closed that should not have. Only then tell the generator it is merged, quoting the merge
+commit, in a block whose first step is the sync (step 7). A generator told "merged" before the
+merge either records a false state or stops and costs a round trip. At the next review, check
+that the work branch contains the base:
+`git merge-base --is-ancestor origin/<base> origin/<work branch>`.
 
 **Tags** belong to the human as merges do. Where the human has you create them, create each
-one only on the human's confirmation of that tag, after the merge it marks is verified: an
-annotated tag on the merge commit, with its message shown to the human first and written in
-the project's form, pushed alone (`git push origin refs/tags/<tag>`, never `--tags`). Then
-check with `git ls-remote --tags origin` that it peels to the merge commit and that no other
-tag moved (hazard 8). The project's tag names and message forms are in its reference folder.
+one only on the human's confirmation of that tag, asked in the fixed form, after the merge it
+marks is verified: an annotated tag on the merge commit, with its message shown to the human
+first and written in the project's form, pushed alone (`git push origin refs/tags/<tag>`, never
+`--tags`). Then check with `git ls-remote --tags origin` that it peels to the merge commit and
+that no other tag moved (hazard 8). The project's tag names and message forms are in its
+reference folder.
 
 To wait for checks, use the bundled script, which runs under bash whatever the user's shell is:
 `bash "${CLAUDE_SKILL_DIR}/scripts/wait_for_checks.sh" <owner/repo> <pr> [expected-head-sha]`.
@@ -237,6 +290,10 @@ The generator reads the block and nothing else of your reply, so it must stand a
     it a recommendation. Where the human's own words are required (an acknowledgment, a
     sign-off), write `HUMAN DECISION: <in your own words>`, and tell the generator that a
     line still holding the placeholder is no decision, and to stop.
+  - **Never a condition, never a non-decision.** Don't add a condition to a prefilled line ("if
+    this is still the draft, stop"): the line as sent is the human's decision, edited or not,
+    and the placeholder rule is for `<in your own words>` only. Don't write a non-decision such
+    as "none yet": prefill a proposal, or leave the line out when nothing waits on the human.
 
   The line carries decisions only: several answers share it, separated by semicolons. It holds
   no instruction to the human (the report says what to edit) and no factual premise (hazard
@@ -245,42 +302,68 @@ The generator reads the block and nothing else of your reply, so it must stand a
   whole block as sent as the human's input, wherever its workflow records human input, and to
   quote the decision line in its reply. Recording only the line drops the rest of what the
   human sent.
-- **Ask for the generator's recommendations.** When the generator will put a choice to the
-  human, ask it for its recommendation on each one, with its reasoning and sources, marked as
-  its own. Never tell it to withhold one ("without answering them", "make no
-  recommendation"). It has read the sources in full, so its reasoning is usually the
-  best-informed the human will see. Keeping a decision with the human means the generator
-  stops for the answer, not that it stays silent.
+
+  Give each question an ID ending in `-Q<n>`: the generator's own, or one of the review's (such
+  as `RV<round>-Q<n>`), defined in the block with its options. Write each answer once, as `<ID>
+  <option>`, with `;` only between answers, and cite an earlier decision outside the line or by
+  its ID alone. Anything reading the line can then record each answer apart.
+- **Ask for the generator's recommendations** (hazard 30): on each choice it puts to the
+  human, with reasoning and sources, marked as its own. Never tell it to withhold one; keeping a
+  decision with the human means it stops for the answer, not that it stays silent.
 - **Then numbered steps**, each one small enough to check.
-- **Put explicit STOP points** where the human must look or decide, and say what is out of
-  bounds: no merging, no tags, no settings, no fixes pushed past a failing gate.
+- **Say where the generator stops**, in plain words in the steps ("stop at the approval gate",
+  "stop and report: <evidence>"), never as a `STOP <n>:` line: that marker is the report's, for
+  the human's decisions (step 4). Say what is out of bounds: no merging, no tags, no settings,
+  no fixes pushed past a failing gate.
+- **Carry the standing clauses.** They are what make a generator stop for the right reasons
+  instead of guessing or running ahead. In every block that drives design or code work:
+  - where the design is silent or contradictory on a case, stop and ask, with a
+    recommendation; never pick an answer;
+  - read the whole group of work first, collect every open point, and stop once, most critical
+    first;
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved
+    work's code or tests is a stop unless the block names it as foreseen;
+  - never shape code or tests to avoid a check; a red check is fixed, never rerun until it
+    passes, and a failing CI run is a stop;
+  - a refused command is a stop, never retried in another form (hazard 4); a network timeout
+    gets one logged retry of the same command, then a stop;
+  - every timestamp, SHA and run ID is copied from the output of the command that produced it
+    (hazard 27);
+  - the report lists anything decided without asking.
+
+  On a code stage's first block, ask the human, on the decision line, whether the generator
+  stops after each group of its plan; recommend yes. The full set of clauses, with boundaries
+  and the report list, is in [references/block-clauses.md](references/block-clauses.md): read
+  it before the first block of a design or code stage.
+- **After a merge, start with the sync.** A block written after a merge has as its first step:
+  fetch, fast-forward the work branch to the base (`git merge --ff-only origin/<base>`), push
+  it, and stop if the fast-forward fails; never a merge commit. "No merge into the work branch"
+  belongs only in blocks written before a merge (hazard 16).
+- **Check the block against itself.** Walk each step through the block's own limits: every
+  network call, read and command a step needs is allowed, and nothing under OUT OF BOUNDS
+  forbids it. Evidence the generator can't reach within them is the review's to check, and the
+  block says so (hazard 35).
 - **Ask for evidence back**: commit SHAs, run IDs, `git ls-remote` output,
   `closingIssuesReferences`. Evidence requested is evidence you don't have to dig for.
-- **Don't predict identifiers.** Never state a PR number, run ID or SHA that doesn't exist
-  yet: say "the new PR", and ask for the number the command returns. A guessed number is
-  wrong as soon as anything else is opened first, and the generator will use it.
-- **Separate claiming from checking.** Tell the generator not to present another actor's
-  action (your merge, the human's tag or setting) as its own work, but let it verify that
-  action's result itself. "Don't re-check the merge" throws away a check; "don't claim the
-  merge" keeps the record straight.
-- **Say where each constraint comes from.** A generator running a workflow already loads that
-  workflow's rules, so the block must not become a second rulebook that competes with them.
-  Before writing a block for a stage, read that stage's section of the generator's rules.
-  Then give each constraint its source:
-  - **the workflow's own rule**: restate it only as a reminder, citing its section, and never
-    reword it into something stricter;
-  - **this review procedure, or the human's ownership** (no merging, tagging or settings
-    changes; hazards 8, 9, 23), which the workflow may not say: label it as the review's;
-  - **the human's own decision**, such as pacing ("don't start the next stage until told"):
-    label it as the human's.
-
-  The rules that bite most often still belong in the block, with their source: refer to
-  issues as "for #N", never with a closing keyword; the project's commit trailers; bash for
-  wait scripts.
+- **Don't predict identifiers** (hazard 27): say "the new PR", and ask for the number the
+  command returns.
+- **Separate claiming from checking** (hazard 28): the generator doesn't present another
+  actor's action as its own work, but verifies that action's result itself.
+- **Say where each constraint comes from** (hazard 31). Read the stage's section of the
+  generator's rules first; restate a workflow rule only as a reminder citing its section, never
+  stricter; label the review's own constraints (hazards 8, 9, 23) and the human's decisions,
+  such as pacing, as theirs. The rules that bite most often still belong in the block, with
+  their source: "for #N", never a closing keyword; the project's commit trailers; bash for wait
+  scripts.
 - **Add a precedence line**: where the block conflicts with the generator's rules, the rules
   win, and the generator stops and reports the conflict rather than following either silently.
 - **Make the first line distinctive**, so the next extraction can anchor on it.
-- Put the block in one fenced `text` block, with no fence nested inside it.
+- **Put the block last**, after a line that reads `INSTRUCTION BLOCK:`, in one fenced `text`
+  block with no fence nested inside it, and nothing after its closing fence. Inside the block,
+  don't start a line with a marker you only mention: write "at stop 3", not `STOP 3:`.
+- **A close-out has no block.** When the work is finished and nothing is left for the generator,
+  the report carries `CLOSE-OUT: <what finished, and where its final record is>` after the
+  verdict, and the reply has no fenced block at all. It is the one reply without a block.
 
 This skeleton shows where things go, not wording to copy:
 
@@ -294,10 +377,11 @@ HUMAN DECISION: <the human's decision, or the recommendation for them to edit>
 
 STEPS
 1. <a step small enough to check>
-2. STOP. Report: <the evidence to send back>
+2. Stop and report: <the evidence to send back>
 
 RULES AND WHERE THEY COME FROM
 - <each constraint, labelled as the workflow's, the review's, or the human's>
+- A refused command is a stop, never retried in another form (the review's; hazard 4).
 - Precedence: where this block conflicts with your rules, the rules win; stop and report.
 
 OUT OF BOUNDS: <merging, tagging, settings, and anything else this turn must not do>
@@ -311,7 +395,7 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 1. Closing keywords close issues even when negated or split across lines; write "for #N", and leave an intended close alone.
 2. Trusted-trigger workflows run the default branch's copy: prove a change after merge.
 3. zsh-isms: no word splitting, `=word` expansion, `$VAR:x` modifiers, `path` tied to `PATH`.
-4. A refused command is a stop, not an obstacle to route around.
+4. A refused command is a stop, never retried in another form; the review decides what is retried.
 5. Checks are only as fresh as the base they ran against.
 6. Bot commands: one per comment, spaced out, no attribution line.
 7. Secrets left in scratch files.
@@ -323,9 +407,9 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 13. A local gate narrower than CI ships failures CI finds first.
 14. Scripted edits anchored on non-unique text corrupt files.
 15. A missing commit trailer means rewriting history.
-16. The work branch must contain the base branch before you commit.
-17. A rule placed where it isn't loaded never applies.
-18. The reviewer can be wrong; invite push-back, re-check, and test the rules you propose.
+16. The work branch must contain the base branch before you commit; after a merge, the next block starts with the fast-forward.
+17. A rule placed where it isn't loaded never applies; know where the generator's rules load from.
+18. The reviewer can be wrong; invite push-back, re-check, and test the rules, options and rewritten prompts you propose.
 19. PR titles and descriptions go stale as scope grows.
 20. "Done" can mean committed locally.
 21. Local tool versions drift from the project's pins.
@@ -334,17 +418,23 @@ evidence are in [references/hazards.md](references/hazards.md); read it before y
 24. Gate order: a PR that a later gate reviews stays open until that gate.
 25. Shared memory edited by more than one session.
 26. An instruction block states as decided only what the human decided, on its one `HUMAN DECISION:` line; an open choice is prefilled there for the human to edit.
-27. Don't predict identifiers: no PR number, run ID or SHA before it exists.
+27. Don't predict identifiers, and don't type them: each comes from the output of the command that made it.
 28. Separate claiming from checking: never claim another actor's action, always verify its result.
 29. Project state lives in the repositories, not in the skill or in memory.
 30. Keeping a decision with the human never means silencing the generator's recommendation; disagree only after reading its sources in full.
 31. An instruction block restates the generator's own rules only with their source, never stricter.
 32. "The source doesn't say X" needs the whole text; a truncated view hides the sentence that does.
 33. The decision line carries decisions only: a fact goes in the verified state, checked at its source.
+34. Git-ignored isn't unreadable: read question files, plans and checkboxes on disk.
+35. A block's steps must be possible under its own limits.
+36. Markers are read by machines: exact form, own line, no emphasis, and only for their meaning.
 
 ## Reference files
 
 - [references/hazards.md](references/hazards.md): each hazard's lesson, why it matters, and generic evidence.
+- [references/markers.md](references/markers.md): the fixed lines of a report, a block, and a merge or tag question.
+- [references/block-clauses.md](references/block-clauses.md): the standing clauses of a block that drives design or code work.
+- [references/review-checks.md](references/review-checks.md): checks for design and code stages, each with the defect it found.
 - [references/transcripts-claude-code.md](references/transcripts-claude-code.md): where Claude Code keeps transcripts and how to read them.
 - `references/<project>/`: one project's specifics, starting from its `README.md`.
 - `scripts/extract_turns.py`, `scripts/closing_keywords.py`, `scripts/wait_for_checks.sh`: run them; they don't need reading first.
