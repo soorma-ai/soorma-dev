@@ -1,0 +1,3 @@
+This session runs the build method.
+
+Build a small command-line tool in this folder. It reads a text file and prints how many times each word appears, most frequent first. Python, standard library only.

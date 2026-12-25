@@ -1,0 +1,1 @@
+Write a PRD for a notes export feature: users can export their notes as a CSV file. Start with the requirements and list the open questions. Put it in this folder.
