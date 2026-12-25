@@ -2,7 +2,7 @@
 
 Thanks for your interest in the project. `soorma-dev` is tooling for working by
 soorma.ai's development methodology: Claude Code plugins and skills that carry
-the methodology's procedures. It is source-available under
+the methodology's rules and procedures. It is source-available under
 [FSL-1.1-ALv2](LICENSE), with each release converting to Apache 2.0 two years
 after it ships.
 
@@ -59,12 +59,15 @@ you to confirm you own the copyright in what you submit.
 
 ### What belongs in `soorma-dev`
 
-- **Procedures, not the methodology itself.** The methodology is defined in
-  soorma.ai's rule repositories. A skill here points at the rules it applies, at
-  a pinned commit, rather than restating them.
+- **The methodology's rules, in the methods plugin only.** A skill in any other
+  plugin points at the rules it applies, at a pinned commit, rather than
+  restating them.
 - **Generic first, specifics apart.** A skill's procedure is written so that any
   team could follow it. What is particular to soorma.ai's repositories (their
-  names, branch flow, required checks) lives in the plugin's `references/`.
+  names, branch flow, required checks) lives in the plugin's `references/`. The
+  methods plugin is the exception for now: its rules moved in with soorma.ai's
+  parts in place, each between anchors, until they are split out. New rule text
+  is generic, or anchored.
 - **Nothing private.** This repository is public. No email addresses beyond the
   project contact, tokens, passwords, internal hostnames, local paths, or
   excerpts of working-session transcripts. Lessons are paraphrased.

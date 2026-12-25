@@ -13,9 +13,9 @@ reviewed implementation. Both are defined as rules that an AI coding agent follo
 approving at every gate that matters: merges, tags, repository settings, legal text, and
 decisions.
 
-`soorma-dev` packages procedures for working that way as [Claude Code](https://docs.claude.com/en/docs/claude-code)
-plugins. A plugin here carries a procedure, and points at the methodology's rules rather than
-restating them.
+`soorma-dev` packages both as [Claude Code](https://docs.claude.com/en/docs/claude-code) plugins.
+The methods plugin carries the methodology's rules. Any other plugin carries a procedure, and
+points at the rules rather than restating them.
 
 ## Plugins
 
@@ -37,8 +37,10 @@ from a local checkout: see
 
 ## What this is not, yet
 
-- **Not the methodology's rules.** They are maintained separately; plugins here link to them at
-  pinned versions.
+- **Not yet the released home of the methodology's rules.** They are moving in, the build
+  method's (AI-DLC) first, as a test package. Until the methods plugin's first release, the rules
+  in use are maintained separately, and what moves in still holds parts specific to soorma.ai,
+  each marked by an anchor until it is split out.
 - **Not an agent harness.** Running a generating agent and a reviewing agent as a pair, with
   instructions passed between them as messages, is the long-term direction. Today a human passes
   them.
