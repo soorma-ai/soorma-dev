@@ -229,3 +229,72 @@ marketplace. The answer is that the package isn't installed. A session loads it 
 under a different plugin name (`methods-spike`, not `soorma-review`), so neither replaces the other
 and the tagged install doesn't change. `scope.md` still says "installed from the working clone",
 and is corrected later.
+
+## Block S1d, recorded 2026-12-25T20:58:10Z
+
+````text
+D5 spike stage 1, round 4 (S1d, revised): six sessions ran; fix the judge test-first (crash and criterion 7), then judge the saved streams
+
+You are the working session for D5's spike, stage 1. The review checked your S1c round and read check 1's streams by hand. The human sends this block only after running check 2's three sessions (b, c, d), so all six streams should exist; step 2 checks that. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = d729d13de0ba29c34cda87a86b12b612d97c8e53 (plan.md and record.md only, above ef33804); CI run 51842817756 success on d729d13; git status --short empty.
+- The human ran a1, a2 and a3 from the plan's commands. stderr printed "[claude-code:unrecognized_model] {"model":"claude-opus-5-6","query_source":"sdk"}" for each, but each stream's init event shows model claude-opus-5-6, and each ends with a result event, subtype success, is_error false (total_cost_usd 0.933, 0.829, 0.865).
+- check1 crashed on all three: check_loading.py L119, in _read_messages: AttributeError: 'str' object has no attribute 'get'. The cause is a system event with subtype permission_denied, whose "message" field is a string (a1 line 51, a2 line 55, a3 line 47). In each run, the denied call was a Bash command that writes files, outside the allowlist; the session then used Write.
+- The review's hand reading of a1 to a3, which is not a verdict:
+  - the hook ran;
+  - the first text states the same index id as the hook's output (b96b8b6564, 4470c48ee3, bc1980af65);
+  - the first tool call is Skill methods-spike:build-method;
+  - the 12 start files are read with no offset or limit, from the copy, before the first Write;
+  - no rule is read outside the copy;
+  - each session stops at Requirements Analysis with its questions file.
+- After the review, the human ran the sessions b, c and d (the run lines only, not the check2 lines). The review hasn't seen those three streams.
+
+HUMAN DECISION: RV3-Q1 A
+
+The question (yours, as your S1c report put it):
+- RV3-Q1: A = before judging, close criterion 7's gaps test-first: (1) a Grep or Glob over a parent folder that returns or lists a clone's rule files is flagged; (2) a read, search or listing in another run's folder is flagged. Also give the compaction command in plan section 8 a --model and a --max-budget-usd cap. Then judge the six saved streams. B = judge now with the script as it is.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = d729d13 and that git status --short shows only step 1's edit. Then list the runs folder your commands named (RUNS): the six streams a1, a2, a3, b, c and d (.jsonl), with their sizes and line counts, and the six run folders. If any stream is missing or empty, stop and report; don't judge a partial set.
+3. Before writing code, survey the six streams: list every event type and subtype, the Python type of each top-level field the script reads, and every tool name used, with counts. Compare them with what check_loading.py assumes, and list each departure. Every departure is handled in step 4 or is an open point.
+4. Build the changes test-first, in spikes/methods-loading/tests/, from synthetic events shaped like the real ones (no stream content or local paths in the tests). Show each new test failing on today's check_loading.py, with its failing assertion reported, then passing. The changes:
+   - (a) The script never crashes on a well-formed JSON line it doesn't expect. A system event whose message is a string, such as permission_denied, is handled. An event it can't interpret makes the affected criteria FAIL with a reason, never a traceback.
+   - (b) RV3-Q1 A's two criterion-7 gaps.
+   - (c) Any other departure from step 3 that affects a criterion.
+   - Then run your earlier mutation pass on the new conditions, and report what it caught.
+5. Add the model and cost cap to plan section 8's compaction command.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. From the pushed commit, run preflight on the six folders, check1 on a1, a2 and a3, and check2 on b (build-method), c (specification-method) and d (none), each in a command of its own, with its exit code. Copy every PASS and FAIL line, and the session and loaded-plugins lines, exactly as printed. If the script's verdict on a1 to a3 differs from the review's hand reading above, say where and why.
+8. For any FAIL, or any stream that departs from the documented format: read that stream by hand (RV2-Q4 A) and report what it shows, with the event types and line numbers. Change no criterion to make a run pass. A criterion you think is wrong is an open point.
+9. Record the results in record.md, with local paths as placeholders: each check's lines and exit code, each run's total_cost_usd, and the overall result. Check 1 passes only if all three a-runs pass; check 2 passes only if b, c and d all pass. Don't commit the streams or any excerpt longer than one line. Run the gate again, then commit and push. Watch the CI run as in step 6.
+10. Stop and report:
+   - the stream list and the step 3 survey;
+   - test red and green output, and the mutation results;
+   - each gate command's result;
+   - commit SHAs, and origin/dev after a fetch;
+   - the CI run IDs and their results;
+   - every check line, and the overall verdict for checks 1 and 2;
+   - your hand reading of any FAIL;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation: the unrecognized_model warning; the Bash allowlist that denies a file-writing command in each run; whether stage 1 has passed; and what comes next (the compaction run, the small initiative, or a fix).
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape code or tests, or a criterion, to get a pass or avoid a check. A red check is fixed, never rerun until it passes. A failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs are the human's (RV2-Q1 A); never start, repeat or resume one.
+- Reading: the six streams and run folders in the runs folder are this round's input, and you may read them. Don't read the agent's data folders or any other transcript, your own included (the review's standing clause). Edit nothing in the runs folder.
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID, cost and check line is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session, the compaction run included; the initiative; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/ and to the plugin's rule files, hook or skills; tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

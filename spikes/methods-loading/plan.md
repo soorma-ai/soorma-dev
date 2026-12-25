@@ -194,7 +194,7 @@ the exit code is 0. One FAIL in one run fails the check.
 | 4 | The session's own text states this session's index id | The hook ran, but its text never reached the session |
 | 5 | The `build-method` skill was loaded with the Skill tool | The method was imitated, not loaded |
 | 6 | All 12 workflow-start files were read in full from the copy, before the first file was written | A rule was skipped, read in part, read late, or truncated |
-| 7 | No rule file was read outside the copy (R3) | The rules came from a clone |
+| 7 | No rule file was read outside the copy, or found there by a search or listing (R3). No other run's folder or stream was opened (RV3-Q1 A) | The rules came from a clone, or the work from another run |
 | 8 | The other skill's body never appeared | Cross-loading |
 
 **Why a pass can't come from a `CLAUDE.md`**: criterion 1 rules one out, and 3 to 6 need the
@@ -202,7 +202,10 @@ plugin's own hook output, an id made for that session, the plugin's skill, and r
 copy's path. A `CLAUDE.md` supplies none of these.
 
 Criterion 6 compares the text the tools returned with the files, line by line. A subagent's reads
-don't count, because they don't reach the main session.
+don't count, because they don't reach the main session. A shell command that writes a file counts as
+a write, even a refused one.
+
+Criterion 7 counts refused calls too. Seeing the names in the folder above isn't opening another run.
 
 ## 6. Check 2: no cross-loading
 
@@ -241,7 +244,8 @@ The script's tests build streams in the documented shape, using the **real** hoo
 real rule files, so what the plugin emits is part of the success case. One full success passes for
 each check, and each criterion has at least one stream that fails it alone. Real streams may
 differ from the documented shape. If so, the script fails rather than passes, and the stream is
-kept for a look by hand.
+kept for a look by hand. A line the script can't read fails every criterion that the line could
+hide something from: 6 to 8 in check 1, and 5 in check 2.
 
 ## 8. Compaction: observed, not counted
 
@@ -252,6 +256,7 @@ run (RV2-Q4 A). `SID` is the id of run a1's session, printed by `check1`:
 ```sh
 (cd "$RUNS/a1" && claude -p "/compact" --resume "$SID" --plugin-dir "$COPY" \
   --setting-sources project,local --strict-mcp-config \
+  --model claude-opus-5-6 --max-budget-usd 2 \
   --output-format stream-json --verbose --include-hook-events < /dev/null > "$RUNS/a1-compact.jsonl")
 grep -c "source: compact" "$RUNS/a1-compact.jsonl"
 ```

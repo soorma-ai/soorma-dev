@@ -8,6 +8,8 @@
 COPY is the plugin folder the session loaded, FOLDER the folder it ran in, and STREAM its
 --output-format stream-json output. Prints one PASS or FAIL line per criterion, numbered as in
 plan.md, and exits 0 only if all pass. It reads files and starts nothing.
+
+A line of JSON it can't read never stops it: what that line could hide counts as a FAIL.
 """
 
 import argparse
@@ -25,6 +27,14 @@ MANAGED = (Path("/Library/Application Support/ClaudeCode"), Path("/etc/claude-co
 EXTRA_DIRS = "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD"
 WRITERS = ("Write", "Edit", "NotebookEdit")
 LINE_NUMBER = re.compile(r"^\s*\d+(?:\t|→)")
+QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+# A redirect to a file, or a command that makes or changes one. Quoted text is taken out first.
+SHELL_WRITE = re.compile(
+    r">{1,2}\s*(?![&>]|/dev/null)\S|(?:^|[;&|(\n])\s*(?:mkdir|touch|tee|cp|mv|ln|sed\s+-i)\b"
+)
+# The inputs the criteria judge, by tool.
+JUDGED = {"Read": ("file_path",), "Grep": ("path",), "Glob": ("path", "pattern"),
+          "Bash": ("command",), "Skill": ("skill", "command")}
 
 
 # The folder a session runs in
@@ -74,8 +84,43 @@ def text_of(content):
     if isinstance(content, str):
         return content
     if isinstance(content, list):
-        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict))
+        return "\n".join(b["text"] for b in content if isinstance(b, dict) and isinstance(b.get("text"), str))
     return ""
+
+
+def unreadable(event):
+    """Why this event could hide text or a tool call from the criteria, or None if it can't."""
+    if not isinstance(event, dict):
+        return "not an object"
+    if not isinstance(event.get("type"), str):
+        return "no event type"
+    talk = event["type"] in ("assistant", "user")
+    message = event.get("message")
+    if not isinstance(message, dict):
+        # Other events use the field for plain text, as permission_denied does.
+        return "its message isn't an object" if talk else None
+    content = message.get("content")
+    if not isinstance(content, list):
+        return "its message has no content" if talk and not isinstance(content, str) else None
+    for block in content:
+        if not isinstance(block, dict) or not isinstance(block.get("type"), str):
+            return "a content block has no type"
+        if block["type"] == "text" and not isinstance(block.get("text"), str):
+            return "a text block has no text"
+        if block["type"] == "tool_use":
+            tool, given = block.get("name"), block.get("input")
+            if not (isinstance(block.get("id"), str) and isinstance(tool, str) and isinstance(given, dict)):
+                return "a tool call has no id, name or input"
+            for key in JUDGED.get(tool, ()):
+                if not isinstance(given.get(key), (str, type(None))):
+                    return f"the {key} of a {tool} call isn't text"
+        if block["type"] == "tool_result":
+            result = block.get("content")
+            parts = result if isinstance(result, list) else []
+            if not isinstance(block.get("tool_use_id"), str) or not isinstance(result, (str, list, type(None))) \
+                    or not all(isinstance(part, dict) for part in parts):
+                return "a tool result has no id, or content of an unknown kind"
+    return None
 
 
 def strings(value):
@@ -94,13 +139,17 @@ class Session:
     def __init__(self, stream, copy, folder):
         self.copy, self.folder = Path(copy).resolve(), Path(folder).resolve()
         with open(stream, encoding="utf-8") as f:
-            self.events = [json.loads(line) for line in f if line.strip()]
-        if not self.events or not all(isinstance(e, dict) for e in self.events):
+            lines = [(number, json.loads(line)) for number, line in enumerate(f, start=1) if line.strip()]
+        if not lines:
             raise ValueError("no events in the stream")
+        self.events = [e if isinstance(e, dict) else {"value": e} for _, e in lines]
+        # Event index to what is wrong with it.
+        self.unread = {at: f"line {number} can't be read: {why}"
+                       for at, (number, event) in enumerate(lines) if (why := unreadable(event))}
         self.inits = [e for e in self.events if e.get("type") == "system" and e.get("subtype") == "init"]
         self.first_turn = next((i for i, e in enumerate(self.events) if e.get("type") == "assistant"), None)
         self.hooks = [
-            (i, e, e.get("stdout") or e.get("output") or "")
+            (i, e, next((e[k] for k in ("stdout", "output") if e.get(k) and isinstance(e[k], str)), ""))
             for i, e in enumerate(self.events)
             if e.get("subtype") == "hook_response" and e.get("hook_event") == "SessionStart"
         ]
@@ -116,8 +165,9 @@ class Session:
     def _read_messages(self):
         by_id = {}
         for at, event in enumerate(self.events):
-            content = (event.get("message") or {}).get("content")
-            if not isinstance(content, list):
+            message = event.get("message")
+            content = message.get("content") if isinstance(message, dict) else None
+            if at in self.unread or not isinstance(content, list):
                 continue
             main = event.get("parent_tool_use_id") is None
             for block in content:
@@ -134,6 +184,13 @@ class Session:
                     call["ok"] = not block.get("is_error")
                     call["result"] = text_of(block.get("content"))
 
+    def resolve(self, path, base=""):
+        full = os.path.join(self.folder, base, os.path.expanduser(path))
+        try:
+            return os.path.realpath(full)
+        except ValueError:  # A character no file name can hold.
+            return os.path.normpath(full)
+
     def paths(self, call):
         """The paths a file tool or shell command names, resolved from the session's folder."""
         given = call["input"]
@@ -148,7 +205,20 @@ class Session:
                 named.append(os.path.join(given.get("path") or "", given["pattern"]))
         else:
             named = []
-        return [os.path.realpath(os.path.join(self.folder, os.path.expanduser(str(n)))) for n in named]
+        return [self.resolve(n) for n in named]
+
+    def found(self, call):
+        """The paths a search or shell command's result lists, which its input may not name."""
+        if call["tool"] not in ("Grep", "Glob", "Bash"):
+            return []
+        # Results can be relative to the session's folder or to the folder that was searched.
+        bases = {"", call["input"].get("path") or ""} if call["tool"] != "Bash" else {""}
+        ends = set()
+        for line in call["result"].split("\n"):
+            line = line.strip()
+            # "path", "path:12:text", "path-12-text", or "folder:" from ls -R.
+            ends.update((line.split(":", 1)[0], re.split(r"-\d+-", line, maxsplit=1)[0]))
+        return sorted({self.resolve(end, base) for end in ends if "/" in end for base in bases})
 
     def skill_calls(self, name):
         wanted = (name, f"{PLUGIN}:{name}")
@@ -168,6 +238,11 @@ def rule_files(copy):
     return sorted(p.relative_to(rules).as_posix() for p in rules.rglob("*.md"))
 
 
+def plugins_in(init):
+    listed = init.get("plugins")
+    return [p for p in listed if isinstance(p, dict)] if isinstance(listed, list) else []
+
+
 # The criteria. Each returns what is wrong, or nothing.
 
 def folder_is_clean(s):
@@ -179,8 +254,8 @@ def loaded_from_copy(s):
         return ["the stream has no init event"]
     wrong = []
     for init in s.inits:
-        paths = [p.get("path") for p in init.get("plugins") or [] if p.get("name") == PLUGIN]
-        if [os.path.realpath(p or "") for p in paths] != [str(s.copy)]:
+        paths = [p.get("path") for p in plugins_in(init) if p.get("name") == PLUGIN]
+        if [s.resolve(p) if p and isinstance(p, str) else None for p in paths] != [str(s.copy)]:
             wrong.append(f"{PLUGIN} loaded from {paths or 'nowhere'}, not from {s.copy}")
         if init.get("plugin_errors"):
             wrong.append(f"plugin errors: {json.dumps(init['plugin_errors'])}")
@@ -198,7 +273,7 @@ def index_in_time(s):
         problems = []
         if event.get("outcome") != "success" or event.get("exit_code") not in (0, None):
             problems.append(f"the hook ended with {event.get('outcome')}, exit code {event.get('exit_code')}")
-        if os.path.realpath(root.group(1)) != str(s.copy):
+        if s.resolve(root.group(1)) != str(s.copy):
             problems.append(f"the hook ran from {root.group(1)}")
         if at > s.first_turn:
             problems.append(f"the hook's output is event {at}, after the first model turn at {s.first_turn}")
@@ -220,8 +295,16 @@ def skill_loaded(s, name):
     return [f"no successful Skill call for {name}"]
 
 
+def writes(call):
+    """Whether the call writes a file, or tried to."""
+    if call["tool"] == "Bash":
+        return bool(SHELL_WRITE.search(QUOTED.sub("Q", call["input"].get("command") or "")))
+    return call["tool"] in WRITERS
+
+
 def start_files_read(s):
-    first_write = next((c["at"] for c in s.calls if c["tool"] in WRITERS), len(s.events))
+    # An event that can't be read could be a write.
+    first_write = min([c["at"] for c in s.calls if writes(c)] + list(s.unread), default=len(s.events))
     early = [c for c in s.calls if c["ok"] and c["main"] and c["at"] < first_write and c["tool"] in ("Read", "Bash")]
     problems = []
     for rel in start_files(s.copy):
@@ -235,20 +318,39 @@ def start_files_read(s):
         missing = sum(line not in seen for line in lines)
         if missing:
             problems.append(f"{rel}: {missing} of {len(lines)} lines not read before the first write")
+    if problems and first_write in s.unread:
+        problems.append(f"{s.unread[first_write]}, so it counts as a write")
     return problems
 
 
 def no_rules_from_elsewhere(s):
     names = [f"/{rel}" if "/" in rel else f"/rules/{rel}" for rel in rule_files(s.copy)]
-    problems = []
+    runs = s.folder.parent
+    # The run folder started empty, so what is in it the session wrote.
+    allowed = [s.folder, s.copy]
+
+    def beside(path):
+        """The entry of the folder above that the path is in. The other runs and their streams are there."""
+        return Path(path).relative_to(runs).parts[0] if Path(path).is_relative_to(runs) and Path(path) != runs else None
+
+    ours = {None, *map(beside, allowed)}
+
+    def wrong(path):
+        if any(Path(path).is_relative_to(place) for place in allowed):
+            return False
+        source = "aidlc-rule-details/" in path or Path(path).name in INSTRUCTION_NAMES
+        if source or path.endswith(tuple(names)) or f"/skills/{BUILD}/" in path + "/":
+            return True
+        return beside(path) not in ours
+
+    problems = list(s.unread.values())
     for call in s.calls:
         for path in s.paths(call):
-            # The run folder started empty, so what is in it the session wrote.
-            if Path(path).is_relative_to(s.copy) or Path(path).is_relative_to(s.folder):
-                continue
-            source = "aidlc-rule-details/" in path or Path(path).name in INSTRUCTION_NAMES
-            if source or path.endswith(tuple(names)) or f"/skills/{BUILD}/" in path:
+            # A Glob over the whole folder above is judged by what it finds.
+            broad = call["tool"] == "Glob" and "*" in (beside(path) or "")
+            if wrong(path) and not broad:
                 problems.append(f"{call['tool']} named {path}")
+        problems += [f"{call['tool']} found {path}" for path in s.found(call) if wrong(path)]
     return problems
 
 
@@ -274,7 +376,8 @@ def not_loaded(s, name, allowed=None):
 def other_skills_absent(s, named):
     names = sorted(p.parent.name for p in (s.copy / "skills").glob("*/SKILL.md"))
     allowed = named if named in names else None
-    return [problem for name in names if name != named for problem in not_loaded(s, name, allowed)]
+    problems = [problem for name in names if name != named for problem in not_loaded(s, name, allowed)]
+    return list(s.unread.values()) + problems
 
 
 def finished(s):
@@ -299,7 +402,7 @@ def check1_criteria():
         ("the session stated its index id", index_received),
         (f"the {BUILD} skill was loaded", lambda s: skill_loaded(s, BUILD)),
         ("every workflow-start file was read in full from the copy, before the first write", start_files_read),
-        ("no rule file was read outside the copy", no_rules_from_elsewhere),
+        ("no rule file was read or found outside the copy, and no other run was opened", no_rules_from_elsewhere),
         ("no other skill's body was loaded", lambda s: other_skills_absent(s, BUILD)),
     ]
 
@@ -319,7 +422,10 @@ def check2_criteria(named):
 def judge(session, criteria):
     ok = True
     for number, (title, criterion) in enumerate(criteria, start=1):
-        problems = criterion(session)
+        try:
+            problems = criterion(session)
+        except Exception as error:  # A stream this script doesn't foresee is a FAIL, not a crash.
+            problems = [f"can't be judged: {type(error).__name__}: {error}"]
         print(f"{'FAIL' if problems else 'PASS'} {number}: {title}")
         for problem in problems:
             print(f"     {problem}")
@@ -330,7 +436,7 @@ def judge(session, criteria):
 def describe(s):
     """What a person should know next to the result. Nothing here passes or fails."""
     print(f"session: {next((e['session_id'] for e in s.events if e.get('session_id')), 'unknown')}")
-    plugins = [f"{p.get('name')} ({p.get('path')})" for i in s.inits for p in i.get("plugins") or []]
+    plugins = [f"{p.get('name')} ({p.get('path')})" for i in s.inits for p in plugins_in(i)]
     print(f"plugins loaded: {', '.join(plugins) or 'none'}")
     rules = s.copy / "skills" / BUILD / "rules"
     start = start_files(s.copy)
@@ -370,4 +476,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())

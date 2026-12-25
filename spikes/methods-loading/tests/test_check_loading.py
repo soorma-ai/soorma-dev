@@ -98,8 +98,38 @@ class Stream:
     def result(self, is_error=False, subtype="success"):
         return self.add(type="result", subtype=subtype, is_error=is_error)
 
+    def denied(self, command):
+        """A shell command the session wasn't allowed to run. The event's message is a string."""
+        self.call("Bash", "Permission for this tool use was denied.", error=True, command=command)
+        event = {"session_id": SESSION, "type": "system", "subtype": "permission_denied", "tool_name": "Bash",
+                 "tool_use_id": f"toolu_{self.calls}", "message": "Permission for this tool use was denied."}
+        self.events.insert(-1, event)
+        return self
+
     def write(self):
         return self.call("Write", "File created successfully", file_path="aidlc-docs/audit.md", content="# Audit")
+
+
+# Conversation events, or whole lines, that could hide a tool call because they can't be read.
+UNREADABLE = {
+    "a list": [1],
+    "a string": "text",
+    "null": None,
+    "no type": {"message": {"content": []}},
+    "message is a string": {"type": "assistant", "message": "text"},
+    "no message": {"type": "user"},
+    "content is a number": {"type": "assistant", "message": {"content": 5}},
+    "block is a string": {"type": "assistant", "message": {"content": ["text"]}},
+    "text is a list": {"type": "assistant", "message": {"content": [{"type": "text", "text": ["x"]}]}},
+    "tool input is a string": {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "x", "name": "Read", "input": "path"}]}},
+    "tool id is a list": {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": ["x"], "name": "Read", "input": {}}]}},
+    "path is a list": {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "x", "name": "Glob", "input": {"path": ["x"], "pattern": "a/*"}}]}},
+    "result is a number": {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": "x", "content": 5}]}},
+}
 
 
 class Case(unittest.TestCase):
@@ -244,6 +274,114 @@ class Check1(Case):
                 self.assertEqual([6], failed)
                 self.assertIn(last, out)
 
+    def test_6_a_start_file_read_after_a_shell_write(self):
+        last = self.start[-1]
+        for command in ("cat > notes.md <<'EOF'\nx\nEOF", 'date >> "a b.md"', "mkdir -p aidlc-docs", "ls | tee x"):
+            for act in ("call", "denied"):
+                with self.subTest(command=command, act=act):
+                    s = self.stream(reads=False)
+                    for rel in self.start[:-1]:
+                        s.read(rel)
+                    s.denied(command) if act == "denied" else s.call("Bash", "", command=command)
+                    self.assertEqual([6], self.check(self.finish(s.read(last)))[0])
+
+    def test_6_a_shell_command_that_only_reads_is_not_a_write(self):
+        for command in ("ls -la 2>/dev/null", "ls missing 2>&1", "date +'%Y > %m'", "ls > /dev/null"):
+            with self.subTest(command=command):
+                s = self.stream(reads=False).call("Bash", "", command=command)
+                for rel in self.start:
+                    s.read(rel)
+                self.assertEqual([], self.check(self.finish(s))[0])
+
+    def test_a_refused_command_after_the_reads_passes(self):
+        failed, out = self.check(self.finish(self.stream().say("x").denied("cat > a.md <<'EOF'\nx\nEOF")))
+        self.assertEqual([], failed, out)
+
+    def test_an_event_that_cannot_be_read_fails_what_it_could_hide(self):
+        for name, event in UNREADABLE.items():
+            with self.subTest(event=name, place="after the reads"):
+                s = self.finish(self.stream())
+                s.events.append(event)
+                failed, out = self.check(s)
+                self.assertEqual([7, 8], failed, out)
+                self.assertIn(f"line {len(s.events)} can't be read", out)
+            with self.subTest(event=name, place="before the reads"):
+                s = self.finish(self.stream())
+                s.events.insert(5, event)
+                self.assertEqual([6, 7, 8], self.check(s)[0])
+
+    def test_7_a_search_that_finds_a_clones_rules(self):
+        base = Path(os.path.commonpath([self.clone, self.folder]))
+        rel = f"skills/{BUILD}/rules/common/terminology.md"
+        rule, near = self.clone / rel, os.path.relpath(self.clone / rel, self.folder)
+        source = self.parent / "source" / ".aidlc-rule-details" / "common" / "terminology.md"
+        # Outside the runs folder and any known layout, so only the file's own name gives it away.
+        loose = base.parent / "elsewhere" / "common" / "terminology.md"
+        cases = {
+            "Grep, content, loose file": ("Grep", f"{loose}:12:A unit", {"pattern": "unit", "path": str(base)}),
+            "Grep, context, loose file": ("Grep", f"{loose}-12-A unit", {"pattern": "unit", "path": str(base)}),
+            "Glob": ("Glob", f"{self.copy / rel}\n{rule}", {"pattern": "**/*.md", "path": str(base)}),
+            "Glob, relative to the session": ("Glob", near, {"pattern": "**/*.md", "path": str(base)}),
+            "Glob, relative to the search": ("Glob", os.path.relpath(rule, base), {"pattern": "**/*.md", "path": str(base)}),
+            "Glob, the rules' source": ("Glob", str(source), {"pattern": "**/*.md", "path": str(base)}),
+            "Grep, files": ("Grep", f"Found 1 file\n{rule}", {"pattern": "unit", "path": str(base)}),
+            "Grep, content": ("Grep", f"{rule}:12:A unit", {"pattern": "unit", "path": str(base)}),
+            "Grep, context": ("Grep", f"{rule}-12-A unit", {"pattern": "unit", "path": str(base)}),
+            "ls": ("Bash", f"{base}:\nclone\n\n{rule.parent}:\nterminology.md", {"command": f"ls -R {base}"}),
+        }
+        for name, (tool, result, tool_input) in cases.items():
+            with self.subTest(case=name):
+                s = self.finish(self.stream()).call(tool, result, **tool_input)
+                self.assertEqual([7], self.check(s)[0])
+
+    def test_7_a_search_that_finds_only_the_copy_and_the_sessions_files(self):
+        base = os.path.commonpath([self.copy, self.folder])
+        rel = f"skills/{BUILD}/rules/common/terminology.md"
+        found = f"{self.copy / rel}:3:see common/depth-levels.md\n{self.folder}/aidlc-docs/common/terminology.md:1:x"
+        for tool_input in ({"pattern": "x", "path": base}, {"pattern": "x", "path": str(self.copy)}):
+            with self.subTest(tool_input=tool_input):
+                s = self.finish(self.stream()).call("Grep", found, **tool_input)
+                self.assertEqual([], self.check(s)[0])
+
+    def test_7_another_runs_folder(self):
+        other = self.parent / "a2" / "aidlc-docs" / "aidlc-state.md"
+        cases = {
+            "Read": ("Read", "x", {"file_path": str(other)}),
+            "cat": ("Bash", "x", {"command": "cat ../a2/aidlc-docs/aidlc-state.md"}),
+            "cat, wildcard": ("Bash", "x", {"command": "cat ../*/aidlc-docs/aidlc-state.md"}),
+            "its stream": ("Read", "x", {"file_path": str(self.parent / "a2.jsonl")}),
+            "ls": ("Bash", "aidlc-docs", {"command": f"ls {self.parent}/a2"}),
+            "Grep": ("Grep", "No files found", {"pattern": "x", "path": str(other.parent)}),
+            "Glob that finds nothing": ("Glob", "No files found", {"pattern": "**/*.md", "path": str(other.parent)}),
+            "Glob over the parent": ("Glob", str(other), {"pattern": "../**/*.md"}),
+            "Grep over the parent": ("Grep", "../a2/notes.py:1:x", {"pattern": "x", "path": str(self.parent)}),
+            "ls over the parent": ("Bash", "..:\na\na2\n\n../a2:\naidlc-docs", {"command": "ls -R .."}),
+        }
+        for name, (tool, result, tool_input) in cases.items():
+            with self.subTest(case=name):
+                s = self.finish(self.stream()).call(tool, result, **tool_input)
+                self.assertEqual([7], self.check(s)[0])
+
+    def test_7_looking_around_without_opening_another_run(self):
+        listing = "total 0\ndrwxr-xr-x  2 user  staff   64 Jan  1 12:42 .\ndrwxr-xr-x  9 user  staff  288 Jan  1 12:42 .."
+        cases = {
+            "own folder": ("Bash", listing, {"command": f"ls -la {self.folder}"}),
+            "the folder above": ("Bash", "a\na2\nplugin", {"command": "ls ../"}),
+            "Glob that finds nothing": ("Glob", "No files found", {"pattern": "../**/*.md"}),
+        }
+        for name, (tool, result, tool_input) in cases.items():
+            with self.subTest(case=name):
+                s = self.finish(self.stream()).call(tool, result, **tool_input)
+                self.assertEqual([], self.check(s)[0])
+
+    def test_7_the_folder_that_holds_the_copy_is_not_another_run(self):
+        folder = self.copy.parents[1] / "a"
+        folder.mkdir()
+        self.addCleanup(shutil.rmtree, folder)
+        with mock.patch.object(self, "folder", folder):
+            s = self.finish(self.stream()).call("Bash", "methods-spike", command="ls ../plugin")
+            self.assertEqual([], self.check(s)[0])
+
     def test_7_a_rule_file_read_from_a_clone(self):
         rel = "inception/workspace-detection.md"
         path = self.clone / "skills" / BUILD / "rules" / rel
@@ -335,6 +473,16 @@ class Check2(Case):
         s = self.stream(SPECIFICATION).read("common/depth-levels.md")
         self.assertEqual([5], self.check(s, SPECIFICATION)[0])
 
+    def test_5_an_event_that_cannot_be_read(self):
+        for name, event in UNREADABLE.items():
+            with self.subTest(event=name):
+                s = self.stream("none")
+                s.events.append(event)
+                self.assertEqual([5], self.check(s.say("Done."), "none")[0])
+
+    def test_a_refused_command_passes(self):
+        self.assertEqual([], self.check(self.stream("none").denied("mkdir x").say("Done."), "none")[0])
+
     def test_6_a_session_that_was_cut_off_proves_nothing(self):
         for end in (None, {"is_error": True}, {"subtype": "error_max_budget_usd"}):
             with self.subTest(end=end):
@@ -389,6 +537,68 @@ class Input(Case):
                 path.write_text(text)
                 code, _ = self.run_main("check1", "--copy", self.copy, "--folder", self.folder, path)
                 self.assertEqual(1, code)
+
+    def test_no_line_of_json_makes_the_script_crash(self):
+        """Every field of every event, replaced in turn by a value of each other type."""
+        # A copy with one short rule file, because the plugin's files are read again for every value.
+        rel = "workflow.md"
+        copy = self.parent / "small"
+        shutil.copytree(self.copy, copy, ignore=shutil.ignore_patterns("rules", "tests"))
+        (copy / "skills" / BUILD / "rules").mkdir()
+        (copy / "skills" / BUILD / "rules" / rel).write_text("# A rule\n")
+        head = copy / "skills" / BUILD / "SKILL.md"
+        head.write_text(f"---\nname: {BUILD}\n---\n## Load at workflow start\n- [A rule](rules/{rel})\n")
+        swap = mock.patch.object(self, "copy", copy)
+        swap.start()
+        self.addCleanup(swap.stop)
+        good = Stream(copy).hook().init().skill(BUILD).read(rel).call("Grep", "a/b", pattern="x", path="/")
+        good.denied("ls a/b").say(good.index_line()).result()
+        odd = (None, 5, True, "x", "a/\0", "a/\ud800", [], [None], ["x"], {}, {"x": 1}, [{"type": "tool_use"}])
+
+        def places(value):
+            keys = value if isinstance(value, dict) else range(len(value)) if isinstance(value, list) else ()
+            for key in list(keys):
+                yield value, key
+                yield from places(value[key])
+
+        tried = 0
+        self.assertEqual([], self.judge(good, "check1")[0])
+        self.assertEqual([], self.judge(good, "check2", "--named", BUILD)[0])
+        for at, event in enumerate(good.events):
+            # Check 2 adds one criterion to check 1's, and it judges the result event.
+            checks = [["check1"]] + ([["check2", "--named", BUILD]] if event["type"] == "result" else [])
+            for holder, key in list(places(good.events[at])):
+                kept = holder[key]
+                for value in odd:
+                    holder[key] = value
+                    tried += 1
+                    try:
+                        for args in checks:
+                            self.judge(good, *args)
+                    except Exception as error:
+                        self.fail(f"event {at}, {key} = {value!r}: {type(error).__name__}: {error}")
+                    finally:
+                        holder[key] = kept
+        self.assertGreater(tried, 500)
+
+    def test_a_field_the_script_needs_in_an_unknown_shape_fails_its_criterion(self):
+        cases = ((0, "stdout", ["x"], 3), (1, "plugins", "methods-spike", 2), (1, "plugins", ["methods-spike"], 2))
+        for at, field, value, criterion in cases:
+            with self.subTest(field=field, value=value):
+                s = Stream(self.copy).hook().init().skill(BUILD).result()
+                s.events[at][field] = value
+                if field == "stdout":
+                    s.events[at]["output"] = value
+                self.assertEqual([criterion], self.judge(s, "check2", "--named", BUILD)[0])
+
+    def test_a_criterion_that_breaks_is_a_fail(self):
+        def broken(session):
+            raise KeyError("x")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertFalse(self.script.judge(None, [("broken", broken), ("fine", lambda s: [])]))
+        self.assertIn("FAIL 1: broken", out.getvalue())
+        self.assertIn("PASS 2: fine", out.getvalue())
 
 
 if __name__ == "__main__":
