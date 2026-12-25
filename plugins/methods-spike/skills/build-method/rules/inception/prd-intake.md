@@ -796,9 +796,9 @@ An initiative recorded before multi-PRD intake has flat bullets under
 2. Add `### Intake History` with row 1 built from what was recorded: date, PRD and
    tag, and the brief's pin, or `not recorded` if none was
 3. Add `- **Milestone**:` to `## Project Information` if absent
-4. Add to `## PRD Intake`: `- **ID note**: unqualified PRD IDs in artifacts dated
-   before run {n} refer to {key}`. Do not rewrite those artifacts wholesale; qualify
-   the IDs in any artifact as it is next edited
+4. Add to `## PRD Intake`:
+   `- **ID note**: unqualified PRD IDs in artifacts dated before run {n} refer to {key}`.
+   Do not rewrite those artifacts wholesale; qualify the IDs in any artifact as it is next edited
 <!-- soorma:begin id=intake-legacy-gaps kind=history -->
 5. Convert `## PRD Specification Gaps` to the register format in
    [prd-gap-classification.md](prd-gap-classification.md), Step 4: add the

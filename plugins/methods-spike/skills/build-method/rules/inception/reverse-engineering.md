@@ -26,9 +26,9 @@ already describe them.
   baseline, and record the mode `Refreshed: {old commit} → {new commit}`
 
 Artifacts with no *Analyzed at*, made before this rule, describe the parent of the commit that
-first added them (`git log --diff-filter=A --format=%H --
-{INITIATIVE_ROOT}/inception/reverse-engineering/ | tail -1`, then its parent). Never use the
-commit that last changed them: it can be later than the code they describe, and the diff
+first added them
+(`git log --diff-filter=A --format=%H -- {INITIATIVE_ROOT}/inception/reverse-engineering/ | tail -1`,
+then its parent). Never use the commit that last changed them: it can be later than the code they describe, and the diff
 from it would miss the changes in between.
 
 ## Step 0: Choose the Mode
@@ -58,9 +58,9 @@ default branch, are included.
 
 A **source** is another initiative root in this repository (`aidlc-docs/*/*/`) that is
 complete: its `aidlc-state.md` at the base commit says so, **or** the code host shows the
-last PR its records name as merged (`gh pr view {n} --repo {owner}/{repo} --json
-state,mergeCommit`). Make the code-host check before excluding any initiative as in
-progress, and record, for every initiative, where the answer came from. On the default
+last PR its records name as merged
+(`gh pr view {n} --repo {owner}/{repo} --json state,mergeCommit`).
+Make the code-host check before excluding any initiative as in progress, and record, for every initiative, where the answer came from. On the default
 branch, the newest finished initiative normally still reads "PR open", because its close-out
 rides with the next PR. An initiative in progress by both tests is not a source: its
 artifacts describe a design not yet built. Initiatives in other repositories are not sources
