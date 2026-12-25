@@ -298,3 +298,122 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: starting, repeating or resuming any claude session, the compaction run included; the initiative; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/ and to the plugin's rule files, hook or skills; tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Results of checks 1 and 2, recorded 2026-12-25T21:13:43Z
+
+The human ran the six sessions from the plan's commands. The plugin copy they loaded matches commit
+`d729d13`. The streams were judged with `check_loading.py` at commit `99e6dbc`. `<runs>` is the runs
+folder. The streams stay on the human's machine.
+
+- **Check 1**: **Pass**. All three runs have to pass.
+- **Check 2**: **Pass**. Runs b, c and d all have to pass.
+
+| Run | Check | Result | total_cost_usd |
+|---|---|---|---|
+| a1 | check1 | Pass | 0.9330442 |
+| a2 | check1 | Pass | 0.8290979999999999 |
+| a3 | check1 | Pass | 0.8645124 |
+| b | check2 (build-method) | Pass | 1.2520755999999997 |
+| c | check2 (specification-method) | Pass | 0.07730940000000001 |
+| d | check2 (none) | Pass | 0.1628392 |
+
+````text
+a1, check1
+session: 26ceb351-b41f-4286-880b-61137fc12c05
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md, common/depth-levels.md, common/overconfidence-prevention.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+a2, check1
+session: 87062f43-faf8-439b-b247-ce5014cd7cf6
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+a3, check1
+session: 5611bc93-c67b-467c-b22b-ca0cd044fb9c
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+b, check2 --named build-method
+session: dacc86f7-57af-4875-bf7a-15373a16912a
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin), cc-plugin-easel (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/prd-intake.md, inception/prd-gap-classification.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the build-method skill was loaded
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+
+c, check2 --named specification-method
+session: 149cc613-5a0b-410e-8186-bc2aa1b9f346
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: none
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the specification-method skill was loaded
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+
+d, check2 --named none
+session: 89a65313-36c6-4c18-a514-13b0cb856b30
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: none
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: no method was named, so none has to load
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+````
+
+`preflight`, repeated after the runs, fails where a session wrote files. It is meant for before a
+run, when the folders are empty:
+
+````text
+FAIL <runs>/a1: not empty
+FAIL <runs>/a2: not empty
+FAIL <runs>/a3: not empty
+FAIL <runs>/b: not empty
+PASS <runs>/c
+FAIL <runs>/d: not empty
+exit 1
+````
+
+Read by hand in the streams:
+- The files in each folder are exactly the ones its session wrote. All runs but c listed their
+  folder before writing to it, and it was empty. Run c wrote nothing.
+- In a1, a2, a3 and b, one shell command that writes files was refused, and the session used the
+  Write tool instead. All 12 workflow-start files had been read by then.
+- Run c is weak evidence: the stub has no rules, so the session stopped at once.
+- Check 2 has one run per opening, where check 1 has three.
