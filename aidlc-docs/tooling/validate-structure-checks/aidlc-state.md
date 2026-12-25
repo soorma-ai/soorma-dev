@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Brownfield
 - **Start Date**: 2026-12-25T23:02:33Z
-- **Current Stage**: CONSTRUCTION - Code Generation (waiting for the OK to push)
+- **Current Stage**: CONSTRUCTION - Build and Test (done, waiting for the OK to push and for approval)
 - **Milestone**: none (no slice brief)
 - **Issue**: soorma-dev, for #10
 - **Branch**: `validate-spans-and-rows`, from `origin/dev` at `260b2f0`
@@ -79,8 +79,8 @@ Not applicable: no PRD or slice brief found.
 - [x] NFR Design: skipped
 - [x] Infrastructure Design: skipped
 - [x] Code Planning
-- [ ] Code Generation: code committed, not pushed yet
-- [ ] Build and Test: EXECUTE
+- [x] Code Generation: draft pull request 11, CI green
+- [x] Build and Test: all runs as expected, records not pushed yet
 
 ### OPERATIONS PHASE
 - [ ] Operations: PLACEHOLDER
