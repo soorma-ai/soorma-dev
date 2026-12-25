@@ -535,3 +535,68 @@ hook runs before the compaction boundary (lines 5 and 6, then 9).
 - The summary (line 10) lists the files to read again, taken from the head. But its suggested next
   step goes straight on with the stage, without reading them. That makes the first point worth
   watching in the initiative.
+
+## Block S1f, recorded 2026-12-25T22:43:29Z
+
+````text
+D5 spike stage 1, round 6 (S1f): settle the initiative runbook's open points, then push it and wait
+
+You are the working session for D5's spike, stage 1. The review checked your S1e round. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = 4c8de382a6954aa220c0b36522a84588c3b39964, one commit above b551f47, changing only spikes/methods-loading/. CI run 51857123311 success. The review saw git status --short empty.
+- The review read a1-compact.jsonl's 12 lines:
+  - SessionStart:resume, then status compacting, then SessionStart:compact; that index names the copy's folder and carries the re-read instruction;
+  - the index ids 2e584326dc and 5be3efdd8c recompute from sha256 of the session id and source;
+  - compact_boundary goes from 91672 to 10004 tokens;
+  - the result's total_cost_usd, 1.3038488, is cumulative for the session; modelUsage gives contextWindow 1000000.
+- Checked at their sources:
+  - .github/workflows/ci.yml has a pull_request trigger, and runs on pushes to main and dev only;
+  - CONTRIBUTING.md L83 says pull requests target dev;
+  - the build method's pr-checkpoint opens pull requests against the default branch (main);
+  - the clone tracks no CLAUDE.md, AGENTS.md or .claude/.
+
+HUMAN DECISION: RV5-Q1 A; RV5-Q2 D; RV5-Q3 A; RV5-Q4 A; RV5-Q5 A; RV5-Q6 A; RV5-Q7 A; RV5-Q8 A; RV5-Q9 A
+
+The questions are yours: RV5-Q1 to RV5-Q9 are plan section 9's OP1 to OP9, with the options as you wrote them, plus one option the review added:
+- RV5-Q2 D = the evidence is the human's notes, the commits and the CI runs, plus the review's reading of the initiative session's transcript. The review reads it as it reads every working session's, and reports rows 2 to 4 of the judge table with line numbers. No /export is needed, and you still read no transcript.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = 4c8de38 and that git status --short shows only step 1's edit.
+3. Update plan section 9 to the decisions on the line:
+   - replace "a draft" with the decided status;
+   - turn the open-points table into a table of decisions, each with its ID and the option chosen;
+   - make Prepare, Start, Watch, Branch and pull request, and Judge follow every decision;
+   - for RV5-Q2, the evidence is per its option as sent, and the human gives the review the session id the Start commands print;
+   - keep COMMIT at b551f47, the package checks 1 and 2 passed on;
+   - say that from this push until the initiative's pull request merges, this spike pushes nothing to dev (RV5-Q4 A).
+   Change nothing in plugins/, tools/ or .github/. If a decision as sent leaves a runbook step undecided, stop and ask with your recommendation.
+4. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+5. Stop and report:
+   - the decisions as you applied them, and each runbook change;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+   Then wait: the human runs the initiative from the runbook, and no more work comes to you before its pull request merges.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape a record or a criterion to get a pass. A failing CI run is a stop (the review's).
+- Test-first, red then green, for any code change (the human's). This round has none.
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs and the initiative are the human's (RV2-Q1 A); never start, repeat or resume one, and don't make the initiative's clone.
+- Reading: the runs folder's streams and run folders may be read, and nothing in it is edited. Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session; making the initiative's clone, opening its issue or pull request; code changes; edits to plugins/, tools/ and .github/; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
