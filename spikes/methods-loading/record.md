@@ -417,3 +417,121 @@ Read by hand in the streams:
   Write tool instead. All 12 workflow-start files had been read by then.
 - Run c is weak evidence: the stub has no rules, so the session stopped at once.
 - Check 2 has one run per opening, where check 1 has three.
+
+## Block S1e, recorded 2026-12-25T22:20:11Z
+
+````text
+D5 spike stage 1, round 5 (S1e): checks 1 and 2 passed; observe the compaction run, then draft the small initiative's runbook
+
+You are the working session for D5's spike, stage 1. The review checked your S1d round. Don't present your work as reviewed. If RV4-Q1 below is A, the human sends this block only after running plan section 8's compaction command, so its stream should exist; step 2 checks that. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = b551f47e04961ea4cf1c6fd5b119ec50b51bc615. Above d729d13 are 99e6dbc (script, tests, plan; CI run 51848780694 success) and b551f47 (results; CI run 51848963593 success). Only spikes/methods-loading/ changed. The review saw git status --short empty.
+- The review ran the tests at 99e6dbc against d729d13's check_loading.py: 48 failures and 26 errors (the crash and criterion 7). At b551f47, validate.py shows 89 files and no findings, and run_tests.py passes 93 tests.
+- The review re-ran all six checks from b551f47's script. check1 printed 8 PASS on each of a1, a2 and a3; check2 printed 6 PASS on each of b, c and d; every exit code was 0. Checks 1 and 2 pass.
+- The review read b, c and d by hand. b loaded only build-method and read its rules from the copy. c loaded only the specification stub and stopped. d loaded neither skill and wrote a PRD.
+- The denied shell command in a1, a2, a3 and b was outside the allowlist, and print mode has no approval surface; the permission_denied event's decision_reason says so.
+- Plan section 9: stage 1 ends with the small initiative, which the human runs interactively in a separate fresh clone.
+- The compaction command, if the human ran it, resumes run a1's session (26ceb351-b41f-4286-880b-61137fc12c05) in a1's folder and writes a1-compact.jsonl in the runs folder. The review hasn't seen that stream.
+
+HUMAN DECISION: RV4-Q1 A; RV4-Q2 A; RV4-Q3 A; RV4-Q4 A
+
+The questions (yours, as your S1d report raised them):
+- RV4-Q1, what next: A = the compaction run first (the human runs plan section 8 before sending this block), then the initiative. B = skip the compaction run and go to the initiative.
+- RV4-Q2, check 2's evidence: A = accept check 2 for stage 1, with run c's weakness (the stub has no rules) on record; repeat c once the specification method has rules. B = more c runs now.
+- RV4-Q3, the initiative's topic: A = plan section 9's recommendation, a check in tools/validate.py for CONTRIBUTING's step 4 (no inline code span split across lines, numbered rows in order). B = plan section 9's alternative, the anchors-listing script.
+- RV4-Q4, the unrecognized_model warning and the denied shell writes: A = leave both as recorded, with the warning unexplained and the allowlist unchanged. B = change the allowlist.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = b551f47 and that git status --short shows only step 1's edit. If RV4-Q1 is A: list a1-compact.jsonl in the runs folder, with its size and line count, and confirm that a1.jsonl is still 416464 bytes and 85 lines. If a1-compact.jsonl is missing or empty, or a1.jsonl changed, stop and report. If RV4-Q1 is B, skip steps 2 to 4 for the compaction stream.
+3. Read a1-compact.jsonl by hand, as an observation that is not counted (plan section 8). Report:
+   - every event type and subtype, with line numbers;
+   - each SessionStart hook event, with its hook_name and source;
+   - whether the index ran with source compact: its index id, its plugin folder, and whether it carries the re-read instruction;
+   - plan section 8's grep count;
+   - the init event's model and plugins;
+   - any permission_denied event;
+   - the result event's subtype, is_error and total_cost_usd.
+   If the documentation's account and the stream differ, say where. Change no code this round.
+4. Record the observation in record.md, with local paths as placeholders and no excerpt longer than one line.
+5. Draft the small initiative's runbook in plan section 9, for RV4-Q3's topic. Include:
+   - the commands that make the separate fresh clone and the plugin copy from a pushed commit;
+   - the interactive claude command that loads the copy with --plugin-dir only, with its model;
+   - the opening prompt, as a new file under spikes/methods-loading/openings/;
+   - what the human watches for while it runs;
+   - the branch and PR flow the initiative's commits follow, given that this spike also commits to dev;
+   - how the run is judged.
+   An interactive session writes no stream, and you may not read the agent's data folders. Where the plan and the decisions are silent on these points, write the options into the runbook, mark each open point with your recommendation, and list them in your report. Don't pick an answer the human has to make.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the step 2 listing;
+   - the step 3 observation, with line numbers;
+   - the runbook's open points, most critical first, each with your recommendation;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - any other open points.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape a record, a criterion or a test to get a pass. A failing CI run is a stop (the review's).
+- Test-first, red then green, for any code change (the human's). This round plans none.
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs, the compaction run and the initiative are the human's (RV2-Q1 A); never start, repeat or resume one.
+- Reading: the streams and run folders in the runs folder are this round's input, and you may read them. Don't read the agent's data folders or any other transcript, your own included, nor a tool output saved there (the review's standing clause). Edit nothing in the runs folder.
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID, cost and count is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session; making the initiative's clone or starting the initiative; code changes, including check_loading.py and its tests; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/ (soorma-review and methods-spike); tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Observation of the compaction run, recorded 2026-12-25T22:23:44Z
+
+Not counted (plan, section 8). The human ran the command, and it wrote `<runs>/a1-compact.jsonl`:
+21643 bytes, 12 lines. `a1.jsonl` was unchanged at 416464 bytes and 85 lines. The stream was read
+by hand, whole.
+
+| Line | Event | What it shows |
+|---|---|---|
+| 1 | `system/hook_started` | `SessionStart:resume` |
+| 2 | `system/hook_response` | `SessionStart:resume`, exit code 0. Index with `source: resume`, id `2e584326dc` |
+| 3 | `system/status` | `compacting` |
+| 4 | `rate_limit_event` | `allowed` |
+| 5 | `system/hook_started` | `SessionStart:compact` |
+| 6 | `system/hook_response` | `SessionStart:compact`, exit code 0. Index with `source: compact`, id `5be3efdd8c` |
+| 7 | `system/status` | `compact_result`: `success` |
+| 8 | `system/init` | Model `claude-opus-5-6`, and the plugins below |
+| 9 | `system/compact_boundary` | Trigger `manual`; 91672 tokens before, 10004 after |
+| 10 | `user` | The summary, marked synthetic |
+| 11 | `user` | The command's own output: `Compacted` |
+| 12 | `result/success` | `is_error` false, `num_turns` 0, `total_cost_usd` 1.3038488 |
+
+- **The index ran again after compaction.** Line 6 names the copy, `<runs>/plugin/methods-spike`,
+  as the plugin folder, and carries the section "This session was just compacted" with its
+  instruction to read the rule files again. Line 2, the resume, has no such section, as designed.
+- **The plan's count**: `grep -c "source: compact"` prints 1. That is line 6.
+- **Plugins in `init`**: methods-spike from the copy, and the built-in cc-plugin-agents-md,
+  cc-plugin-telemetry, cc-plugin-privacy and cc-plugin-plugin-authoring.
+- **No `permission_denied` event**, and `permission_denials` in the result is empty.
+- **Cost**: the total is the whole session's so far. It includes run a1's 0.9330442. The
+  compaction itself cost 0.3708046 (`model_usage_since_last_result`).
+
+**Against the documentation**: nothing contradicts what the plan's section 1 took from it. The
+stream adds two things that section doesn't have: `/compact` runs the hook in print mode, and the
+hook runs before the compaction boundary (lines 5 and 6, then 9).
+
+**What the stream can't show**:
+- **Whether the session reads the rules again.** No model turn followed the compaction, so nothing
+  shows the session receiving the index or obeying it.
+- **Whether the skill's head was attached again.** The stream has no event for it.
+- The summary (line 10) lists the files to read again, taken from the head. But its suggested next
+  step goes straight on with the stage, without reading them. That makes the first point worth
+  watching in the initiative.

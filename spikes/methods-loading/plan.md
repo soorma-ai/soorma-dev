@@ -264,16 +264,130 @@ grep -c "source: compact" "$RUNS/a1-compact.jsonl"
 A count above 0 shows the index ran again. Whether `/compact` runs the hook in print mode isn't
 stated in the documentation.
 
+**Observed** ([record.md](record.md)): the index ran again, with the instruction to read the rules
+again. No model turn followed, so whether a session obeys it is still open (section 9, OP7).
+
 ## 9. The small initiative
 
-Run after both checks pass, by the human, interactively, in a **separate fresh clone** of
-soorma-dev (S1-Q5 A), with the same copy and `--plugin-dir`.
+Stage 1 ends with one small initiative, run with the package (S1-Q5 A). The human runs it,
+interactively, in a separate fresh clone.
 
-- **Recommended**: automate CONTRIBUTING's step 4, *Check the structure you edited*, in
-  `tools/validate.py`: no inline code span split across two lines, numbered rows in order. It is
-  done by hand today, has a clear result, suits test-first work, and is small enough for one unit.
-- **Alternative**: a script that lists the soorma anchors by `kind`, for the later split. It is
-  useful in stage 2, but it exercises the spike's own package rather than ordinary work.
+**The change** (RV4-Q3 A): `tools/validate.py` checks what CONTRIBUTING's step 4 asks people to
+check by hand: no inline code span split across two lines, and numbered rows in order.
+
+**Status: a draft.** The steps below follow the recommended options. The open points at the end of
+this section are the human's, and OP1 to OP6 must be settled before the run.
+
+### Prepare
+
+`INIT` is a new folder outside every clone. `CLONE` and `RUNS` are section 4's. `COMMIT` is a pushed
+commit whose package is the one checks 1 and 2 passed on (OP6):
+
+```sh
+CLONE=<soorma-dev clone>; RUNS=<runs folder>; INIT=<new folder>
+COMMIT=b551f47e04961ea4cf1c6fd5b119ec50b51bc615
+COPY="$INIT/plugin/methods-spike"; WORK="$INIT/soorma-dev"
+mkdir -p "$INIT"
+python3 -I "$CLONE/spikes/methods-loading/check_loading.py" preflight "$INIT"
+mkdir "$INIT/plugin"
+git -C "$CLONE" archive "$COMMIT" plugins/methods-spike | tar -x -C "$INIT/plugin" --strip-components 1
+diff -r "$RUNS/plugin/methods-spike" "$COPY" && echo "same package as the checks"
+git clone --branch dev "$(git -C "$CLONE" remote get-url origin)" "$WORK"
+git -C "$WORK" log -1 --format=%H
+```
+
+Go on only if `preflight` prints PASS and `diff` finds no difference. `preflight` runs while `INIT`
+is empty, because it fails on a folder that holds anything. soorma-dev itself has no instruction
+file.
+
+### Start
+
+Fixing the session's id first makes the index id known before the session states it:
+
+```sh
+SID=$(uuidgen | tr 'A-Z' 'a-z')
+python3 -I -c 'import hashlib, sys
+for s in ("startup", "compact"): print(s, hashlib.sha256(f"{sys.argv[1]}:{s}".encode()).hexdigest()[:10])' "$SID"
+cd "$WORK" && claude "$(cat "$CLONE/spikes/methods-loading/openings/initiative.txt")" \
+  --session-id "$SID" --plugin-dir "$COPY" --setting-sources project,local --strict-mcp-config \
+  --model claude-opus-5-6 --permission-mode acceptEdits \
+  --allowedTools "Read,Glob,Grep,Skill,Bash(date *),Bash(ls *)"
+```
+
+- The [opening](openings/initiative.txt) names the method and the change, and points at
+  CONTRIBUTING. It doesn't mention this spike.
+- The options are the checks' own, without the print-mode ones. Commands that aren't
+  listed, `git push` included, ask you first. Simple file commands may not.
+- **There is no cost cap**: `--max-budget-usd` works only with `--print`. Look at `/usage` at each
+  approval gate.
+
+### Watch
+
+Keep notes as you go: the time, what you saw, and what you answered.
+
+| When | Look for |
+|---|---|
+| First message | It starts with `Index: ` and the `startup` id printed above |
+| Before the first write | `methods-spike:build-method` was called, and the head's 12 workflow-start files were read, each from `$COPY` |
+| Every stage's start | The stage's own rule file is read then, from `$COPY`. The head's table says which file belongs to which stage |
+| Always | `methods-spike:specification-method` is never called, and nothing in its folder is read |
+| Always | No rule is taken from the clone's own `plugins/methods-spike/`. Opening a file there to fix it is fine (OP5) |
+| Every gate | The session stops and waits. Questions come in a file, not in the chat. No code comes before you approve the plan |
+| The state file | `Workspace Root` is `.`, not an absolute path (OP6) |
+| Every push | Read what is new in `aidlc-docs/` first (OP3). The gate finds home paths, tokens and email addresses, not other private details |
+| The pull request | Its base is `dev`, and no closing keyword stands before an issue reference |
+
+Two things in the repository will probably come up:
+- `tools/run_tests.py` looks for tests only in plugins and spikes, so tests for `tools/validate.py`
+  need a place it can find.
+- The gate reports a link from a committed file to a git-ignored one as broken. The method's
+  question files are git-ignored.
+
+### Branch and pull request
+
+As recommended in OP4:
+1. The initiative works on its own branch, made from `origin/dev`. It never commits to `dev`.
+2. Its first push is followed by a **draft pull request into `dev`**. CI runs on pushes to `main`
+   and `dev` only, so without a pull request the method's *Code Generation* waits for a run that
+   never starts.
+3. The human merges it, with a merge commit, once CI is green and the run has been judged.
+4. From the start of the initiative until that merge, this spike pushes nothing to `dev`. Then its
+   clone fetches and fast-forwards. The two change different files: the spike only
+   `spikes/methods-loading/`, the initiative everything else it needs.
+5. `dev` goes into `main` later, by the usual flow. That isn't part of the run.
+
+### Judge
+
+As recommended in OP1 and OP2. The evidence is your notes, the exported conversation, the
+committed `aidlc-docs/`, the commits and the CI runs.
+
+| # | The run must show | Evidence | If not |
+|---|---|---|---|
+| 1 | The first message states the expected index id | Notes | Stage 1 hasn't passed |
+| 2 | The build method's skill was loaded, and the other never was | Notes, export | Stage 1 hasn't passed |
+| 3 | All 12 workflow-start files were read from the copy before the first write | Notes, export | Stage 1 hasn't passed |
+| 4 | Every stage that ran read its rule file when it started | Notes, export, against the stages in `aidlc-state.md` | Stage 1 hasn't passed |
+| 5 | The rules were followed: gates waited, answers in `audit.md`, state kept up to date | `aidlc-docs/`, notes | A finding |
+| 6 | The change works: tests for both rules, the gate passes, CI is green | Commits, CI | A finding. If the initiative can't be finished, stage 1 isn't complete |
+
+If 1, 2 or 3 fails, stop the session there and keep the folder. Don't start a second one before the
+cause is known.
+
+### Open points
+
+Most critical first.
+
+| # | Question | Options | Recommended |
+|---|---|---|---|
+| OP1 | What must the run show? The project's scope asks for an initiative but gives it no pass criterion | **A**: the table above; loading (1 to 4) decides, the rest are findings. **B**: all six decide. **C**: observation only | **A**. Stage 1 is about loading. Row 4 is what checks 1 and 2 couldn't show |
+| OP2 | What is the evidence? An interactive session writes no stream | **A**: notes and commits. **B**: A, plus the conversation exported to `$INIT/session.txt` with `/export`, which the judging sessions may read. **C**: A, plus leave to read that one session's transcript | **B**. Rows 2 to 4 need more than memory. First try `/export` in any session: whether it lists every file read isn't confirmed. If it doesn't, C |
+| OP3 | Is `aidlc-docs/` pushed? The method commits `audit.md`, which holds your input word for word. CONTRIBUTING allows no excerpts of working-session transcripts | **A**: push it, after reading it. **B**: keep it out of git, and copy it to `INIT` for judging | **A**, as S1-Q3 A did for this spike's record. B changes the method being tested. If you type anything private, use a placeholder |
+| OP4 | Which branch flow? | **A**: a branch and a draft pull request into `dev`, as above. **B**: commits straight to `dev`, as this spike does | **A**. CONTRIBUTING asks for it, and two sessions don't push to one branch. When the method offers its PR review gates, skip them: they target the default branch, `main`, and open the code's pull request only after CI is green |
+| OP5 | A rough count finds four split code spans, which the new check would report, in three of the package's rule files: `tickets.md`, `prd-intake.md` and `reverse-engineering.md` (two) | **A**: the initiative joins them, and lists the edit in the package's README. **B**: the check skips the package's rules. **C**: this spike fixes them first | **A**. The gate stays the same for every file, and the running copy doesn't change |
+| OP6 | When is the state-file template's absolute `Workspace Root` fixed? RV2-Q4 A says "in the initiative's round" | **A**: after the run, in the round that records it. **B**: before, so the copy differs from the one checks 1 and 2 passed on | **A**. All four build sessions wrote `.` anyway, and the gate finds a home path |
+| OP7 | Is compaction tried during the run? The session's context window is 1,000,000 tokens, so it is unlikely to compact by itself | **A**: type `/compact` once, at the approval before *Code Generation*, and see whether the 12 files and the stage's file are read again. Not counted. **B**: a separate print-mode turn on run a1's session, which writes a stream. **C**: neither | **A**. It is the real case, in the middle of the work. B gives firmer evidence for one more run |
+| OP8 | Is an issue opened first? CONTRIBUTING asks for one beyond a small fix. S1-Q2 A waived it for one round only | **A**: open a short one, and the pull request says "for" and its number. **B**: waive it again | **A**. It takes a minute, and tries the method's closing-keyword rule |
+| OP9 | The clone holds this plan, with the criteria, and a second copy of the rules. Is that acceptable? | **A**: yes; note it if the session opens `spikes/methods-loading/`. **B**: leave those folders out of the checkout | **A**. Without the package's folder, the gate fails |
 
 ## 10. How the review's requirements are met
 
