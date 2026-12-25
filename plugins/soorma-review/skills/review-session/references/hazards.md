@@ -261,10 +261,12 @@ the wrong place.
 miss in review.
 
 **Do:** anchor on a whole line, such as `"\n## Heading\n"`, assert it occurs exactly once,
-and re-check the structure you touched.
+and re-check the structure you touched: numbered rows still in order, and no inline code span
+split across lines by a reflow (give a long command a line of its own).
 
 **Evidence:** an insertion anchored on a heading's words matched the same words inside a table
-row and split the table.
+row and split the table. Later, a scripted insert put numbered rows after the wrong row, and a
+reflow split a command's code span across two lines, so it no longer copied cleanly.
 
 ## 15. Missing commit trailers
 
@@ -328,7 +330,8 @@ against the source, and say plainly when you were wrong. Re-check your own earli
 a later review depends on them. A rule or wording you propose for the generator's work gets
 the same test as the generator's own: walk it through the real cases before it goes in a block.
 That includes an option you write yourself for the human's menu: check it against the earlier
-rules it touches and against every value the data can hold, not just the case in front of you.
+rules it touches, the earlier decisions on the same rule or file, and every value the data can
+hold, not just the case in front of you.
 When you rewrite a prompt the generator wrote, diff it against the original for every job the
 original's sentences did.
 
@@ -339,7 +342,8 @@ walkthrough, raised three further gaps without changing any result, and was remo
 merge. Later, three options the reviewer wrote itself each cost a round: one made links
 clickable for every scheme, against two earlier rules; one matched a session's repository by a
 folder that every session had; and a rewritten opening prompt dropped the sentence that gave the
-agent its role.
+agent its role. Another option would have changed a policy row that every pair reads, against an
+earlier decision to leave that row alone; the generator caught it.
 
 ## 19. Stale PR titles and descriptions
 
@@ -385,11 +389,17 @@ from memory.
 **Do:** where you can read the code (a repository the work depends on), check the code at the
 commit the work is pinned to: a README or other summary describes the usual path and can omit
 a mode. Otherwise check the documentation, or test it. If you can do none of these, label the
-claim as inference in the report and the record.
+claim as inference in the report and the record. Before calling a dependency fix unavailable,
+check the registry's newer releases within the declared range, not only the installed versions.
+A fact you hand to a generator that can't reach its source within its block's limits is
+checked at the source first: an "unverified" label doesn't help an agent that can't verify.
 
 **Evidence:** a release note claimed a version with build metadata orders after the plain one,
 which SemVer contradicts; a bot configuration's grouping was assumed, and the docs said
-otherwise.
+otherwise. A review called a security fix out of range after reading only the installed
+versions; a newer release inside the range had it. A block gave a generator with no web access
+an unchecked reading of a CI platform's concurrency rules, and it built a question's options on
+it; the docs offered a setting that made one option unnecessary.
 
 ## 23. Settings belong to the human
 
@@ -440,8 +450,10 @@ Put the human's decision on the block's decision line: one line, at most one per
 starts with the exact marker `HUMAN DECISION:` (SKILL.md step 7). Where the human has decided,
 write their decision there, in their words where they gave them. For an open choice, ask the
 human first, or prefill the line with your recommendation for the human to edit before
-sending; where the human's own words are required, leave a placeholder, which the generator
-treats as no decision. The line as sent is the human's decision, edited or not; your report
+sending. Where the human's own words or explicit approval are required, ask them as a
+structured question first and write their answer on the line; only where no structured
+question exists, leave a placeholder, which the generator treats as no decision, and ask in the
+report for their words. The line as sent is the human's decision, edited or not; your report
 still calls a prefill a recommendation. So a prefilled line carries no condition of its own ("if
 this is unchanged, treat it as a draft and stop"), and the line never holds a non-decision such
 as "none yet". Have the generator record the whole block as sent as the human's
@@ -459,7 +471,9 @@ a line break by wrapping, so nothing reading the blocks could find the line reli
 autonomous trial, a reviewer added "if this line is still exactly this text, treat it as a
 draft and stop" to its prefilled answers, so a human release without edits would have stopped
 the generator; another opening block's line said "none yet", which a router read as a
-placeholder.
+placeholder. Later, approvals left as a placeholder on the decision line went out unedited once,
+which cost a round, and twice came back as chat replies the reviewer then copied in; asked as
+a structured question, the same approval was answered at once.
 
 ## 27. Predicted identifiers
 
@@ -475,12 +489,15 @@ or comments on the wrong item.
 **Do:** say "the new PR" or "the commit you make", and ask for the identifier the command
 returns. Use that identifier from then on. Have the generator take every timestamp from the
 clock's output and every SHA and run ID from the command that produced it, and check one
-identifier from each new record entry against its source.
+identifier from each new record entry against its source. A "fallback" value in a design (a
+default index, a first number assumed when none is reported) is often a predicted identifier
+in disguise: prefer a stop where the real value is missing.
 
 **Evidence:** an instruction for a follow-up named it by the PR number it expected to get, before
 the PR existed. Later, a generator wrote into its audit log a timestamp it hadn't taken from the
 clock, and on another day a run ID that the code host answered with "not found"; each time it
-appended a correction.
+appended a correction. A design's fallback turn number, assumed when the engine reported none,
+would have numbered every send's turn the same.
 
 ## 28. Claiming versus checking
 
@@ -558,7 +575,9 @@ a round trip is lost. Hazard 26 governs what a block calls decided; this one gov
 calls a rule.
 
 **Do:** read the stage's section of the generator's rules before writing the block. Restate a
-workflow rule only as a reminder, citing its section, never stricter. Label the review's own
+workflow rule only as a reminder, citing its section, never stricter. A state, status or field
+value the workflow defines is named only as its rule file spells it, or the block tells the
+generator to use its rules' value without naming one. Label the review's own
 constraints and the human's decisions as theirs. Add a precedence line: where the block
 conflicts with the rules, the rules win, and the generator stops and reports the conflict.
 
@@ -566,7 +585,8 @@ conflicts with the rules, the rules win, and the generator stops and reports the
 questions to the human without recommendations, which its rules allow. The other forbade
 closing phrases even in artifact text, where its rules require them for an intended close, and
 the generator amended an approved artifact before the conflict was found. Later blocks
-credited a gate item to the workflow's rules that none of its rule files contained.
+credited a gate item to the workflow's rules that none of its rule files contained, and one
+told the generator to record a PR in a state its rules don't allow for that PR.
 
 ## 32. Truncated views and negative claims
 
@@ -640,14 +660,22 @@ picks one of them silently. Either way the conflict was in the block before it w
 **Do:** before sending a block, walk each step through its limits: every network call, read and
 command the step needs is on the allowed list, and nothing under OUT OF BOUNDS forbids it. When
 you carry a limit over from an earlier block, check it still fits this round (after a merge,
-"no merge into the work branch" no longer does: hazard 16). When the evidence you want sits
-where the generator may not read, check it yourself and say so in the block.
+"no merge into the work branch" no longer does: hazard 16), and at a new unit or stage read
+what it carries in (its open items, the human's authorisations for it) and the stage's rule
+file: a limit of the review's own never overrides what the human authorised or the rules
+require. Trace how the step's scripts invoke their tools (a rebuild flag, a default folder),
+not only which files they touch. When the evidence you want sits where the generator may not
+read, check it yourself and say so in the block.
 
 **Evidence:** after a merge, a block required the work branch to contain the base while ruling
 out merging into it, so the fast-forward step couldn't pass. A block's "only these code-host
 calls" left out the check waits its own steps needed. A block's network list left out the
 package registry its gate installs from. A block asked for session IDs that only the agent's own
 data folder held, while forbidding reads there. Each time the generator stopped, correctly.
+Later, a limit carried into a new unit ("no real model session") ruled out a probe the human had
+authorised for that unit; a block built images in a worktree and then ran a script that
+rebuilt them from the main tree; and a stage's limits left out a step its rule file marks
+mandatory.
 
 ## 36. Markers are read by machines
 

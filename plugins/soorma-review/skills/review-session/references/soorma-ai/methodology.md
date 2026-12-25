@@ -11,21 +11,21 @@ private: every link here is *(access-required)*.
 (`git diff {pin}..origin/main -- {paths}`), review against the version the session actually
 used, and say in the report that the pin is behind, so the human can schedule the bump.
 
-## AI-PRD: requirements and backlog (soorma-prd at `545e4bc`)
+## AI-PRD: requirements and backlog (soorma-prd at `34fbc16`)
 
-- [`docs/development-methodology.md`](https://github.com/soorma-ai/soorma-prd/blob/545e4bcebcb901a3c9e6d5b9d85819be649a2268/docs/development-methodology.md) *(access-required)*:
+- [`docs/development-methodology.md`](https://github.com/soorma-ai/soorma-prd/blob/34fbc16325efb354800e2977ff214a82227521f2/docs/development-methodology.md) *(access-required)*:
   the methodology as a whole: the two tracks, slice briefs, the loop between a build and the
   PRDs, technology versus specification questions, how to decide what's next, and where
   everything lives. Start here.
-- [`.github/copilot-instructions.md`](https://github.com/soorma-ai/soorma-prd/blob/545e4bcebcb901a3c9e6d5b9d85819be649a2268/.github/copilot-instructions.md) *(access-required)*:
+- [`.github/copilot-instructions.md`](https://github.com/soorma-ai/soorma-prd/blob/34fbc16325efb354800e2977ff214a82227521f2/.github/copilot-instructions.md) *(access-required)*:
   the AI-PRD spine every AI-PRD session loads (linked as `.claude/CLAUDE.md`): the stages,
   their gates, the always-on rules, and what happens after a PRD is approved or amended.
-- [`.aiprd-rule-details/`](https://github.com/soorma-ai/soorma-prd/tree/545e4bcebcb901a3c9e6d5b9d85819be649a2268/.aiprd-rule-details) *(access-required)*: the stage and
+- [`.aiprd-rule-details/`](https://github.com/soorma-ai/soorma-prd/tree/34fbc16325efb354800e2977ff214a82227521f2/.aiprd-rule-details) *(access-required)*: the stage and
   layer rule files the spine loads, including `common/question-format-guide.md`.
-- [`backlog/`](https://github.com/soorma-ai/soorma-prd/tree/545e4bcebcb901a3c9e6d5b9d85819be649a2268/backlog) *(access-required)*:
+- [`backlog/`](https://github.com/soorma-ai/soorma-prd/tree/34fbc16325efb354800e2977ff214a82227521f2/backlog) *(access-required)*:
   slice briefs, one per milestone. A brief names the PRDs a slice draws on, at their tags, and
   what each repository builds. AI-DLC never edits a brief.
-- [`docs/redesign/04-tooling-findings.md`](https://github.com/soorma-ai/soorma-prd/blob/545e4bcebcb901a3c9e6d5b9d85819be649a2268/docs/redesign/04-tooling-findings.md) *(access-required)*:
+- [`docs/redesign/04-tooling-findings.md`](https://github.com/soorma-ai/soorma-prd/blob/34fbc16325efb354800e2977ff214a82227521f2/docs/redesign/04-tooling-findings.md) *(access-required)*:
   the register of tooling findings (F-numbers) against both rule sets, with their status.
   A review that finds a flaw in the rules proposes a finding here.
 
@@ -52,7 +52,7 @@ used, and say in the report that the pin is behind, so the human can schedule th
 
 ## What to watch when reviewing an AI-PRD session
 
-Each line names the rule's place in the spine (or a rule file) at `545e4bc`, and what a reviewer
+Each line names the rule's place in the spine (or a rule file) at `34fbc16`, and what a reviewer
 checks against it. The rules are in those sections; read them there.
 
 - **Audit log** (*Audit Trail*): every human input is appended verbatim, with a timestamp from
@@ -101,7 +101,11 @@ checks against it. The rules are in those sections; read them there.
 - **Gaps:** a question the approved PRDs leave open is classified, not answered silently. A
   specification gap is raised against soorma-prd and blocks or is worked around with the
   workaround recorded; a technology gap is decided and recorded. A question a consumed
-  contract leaves open goes to that contract's repository.
+  contract leaves open goes to that contract's repository. AI-DLC stops at raising a gap: it
+  is resolved by a soorma-prd PR under AI-PRD (the spine's *Specification gaps raised by a
+  build*), in a session the human starts, and the build then re-intakes at the new tag
+  (`inception/prd-intake.md`). While a unit waits, each report says what the gap doesn't block,
+  and puts starting that session to the human (SKILL.md step 4, *Still open*).
 - **Reverse Engineering, in a brownfield initiative:** the mode is recorded under
   `## Reverse Engineering Status`, with the commit it was analysed at. A *Baseline and delta*
   run has a `baseline.md` naming its sources and their commits. A reused artifact is a claim to

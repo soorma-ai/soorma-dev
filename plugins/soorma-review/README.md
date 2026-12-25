@@ -92,7 +92,8 @@ The plugin is loaded in place: after editing it, run `/reload-plugins` in that s
    merges **only when you confirm**. Then it hands back the next instruction block, every
    time. Any decision it needs from you is on the block's one line starting
    `HUMAN DECISION:`, prefilled with its recommendation: edit that line before pasting, and
-   the line as pasted is your decision. The loop starts again at 1.
+   the line as pasted is your decision. An approval or a sign-off it asks you directly, as a
+   question, and then writes your answer on that line. The loop starts again at 1.
 
 The reviewer never changes repository settings. It merges or tags only when you confirm that
 merge or that tag, and the generator never merges or tags at all. Those decisions stay with

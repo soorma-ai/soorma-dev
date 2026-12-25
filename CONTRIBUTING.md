@@ -78,9 +78,15 @@ plugin, and Python 3 to run the repository checks.
 
 1. **Open an issue first** for anything beyond a small fix.
 2. **Branch from `dev`.** Pull requests target `dev`, not `main`.
-3. **Run the checks** before you push: `python3 -I tools/validate.py`, which is
-   what CI's `Validate` job runs.
-4. **Update the docs** that your change makes wrong.
+3. **Run the checks** before you push: `python3 -I tools/validate.py` and
+   `python3 -I tools/run_tests.py`, which is what CI's `Validate` job runs.
+   `validate.py` reads only the files git tracks: `git add` a new file before you
+   run it, or links to it read as broken.
+4. **Check the structure you edited**, above all after a reflow or a scripted
+   insert: no inline code span split across two lines, and numbered rows still
+   in order.
+5. **Update the docs** that your change makes wrong. For a larger change, commit
+   by theme and run both checks after each commit.
 
 ## Reporting bugs
 

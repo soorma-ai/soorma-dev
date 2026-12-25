@@ -48,6 +48,10 @@ The block is the last thing in the reply: one fenced `text` block, no fence nest
 and nothing after its closing fence. A close-out has no fenced block at all, not even a quoted
 command: a reader looking for the block would take any fence as one.
 
+A reader may take only your turn's last message as the reply. When a merge, a tag or an answer
+to a side question comes between the report and the block, the last message carries the report
+again, `VERDICT:` first, and the block (SKILL.md steps 5 and 7).
+
 ## The decision line's answers
 
 Give each question an ID ending in `-Q<n>`: the generator's own (`FD3-Q2`), or one of the
@@ -143,16 +147,18 @@ COMMAND: git push origin refs/tags/<tag>
 Options: `Tag <tag>`, `Request changes`, `Hold`.
 
 **Running it.** On the action, run each `COMMAND:` line exactly as written, in order, and
-nothing else. Any other command needs a confirmation of its own.
+nothing else: no prefix, wrapper or environment assignment added, since a grant may match the
+confirmed text byte for byte. Any other command needs a confirmation of its own.
 
-**Line breaks, checked in one place only** (hazard 22). Claude Code's AskUserQuestion, in its
+**Line breaks, checked in two places only** (hazard 22). Claude Code's AskUserQuestion, in its
 VS Code extension, keeps the line breaks in a question's text: a test question with the four
-labelled lines showed them on separate lines. The terminal interface and other agents haven't
-been checked. So the labels still matter: each field starts with its label (`CONFIRM MERGE:`,
-`HEAD:`, `CHECKLIST:`, `COMMAND:`), and the `COMMAND:` lines come last, so the question still
-reads, and each field can still be found by its label, if the lines run together. Where the
-agent or its interface hasn't been checked, look at how the question shows at its first use, and
-record what you see.
+labelled lines showed them on separate lines. A harness that shows the question on a card of
+its own kept them too, at the first merge asked there. The terminal interface and other agents
+haven't been checked. So the labels still matter: each field starts with its label
+(`CONFIRM MERGE:`, `HEAD:`, `CHECKLIST:`, `COMMAND:`), and the `COMMAND:` lines come last, so
+the question still reads, and each field can still be found by its label, if the lines run
+together. Where the agent or its interface hasn't been checked, look at how the question shows
+at its first use, and record what you see.
 
 **Other code hosts.** The lines don't depend on the host. Only the `COMMAND:` lines do: give the
 host's own command for the merge or the tag.

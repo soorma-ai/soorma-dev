@@ -101,16 +101,25 @@ python3 -I "${CLAUDE_SKILL_DIR}/scripts/extract_turns.py" <transcript> --anchor 
 
 `--tools` adds one line per command; `--results N` adds each command's output, cut to N
 characters, which is what lets you check a claim against what actually ran. Without an anchor,
-`--last-turns 1` takes the last human turn.
+`--last-turns 1` takes the last human turn. Run the extraction in a command of its own, never
+chained with others: a harness may watch its exit status, and a later command's failure then
+reads as a failed extraction.
 
 Review the generator against the block as it was pasted (the start of its turn in the
 transcript), not against the block you wrote. The human may have edited it, or pasted a
-replacement. If your anchor isn't found, look for what the human changed. Write digests to scratch space, never into a
-repository: transcripts can hold secrets and personal data.
+replacement. If your anchor isn't found, look for what the human changed.
+
+Write digests to scratch space, never into a repository or a shared temporary folder:
+transcripts can hold secrets and personal data. Where the agent gives you no scratch folder,
+make a private one (mode 700) named for your own session, and in your blocks name the
+generator's scratch folder apart from yours. One digest, overwritten each round, is enough: an
+earlier round can be extracted again from its block's first line.
 
 If the generator's context was compacted since your last instruction, the extract shows a
 marker where the summary was; the summary is the generator's own account, so check it like any
-other claim.
+other claim. If your own context is compacted, re-read the current digest rather than trusting
+your summary of it. Scratch space belongs to one session and a reboot can clear it, so what
+must outlive the session goes into memory (step 6).
 
 ### 3. Verify, don't trust
 
@@ -128,10 +137,13 @@ List the claims the turn makes, then check each against its source of truth. Fet
 | "The spec says ..." | the specification at the version the work is pinned to, not at its main branch |
 | "The tool behaves like ..." | its code at the pinned commit, where you can read it; otherwise its documentation, or a test; otherwise it is inference and is labelled so. A README is a summary and can omit a mode |
 | "Deleted the secret" / "stopped the container" | look: the file is gone, the process is gone |
+| "Read it in full" | its read commands in the extract: `cut -c`, `sed -n`, `head`, or a read with an offset or limit is partial unless the parts cover the whole |
 
 Say plainly which claims you verified and which you are inferring. Re-check your own earlier
 statements as well: when the generator pushes back on your instruction, check its argument
-against the source before you repeat yourself. The reviewer is wrong sometimes too.
+against the source before you repeat yourself. The reviewer is wrong sometimes too. A count you
+report that claims a class ("private", "failing") comes from a filter built from that class's
+own source (a visibility list, the run's conclusions), not from a pattern written from memory.
 
 A claim that a source does *not* say something needs the whole section, not a truncated view.
 Command output in the extract is cut to `--results` characters, so re-run the command or read
@@ -176,8 +188,18 @@ question then summarises it so it stands alone. In order:
    reasoning is the better one. Put a `STOP <n>:` line before a decision, numbered from 1 in
    each report, only when the human must make it before the block goes and your recommendation
    must not carry it alone: design ambiguity, security, scope, or a departure from an earlier
-   decision.
-5. **Still open**, only if it changed.
+   decision. For each answer you prefill, say what work and scope it brings in, not only the
+   rule it satisfies: an option that pulls in a deployment, a migration or a new unit says so.
+   A decision that needs the human's own words or their explicit approval (a stage's final
+   approval, a sign-off, an acknowledgment) is asked after the report as a structured question
+   of its own, as a merge is (step 5), with options such as `Approve <what>`,
+   `Request changes` and `Not read yet`, and free text for their own words. The answer they
+   give goes on the block's decision line (step 7). Where a PR waits on that approval, say in
+   the report that its merge question comes once the PR's head is final.
+5. **Still open**, only if it changed. While work waits on someone else (a gap raised against
+   another repository, a decision in another session), say what the wait doesn't block and is
+   still left, when that runs out so the generator parks with no more blocks, and what has to
+   happen elsewhere, and who starts it, as a decision for the human.
 6. **The instruction block** (step 7), last, so it is easy to copy. Always write one, even
    when the next step is only the human's answer or approval: the block is the one message
    that carries the work forward, whether a human pastes it or a harness passes it. The
@@ -204,8 +226,9 @@ the merge in the fixed form below. Each merge needs its own confirmation.
 3. Every required check passed on that head commit, by its exact name.
 4. The checks are fresh: the base the PR was tested against is the base branch's current head.
    If the base moved, update the branch or re-run the checks first.
-5. `closingIssuesReferences` is `[]`, or lists exactly the issues the PR is meant to close. Check the body
-   and every commit message for closing keywords, both as written and with line breaks joined:
+5. `closingIssuesReferences` is `[]`, or lists exactly the issues the PR is meant to close.
+   Check the body and every commit message for closing keywords, both as written and with line
+   breaks joined:
    `python3 -I "${CLAUDE_SKILL_DIR}/scripts/closing_keywords.py" <file>...`
 6. The project's commit conventions hold (sign-off, attribution trailers).
 7. The title and description still describe what the PR does.
@@ -226,11 +249,15 @@ COMMAND: gh pr merge <n> --repo <owner/repo> --merge --match-head-commit <full S
 Options: `Merge #<n>` (recommended only when every item passed), `Request changes`, `Hold`.
 Tags, and agents with no structured question: [references/markers.md](references/markers.md).
 
-On confirmation, run each `COMMAND:` line exactly as written, and nothing else: a merge commit,
-keeping long-lived branches. Then verify: the PR reads MERGED, the merge commit is on the remote
+On confirmation, run each `COMMAND:` line exactly as written, with no prefix, wrapper or
+environment assignment added, and nothing else: a merge commit, keeping long-lived branches. A
+harness may grant the confirmed text byte for byte, so `VAR=1 gh pr merge ...` is a command
+the human never confirmed. Then verify: the PR reads MERGED, the merge commit is on the remote
 base branch, its tree is the tree CI tested when that matters (before a tag), and no issue
 closed that should not have. Only then tell the generator it is merged, quoting the merge
-commit, in a block whose first step is the sync (step 7). A generator told "merged" before the
+commit, in a block whose first step is the sync (step 7). When the merge or tag runs inside
+your turn, your turn's last message carries the whole report again, `VERDICT:` first, then the
+block: a reader may take only the last message as the reply. A generator told "merged" before the
 merge either records a false state or stops and costs a round trip. At the next review, check
 that the work branch contains the base:
 `git merge-base --is-ancestor origin/<base> origin/<work branch>`.
@@ -277,7 +304,9 @@ The generator reads the block and nothing else of your reply, so it must stand a
 
 - **Start with the verified state**, as the review's claims, each checked at its source: "#12
   is merged as `abc1234`", "the tag is pushed". A fact a decision rests on goes here, not on
-  the decision line (hazard 33).
+  the decision line (hazard 33). An expected state the generator will check ("`git status`
+  shows only ...") comes from your own command in that repository, minus what the block's own
+  earlier steps write, such as the record its first step appends to.
 - **Then the decision line.** The human's decision for this block goes on one line that
   starts with the exact marker `HUMAN DECISION:`, placed after the verified state. A block has
   at most one such line, and has none only when nothing in it waits on or carries a decision
@@ -287,9 +316,13 @@ The generator reads the block and nothing else of your reply, so it must stand a
   - **Already decided:** write their decision, in their own words where they gave them.
   - **Still to decide:** prefill it with the recommendation your report gives. The human
     edits it before sending, so the line as sent is their decision; your report still calls
-    it a recommendation. Where the human's own words are required (an acknowledgment, a
-    sign-off), write `HUMAN DECISION: <in your own words>`, and tell the generator that a
-    line still holding the placeholder is no decision, and to stop.
+    it a recommendation.
+  - **Their own words or approval:** ask it first as a structured question (step 4), then
+    write the answer they gave on the line: the option they picked, as its label reads, or the
+    words they typed. Only where no structured question exists, write
+    `HUMAN DECISION: <in your own words>`, say in the report "reply with your words and I'll
+    put them on the line", and why it isn't prefilled (the words are recorded as theirs), and
+    tell the generator that a line still holding the placeholder is no decision, and to stop.
   - **Never a condition, never a non-decision.** Don't add a condition to a prefilled line ("if
     this is still the draft, stop"): the line as sent is the human's decision, edited or not,
     and the placeholder rule is for `<in your own words>` only. Don't write a non-decision such
@@ -298,15 +331,17 @@ The generator reads the block and nothing else of your reply, so it must stand a
   The line carries decisions only: several answers share it, separated by semicolons. It holds
   no instruction to the human (the report says what to edit) and no factual premise (hazard
   33). A choice the human hasn't made is stated as decided nowhere else in the block: the
-  generator acts on whatever the block states as decided. Tell the generator to record the
-  whole block as sent as the human's input, wherever its workflow records human input, and to
-  quote the decision line in its reply. Recording only the line drops the rest of what the
-  human sent.
+  generator acts on whatever the block states as decided. Make the block's first step: record
+  the whole block, as sent, wherever its workflow records input, before any reading, so a
+  compaction can't drop it; and quote the decision line in the reply. Recording only the line
+  drops the rest of what the human sent. Say "as sent, as your workflow records input", never
+  "as the human's input" outright: a harness that releases a block itself adds its own lines
+  saying who released it, and those lines decide how it is recorded.
 
   Give each question an ID ending in `-Q<n>`: the generator's own, or one of the review's (such
-  as `RV<round>-Q<n>`), defined in the block with its options. Write each answer once, as `<ID>
-  <option>`, with `;` only between answers, and cite an earlier decision outside the line or by
-  its ID alone. Anything reading the line can then record each answer apart.
+  as `RV<round>-Q<n>`), defined in the block with its options. Write each answer once, as
+  `<ID> <option>`, with `;` only between answers, and cite an earlier decision outside the line
+  or by its ID alone. Anything reading the line can then record each answer apart.
 - **Ask for the generator's recommendations** (hazard 30): on each choice it puts to the
   human, with reasoning and sources, marked as its own. Never tell it to withhold one; keeping a
   decision with the human means it stops for the answer, not that it stays silent.
@@ -329,6 +364,10 @@ The generator reads the block and nothing else of your reply, so it must stand a
     gets one logged retry of the same command, then a stop;
   - every timestamp, SHA and run ID is copied from the output of the command that produced it
     (hazard 27);
+  - each change is built test-first: the new test shown failing on the code before the change,
+    its failing assertion reported, then passing;
+  - every command runs in the foreground, never as a background task; a long gate is split
+    into steps that each fit the agent's command timeout;
   - the report lists anything decided without asking.
 
   On a code stage's first block, ask the human, on the decision line, whether the generator
@@ -364,6 +403,10 @@ The generator reads the block and nothing else of your reply, so it must stand a
 - **A close-out has no block.** When the work is finished and nothing is left for the generator,
   the report carries `CLOSE-OUT: <what finished, and where its final record is>` after the
   verdict, and the reply has no fenced block at all. It is the one reply without a block.
+- **A side question doesn't displace the block.** When the human asks something else while a
+  block is waiting to be sent, answer it, then repeat the pending report's `VERDICT:` and
+  `STOP <n>:` lines, and then the block, unchanged, as the reply's last fenced block. Any
+  command in the answer goes inline or unfenced: a reader takes the last fence as the block.
 
 This skeleton shows where things go, not wording to copy:
 
@@ -376,8 +419,9 @@ VERIFIED STATE (review, <date>)
 HUMAN DECISION: <the human's decision, or the recommendation for them to edit>
 
 STEPS
-1. <a step small enough to check>
-2. Stop and report: <the evidence to send back>
+1. Record this whole block, as sent, as your workflow records input; quote the decision line.
+2. <a step small enough to check>
+3. Stop and report: <the evidence to send back>
 
 RULES AND WHERE THEY COME FROM
 - <each constraint, labelled as the workflow's, the review's, or the human's>
