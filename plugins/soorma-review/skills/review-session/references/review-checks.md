@@ -22,6 +22,9 @@ reference folder.
 8. [An optional dependency that guards a step](#8-an-optional-dependency-that-guards-a-step)
 9. [A prediction under measurement](#9-a-prediction-under-measurement)
 10. [A declared event is emitted](#10-a-declared-event-is-emitted)
+11. ["When it settles": the path where it never does](#11-when-it-settles-the-path-where-it-never-does)
+12. [A handler tested from its real trigger](#12-a-handler-tested-from-its-real-trigger)
+13. [An expected list taken from what it checks](#13-an-expected-list-taken-from-what-it-checks)
 
 ## 1. Deferred scope has a seam
 
@@ -32,7 +35,9 @@ interface, a profile or strategy, a data field not tied to one provider.
 **Why:** without a seam, adding the deferred scope later is rework of what was built, not new
 work behind an existing interface. Keep only the milestone's variant behind the seam; build none
 of the deferred ones. Prefer data shapes that won't need migrating (`{ host, id }`, not a
-provider-named field), and fail closed for anything no seam covers yet.
+provider-named field), and fail closed for anything no seam covers yet. Before you say where a
+seam plugs in, grep the callers of every function it wraps and of every rule it must own: a
+caller you didn't list keeps applying the old rule.
 
 **Evidence:** a design deferred other code hosts but had its gates match one host's commands,
 hosts and sign-in directly; adding a second host would have meant reworking the classifier, the
@@ -146,3 +151,50 @@ that stubs the sender passes.
 **Evidence:** a "send ended" event was declared and allowlisted, with no emit anywhere in the
 source, so the interface's working state could never end; a mapping of events to readers had
 accepted it because every allowlisted event had a row.
+
+## 11. "When it settles": the path where it never does
+
+**Check:** for a design that releases something (a slot, a lock, a turn) when a promise, a reply
+or a process settles, list the paths where it never settles: a cancelled request that sends no
+reply, a peer that stops answering, a process that hangs. Read the dependency's code at its
+pinned version for each.
+
+**Why:** a residual-risk note usually names the failing path (it rejects), which the design
+handles. The path that never resolves holds what it guards until shutdown, and no test that
+stubs the dependency reaches it.
+
+**Evidence:** a design released an in-progress slot when the SDK's request promise settled and
+named only a rejection as residual; in the SDK's source, a cancelled request sends no response,
+so a batch holding a request and its own cancellation would never settle (found by reading, not
+run).
+
+## 12. A handler tested from its real trigger
+
+**Check:** for signal, trap, shutdown and event-handler code, check that some test drives it
+from its real trigger (the signal sent to the process, the event emitted by its real source),
+through to its visible result (the process gone, the screen redrawn), not only by calling the
+handler.
+
+**Why:** the path that reaches the handler has its own rules: a trap set inside another trap, a
+memoised row that skips a redraw. A test that calls the handler directly passes while the real
+path does nothing.
+
+**Evidence:** a script's second-interrupt test called its cleanup function directly; in the real
+path the cleanup ran as an exit trap reached from an interrupt trap, where a trap it set never
+ran, and a stand-in run through the script's own traps showed it. Elsewhere, a live update's
+tests checked that an event caused a re-read, while the screen's row signature left out the
+changed field, so nothing redrew until a reload.
+
+## 13. An expected list taken from what it checks
+
+**Check:** for an allow-list or an exact-contents check (what a package ships, which files a
+build writes), ask where its expected set comes from. If it is derived from the artifact's own
+inputs on disk, check for leftovers by comparing sources with outputs, and check that the real
+release path builds clean.
+
+**Why:** a check that lists what is there and then finds it there can't fail; a stale file with
+no source passes it, and every test stays green.
+
+**Evidence:** a pack check built its list of files to ship from the checkout's own build folders,
+so a compiled file whose source had been removed (the compiler never cleans) shipped and the
+check passed; a comparison of source files with build outputs found it.
