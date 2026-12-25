@@ -10,7 +10,7 @@
 | [soorma-sdk](https://github.com/soorma-ai/soorma-sdk) | public | The client harness SDKs, built against a pinned soorma-core contract tag |
 | [soorma-dev](https://github.com/soorma-ai/soorma-dev) | public | This tooling: Claude Code plugins for working by the methodology |
 | [cla-assistant-action](https://github.com/soorma-ai/cla-assistant-action) | public | soorma-ai's fork of the archived CLA assistant action, pinned by SHA in the CLA workflows |
-| soorma-ccw *(access-required)* | private | The agent-harness library a later generator/reviewer harness will build on |
+| soorma-ccw *(access-required)* | private | ccw-lib, the Claude Code session library (Apache-2.0), and the harness that runs a generator and a reviewer as a pair (FSL-1.1-ALv2); see [harness.md](harness.md) |
 
 Other soorma-ai repositories (the portal, the cloud platform, shared assets and the
 organisation profile) follow the same branch flow.
