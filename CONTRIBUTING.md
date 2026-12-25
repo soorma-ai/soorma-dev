@@ -86,8 +86,9 @@ plugin, and Python 3 to run the repository checks.
    `validate.py` reads only the files git tracks: `git add` a new file before you
    run it, or links to it read as broken.
 4. **Check the structure you edited**, above all after a reflow or a scripted
-   insert: no inline code span split across two lines, and numbered rows still
-   in order.
+   insert. `validate.py` finds an inline code span split across two lines, and
+   numbered table rows out of order. Look for the rest yourself, such as a table
+   cut in two or a section inside another.
 5. **Update the docs** that your change makes wrong. For a larger change, commit
    by theme and run both checks after each commit.
 
