@@ -159,3 +159,73 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: model sessions and any claude command except --help; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/; edits to tools/ or .github/ beyond what the plan says why; stage 2 (the contract, assembly, the rebuild check, provenance, fixtures); running checks 1 and 2 or the initiative; the human's other workspace; memory notes; other sessions' transcripts; rebase, amend or force-push.
 ````
+
+## Block S1c, recorded 2026-12-25T20:20:30Z
+
+````text
+D5 spike stage 1, round 3 (S1c): runs decided; add the repeat runs to the commands, push, then stop for the human's runs
+
+You are the working session for D5's spike, stage 1. The review checked your S1b round; this block carries the human's decisions on the runs. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = ef33804c1e4ee0817f15ad19d80a4f3b1acc8883 (commits 4096d3d, 7245650, 6ad7ef1, ef33804 above f2a2044, each with the Claude Opus 5.6 trailer); git status --short empty.
+- CI run 51839869778: success on ef33804 (Validate success; Dependency review skipped).
+- The review re-ran python3 -I tools/validate.py (exit 0, 89 files, no findings) and python3 -I tools/run_tests.py (exit 0, 79 tests).
+- The review diffed the 39 rule copies against soorma-aidlc ea8ce8c: only header lines, anchors, the two <home> placeholders and end-of-file whitespace differ. workflow.md's changes are the three you reported. record.md holds blocks S1 and S1b verbatim, paths aside.
+- Your `claude --version` call (reported by you) is accepted; it changed nothing.
+
+HUMAN DECISION: RV2-Q1 A; RV2-Q2 A; RV2-Q3 A; RV2-Q4 A
+
+The questions (the review's):
+- RV2-Q1, who starts the runs: A = the human, in a terminal, from the pushed plan's commands; you judge the recorded output in a later round. B = you start them in this session.
+- RV2-Q2, repetitions: A = run a three times, each in its own new folder (a1, a2, a3, all using opening a), and b, c, d once each; $10 cap per run, at most $60. B = each once, at most $40.
+- RV2-Q3, configuration: A = your command as written: the real configuration with user settings left out (--setting-sources project,local), the plugin session-only. B = a temporary configuration folder.
+- RV2-Q4, your open points 2 to 6: A = as you recommended. (2) The state-file template's absolute path is fixed in the initiative's round, not now. (3) A stream that departs from the documented format is read by hand before any criterion changes. (4) The loaded-plugins line is read first. (5) Compaction gets its own approved run after check 1 passes, from plan section 8. (6) No scope.md edit now (assets is read-only here). Record in record.md that stage 1 answered scope.md section 5's side-by-side question with --plugin-dir under a different plugin name.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = ef33804 and git status --short shows only step 1's edit. Stop and report if not.
+3. Update plan.md's run commands for RV2-Q2 A:
+   - preflight covers all six folders;
+   - run a happens three times, in folders a1, a2 and a3, each with opening a (run takes the folder and the opening as separate arguments);
+   - there is one check1 command per a-run;
+   - b, c and d are unchanged;
+   - the plan says that check 1 passes only if all three a-runs pass.
+   If the change touches check_loading.py, build it test-first: the new test shown failing, its assertion reported, then passing.
+4. Your recommendation, not a decision: should --allowedTools scope Read to the runs folder instead of the bare Read? Make the change only if it doesn't weaken criterion 7's detection of a read outside the copy, and report your reasoning either way.
+5. Dry-run the setup steps again in your scratch folder, as you did before. No claude command runs.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev, push, and watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the final run and check commands, with COMMIT set to the pushed SHA, for the human to run;
+   - the pass criteria, if they changed;
+   - commit SHAs and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - test output, red and green, if any;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape code or tests to avoid a check. A red check is fixed, never rerun until it passes. A failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The checks' runs are the human's (RV2-Q1 A).
+- Don't read the agent's data folders, your own transcript included (the review's standing clause, missing from earlier blocks).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: running checks 1 and 2, the initiative or any claude session; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/ and to the plugin's rule files; tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+**What stage 1 answered** (RV2-Q4 A, point 6): the project's `scope.md`, section 5, left to stage 1
+how the package and the harness's tagged install sit side by side when both come from one
+marketplace. The answer is that the package isn't installed. A session loads it with `--plugin-dir`,
+under a different plugin name (`methods-spike`, not `soorma-review`), so neither replaces the other
+and the tagged install doesn't change. `scope.md` still says "installed from the working clone",
+and is corrected later.

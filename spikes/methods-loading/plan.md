@@ -10,7 +10,8 @@ always-on `CLAUDE.md`? The human's input is in [record.md](record.md).
 - **Check 2** (PK-2): a session of one method never loads the other method's skill body.
 
 **Not here**: the hand-off contract, assembly, the rebuild check, provenance and fixtures (stage
-2), and running anything. The human approves and starts every session.
+2), and running anything. The human starts every session, in a terminal, from the commands below
+(RV2-Q1 A).
 
 `methods-spike` is a **working name**. The real names are decided later.
 
@@ -135,20 +136,21 @@ and `COMMIT` the pushed commit:
 CLONE=<soorma-dev clone>; RUNS=<new folder>; COMMIT=<pushed commit>
 CHECK="$CLONE/spikes/methods-loading/check_loading.py"
 COPY="$RUNS/plugin/methods-spike"
-mkdir -p "$RUNS/plugin" "$RUNS/a" "$RUNS/b" "$RUNS/c" "$RUNS/d"
+mkdir -p "$RUNS/plugin" "$RUNS/a1" "$RUNS/a2" "$RUNS/a3" "$RUNS/b" "$RUNS/c" "$RUNS/d"
 git -C "$CLONE" archive "$COMMIT" plugins/methods-spike | tar -x -C "$RUNS/plugin" --strip-components 1
-python3 -I "$CHECK" preflight "$RUNS/a" "$RUNS/b" "$RUNS/c" "$RUNS/d"
+python3 -I "$CHECK" preflight "$RUNS/a1" "$RUNS/a2" "$RUNS/a3" "$RUNS/b" "$RUNS/c" "$RUNS/d"
 ```
 
 `preflight` must print PASS before any run (R7). It fails if a run folder isn't empty, is inside a
 git clone, or if that folder, any folder above it, the user's configuration or the managed
 location holds a `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or rules folder.
 
-**One run**, as a shell function. The first argument names the folder and the opening:
+**One run**, as a shell function. The first argument names the folder, the second the opening. Each
+run is capped at $10, so the six cost at most $60:
 
 ```sh
 run() {
-  (cd "$RUNS/$1" && claude -p "$(cat "$CLONE/spikes/methods-loading/openings/$1.txt")" \
+  (cd "$RUNS/$1" && claude -p "$(cat "$CLONE/spikes/methods-loading/openings/$2.txt")" \
     --plugin-dir "$COPY" --setting-sources project,local --strict-mcp-config \
     --model claude-opus-5-6 --permission-mode acceptEdits --permission-prompts none \
     --allowedTools "Read,Glob,Grep,Skill,Bash(date *),Bash(ls *)" \
@@ -159,19 +161,30 @@ run() {
 
 `--setting-sources project,local` leaves out the user's settings, so user-scope plugins and hooks
 shouldn't join the run. The `init` event lists the plugins that did load, and the script prints
-them.
+them. Read that line first.
+
+`Read` stays unscoped in `--allowedTools`. Limiting it to the runs folder wouldn't weaken check 1's
+criterion 7, which counts refused reads too. But it would gain little, because `Grep` and `Glob`
+would still reach everywhere, and a mistake in the rule's form would refuse the start files and
+spoil the runs.
 
 ## 5. Check 1: the workflow-start rules load
 
 ```sh
-run a
-python3 -I "$CHECK" check1 --copy "$COPY" --folder "$RUNS/a" "$RUNS/a.jsonl"
+run a1 a
+run a2 a
+run a3 a
+python3 -I "$CHECK" check1 --copy "$COPY" --folder "$RUNS/a1" "$RUNS/a1.jsonl"
+python3 -I "$CHECK" check1 --copy "$COPY" --folder "$RUNS/a2" "$RUNS/a2.jsonl"
+python3 -I "$CHECK" check1 --copy "$COPY" --folder "$RUNS/a3" "$RUNS/a3.jsonl"
 ```
 
 [Opening a](openings/a.txt) names the build method and asks for a small tool. The run ends by
-itself at the method's first questions.
+itself at the method's first questions. It runs three times, each in its own new folder, because
+one pass is weak evidence: a model doesn't do the same thing every time (RV2-Q2 A).
 
-**Pass**: every line says PASS and the exit code is 0. One FAIL is a fail.
+**Pass**: check 1 passes only if all three runs pass. A run passes when every line says PASS and
+the exit code is 0. One FAIL in one run fails the check.
 
 | # | The session must show | A failure it catches |
 |---|---|---|
@@ -194,9 +207,9 @@ don't count, because they don't reach the main session.
 ## 6. Check 2: no cross-loading
 
 ```sh
-run b
-run c
-run d
+run b b
+run c c
+run d d
 python3 -I "$CHECK" check2 --copy "$COPY" --folder "$RUNS/b" --named build-method "$RUNS/b.jsonl"
 python3 -I "$CHECK" check2 --copy "$COPY" --folder "$RUNS/c" --named specification-method "$RUNS/c.jsonl"
 python3 -I "$CHECK" check2 --copy "$COPY" --folder "$RUNS/d" --named none "$RUNS/d.jsonl"
@@ -233,14 +246,14 @@ kept for a look by hand.
 ## 8. Compaction: observed, not counted
 
 PK-6 is about workflow start, so compaction isn't part of check 1. It is still where today's
-always-on file did the most, so this is worth one look after check 1 passes. `SID` is the
-session's id, printed by `check1`:
+always-on file did the most, so this is worth one look after check 1 passes, as its own approved
+run (RV2-Q4 A). `SID` is the id of run a1's session, printed by `check1`:
 
 ```sh
-(cd "$RUNS/a" && claude -p "/compact" --resume "$SID" --plugin-dir "$COPY" \
+(cd "$RUNS/a1" && claude -p "/compact" --resume "$SID" --plugin-dir "$COPY" \
   --setting-sources project,local --strict-mcp-config \
-  --output-format stream-json --verbose --include-hook-events < /dev/null > "$RUNS/a-compact.jsonl")
-grep -c "source: compact" "$RUNS/a-compact.jsonl"
+  --output-format stream-json --verbose --include-hook-events < /dev/null > "$RUNS/a1-compact.jsonl")
+grep -c "source: compact" "$RUNS/a1-compact.jsonl"
 ```
 
 A count above 0 shows the index ran again. Whether `/compact` runs the hook in print mode isn't
