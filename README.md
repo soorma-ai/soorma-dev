@@ -2,8 +2,8 @@
 
 Tooling for working by soorma.ai's development methodology.
 
-> **Status: pre-release.** One plugin so far, [`soorma-review`](plugins/soorma-review/README.md), with
-> one skill for reviewing working sessions. Names and behaviour may change until a first release.
+> **Status: pre-release.** One plugin to use so far, [`soorma-review`](plugins/soorma-review/README.md),
+> with one skill for reviewing working sessions. Names and behaviour may change until a first release.
 
 ## What this is
 
@@ -22,6 +22,7 @@ points at the rules rather than restating them.
 | Plugin | What it does |
 |---|---|
 | [`soorma-review`](plugins/soorma-review/README.md) | Review an AI agent's working session as its reviewer: verify its claims against git, GitHub and CI, merge with the human approver, and hand back paste-ready instructions |
+| [`methods-spike`](plugins/methods-spike/README.md) | **A test package, not for installing**: the build method's rules as a plugin, to find out whether they load on demand |
 
 This repository is a Claude Code plugin marketplace:
 
