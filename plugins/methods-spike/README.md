@@ -39,6 +39,7 @@ The text is unchanged except for these edits:
 |---|---|
 | `rules/workflow.md` | The former always-on entry file. Its frontmatter is gone. It overrides other workflows only in a session that runs the build method. Its rule paths point at its own folder |
 | `rules/inception/workspace-detection.md` | An example home path is now `<home>/projects/...` |
+| `rules/inception/workspace-detection.md` | The state-file template's `Workspace Root` asks for a relative path, not an absolute one, as the file's own path rule says |
 | `rules/extensions/tickets/tickets.md` | An example home path is now `<home>/...` |
 | `rules/extensions/tickets/tickets.md`, `rules/inception/prd-intake.md`, `rules/inception/reverse-engineering.md` | Line breaks moved, so that no inline code span is split across two lines (four places) |
 | Every rule file | Two comment lines on top (licence, third-party source), and the anchors below |

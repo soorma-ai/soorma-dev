@@ -88,6 +88,17 @@ class Rules(unittest.TestCase):
                 self.assertEqual("<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->", lines[0])
                 self.assertIn("awslabs/aidlc-workflows (MIT-0)", lines[1])
 
+    def test_templates_ask_for_a_relative_workspace_root(self):
+        """An absolute path would put the user's own folders in a committed state file."""
+        asked = []
+        for name, path in rule_files().items():
+            for n, line in enumerate(read(path).splitlines(), start=1):
+                if field := re.match(r"\s*- \*\*Workspace Root\*\*: (.+)", line):
+                    asked.append(name)
+                    with self.subTest(rule=f"{name}:{n}"):
+                        self.assertRegex(field.group(1), r"^\[Relative path")
+        self.assertTrue(asked, "no template has a Workspace Root")
+
 
 class Anchors(unittest.TestCase):
     def scan(self, name, text, ids):

@@ -170,7 +170,7 @@ Create `{INITIATIVE_ROOT}/aidlc-state.md`:
 - **Existing Code**: [Yes/No]
 - **Reverse Engineering Needed**: [Yes: mode chosen at Reverse Engineering Step 0 | No: greenfield | No: own artifacts current | No: scope read in full (see ## Reverse Engineering Status)]
 - **Earlier initiatives**: [root (complete @ sha | in progress), … | none]
-- **Workspace Root**: [Absolute path]
+- **Workspace Root**: [Relative path from repo root, e.g. ". (repo root: my-repo)" — NEVER use absolute/machine-specific paths]
 
 ## Code Location Rules
 - **Application Code**: . (repo root — NEVER in aidlc-docs/)

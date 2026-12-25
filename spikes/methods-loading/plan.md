@@ -86,6 +86,11 @@ The rules are today's text. Only these change:
 4. Each file gains a licence line and a third-party line. CONTRIBUTING asks for the source to be
    marked in the file itself.
 5. The anchors below.
+6. Four inline code spans split across two lines are joined, in three files (RV5-Q5 A).
+7. The state-file template in `inception/workspace-detection.md` (source L165) asks for a relative
+   `Workspace Root`, as the file's own path rule does (RV5-Q6 A).
+
+Items 6 and 7 came with and after the initiative, so the sessions of stage 1 ran without them.
 
 Name tokens (D8g) wait for assembly in stage 2: nothing would replace them yet.
 
@@ -265,7 +270,7 @@ A count above 0 shows the index ran again. Whether `/compact` runs the hook in p
 stated in the documentation.
 
 **Observed** ([record.md](record.md)): the index ran again, with the instruction to read the rules
-again. No model turn followed, so whether a session obeys it is still open. The initiative tries it (section 9, RV5-Q7 A).
+again. No model turn followed, so whether a session obeys it is not shown here. In the initiative, one did ([record.md](record.md), stage 1's result).
 
 ## 9. The small initiative
 
@@ -275,10 +280,11 @@ interactively, in a separate fresh clone.
 **The change** (RV4-Q3 A): `tools/validate.py` checks what CONTRIBUTING's step 4 asks people to
 check by hand: no inline code span split across two lines, and numbered rows in order.
 
-**Status: decided, ready for the human to run.** The steps below follow the decisions in the table
-at the end of this section (RV5-Q1 to RV5-Q9).
+**Status: done and judged.** Loading passed, rows 1 to 4, and stage 1 is recorded as passed
+(RV6-Q1 A): see stage 1's result in [record.md](record.md). The steps below are kept as they were
+written, following the decisions in the table at the end of this section (RV5-Q1 to RV5-Q9).
 
-**From the push of this runbook until the initiative's pull request merges, this spike pushes
+**From the push of this runbook until the initiative's pull request merged, this spike pushed
 nothing to `dev`** (RV5-Q4 A).
 
 ### Prepare
