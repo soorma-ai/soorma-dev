@@ -27,6 +27,7 @@ Local logs aren't kept in the repository. CI's are on the pull request, soorma-d
 | 14 | Build and Test | Scenario 2, file restored | Pass |
 | 15 | Build and Test | Scenario 3, old script and new script | Same output, exit 1, as expected |
 | 16 | Build and Test | Both checks, before committing these records | Pass, 126 tests |
+| 17 | Build and Test | CI on `6856ca6`, run 51865885854 | Pass |
 
 No run failed unexpectedly.
 
