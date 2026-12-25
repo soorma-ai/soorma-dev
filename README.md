@@ -63,4 +63,7 @@ soorma.ai.
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Contributions require a signed Contributor License
 Agreement: [`CLA.md`](CLA.md) for individuals, [`CCLA.md`](CCLA.md) for organizations.
 
+How the repository's own checks are run and tested:
+[build and test instructions](aidlc-docs/tooling/validate-structure-checks/construction/build-and-test/build-instructions.md).
+
 For anything security-sensitive, email founders@soorma.ai rather than opening a public issue.

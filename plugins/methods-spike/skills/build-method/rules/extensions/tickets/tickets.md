@@ -242,8 +242,8 @@ Whichever target, write to `{INITIATIVE_ROOT}/aidlc-state.md`:
 | {unit-name} | {heading in the markdown file | reference} |
 ```
 
-For the markdown target, **Kinds** reads `initiative ticket → ## Initiative Ticket;
-unit ticket → ### Unit Ticket`.
+For the markdown target, **Kinds** reads
+`initiative ticket → ## Initiative Ticket; unit ticket → ### Unit Ticket`.
 
 A skip is recorded with its reason, never inferred: for example, the tracker was
 unavailable and the developer chose not to create the issues.

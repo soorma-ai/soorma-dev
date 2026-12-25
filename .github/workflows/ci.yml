@@ -30,10 +30,10 @@ jobs:
           persist-credentials: false
 
       # The runner's own Python 3; the script uses the standard library only.
-      - name: Check manifests, skill frontmatter, relative links, secrets, and workflows
+      - name: Check manifests, skill frontmatter, relative links, secrets, workflows, and Markdown structure
         run: python3 -I tools/validate.py
 
-      - name: Run the plugins' script tests
+      - name: Run the script tests
         run: python3 -I tools/run_tests.py
 
   # Required check: this job's name, "Dependency review", is a required status

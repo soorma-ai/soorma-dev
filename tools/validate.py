@@ -19,6 +19,8 @@ Checks every file git tracks:
                 outside the allowlist, or local home-directory path.
 5. workflows  - every action is pinned to a full commit SHA, and each
                 workflow's top-level permissions are read-only.
+6. structure  - in Markdown, no inline code span is split across lines, and
+                the numbered rows of each table count up by one.
 
 Exits 1 and lists every finding as path:line: message.
 """
@@ -268,6 +270,87 @@ def check_workflows(files):
             report(f, i + 1, f"top-level permission is not read-only: {entry}")
 
 
+# --- 6. structure -----------------------------------------------------------
+
+# What may stand before a block's own text: quote marks and list markers.
+LIST_MARK = r"(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)"
+CONTAINER = re.compile(rf"^(?:[ \t]*(?:>|{LIST_MARK}))*[ \t]*")
+LIST_ITEM = re.compile(rf"^[ \t]*(?:>[ \t]*)*{LIST_MARK}")
+FENCE = re.compile(r"(`{3,})[^`]*$|(~{3,})")
+# A heading, an HTML comment, a rule, or the underline of a heading.
+OTHER_BLOCK = re.compile(r"#{1,6}(?:\s|$)|<!--|(?:[-*_=][ \t]*){3,}$")
+DELIMITER_ROW = re.compile(r"(?=.*\|)\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$")
+ROW_NUMBER = re.compile(r"\|?[ \t]*(\*\*|__|)(\d+)\1[ \t]*(?:\||$)")
+ESCAPE_OR_TICKS = re.compile(r"\\.|(`+)")
+
+
+def markdown_blocks(text):
+    """Yield ("paragraph" or "table", [(line number, line without its markers)]).
+
+    Fenced code is left out. This is not a full Markdown parser: indented code and
+    frontmatter come out as paragraphs.
+    """
+    lines = text.split("\n")
+    bare = [line[CONTAINER.match(line).end():] for line in lines]
+    kind, block, fence = "paragraph", [], None
+    for i, line in enumerate(bare):
+        if fence:
+            # Only quote marks can precede a closing fence, never a list marker.
+            end = lines[i].lstrip(" \t>").rstrip()
+            if len(end) >= len(fence) and not end.strip(fence[0]):
+                fence = None
+            continue
+        opening = FENCE.match(line)
+        starts_table = i + 1 < len(bare) and "|" in line and DELIMITER_ROW.match(bare[i + 1])
+        starts_block = LIST_ITEM.match(lines[i]) or OTHER_BLOCK.match(line)
+        if block and (not line.strip() or opening or starts_table or starts_block):
+            yield kind, block
+            kind, block = "paragraph", []
+        if opening:
+            fence = opening.group(1) or opening.group(2)
+        elif line.strip():
+            if starts_table:
+                kind = "table"
+            block.append((i + 1, line))
+    if block:
+        yield kind, block
+
+
+def split_spans(block):
+    """The lines on which a code span starts that ends on a later line."""
+    text = "\n".join(line for _, line in block)
+    pos = 0
+    while m := ESCAPE_OR_TICKS.search(text, pos):
+        pos = m.end()
+        if not m.group(1):
+            continue
+        end = re.compile(rf"(?<!`){m.group(1)}(?!`)").search(text, pos)
+        if end:
+            if "\n" in text[pos:end.start()]:
+                yield block[text.count("\n", 0, m.start())][0]
+            pos = end.end()
+
+
+def check_structure(files):
+    for f in files:
+        if not f.endswith(".md"):
+            continue
+        for kind, block in markdown_blocks(read_text(f) or ""):
+            if kind == "paragraph":
+                for n in split_spans(block):
+                    report(f, n, "inline code span is split across lines")
+                continue
+            previous = None
+            for n, line in block:
+                m = ROW_NUMBER.match(line)
+                if not m:
+                    continue
+                number = int(m.group(2))
+                if previous is not None and number != previous + 1:
+                    report(f, n, f"numbered row {number} follows row {previous}, expected {previous + 1}")
+                previous = number
+
+
 def main():
     files = tracked_files()
     check_manifests(files)
@@ -275,6 +358,7 @@ def main():
     check_links(files)
     check_secrets(files)
     check_workflows(files)
+    check_structure(files)
     if findings:
         print("\n".join(findings))
         print(f"\n{len(findings)} finding(s).")
