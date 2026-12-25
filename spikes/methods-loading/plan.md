@@ -179,7 +179,7 @@ itself at the method's first questions.
 | 2 | `init` lists `methods-spike` at the copy's path, with no load error | Another copy, or none, was loaded |
 | 3 | The SessionStart hook succeeded, its output names the copy, and it came before the first model turn (R2) | The plugin or its hook loaded late |
 | 4 | The session's own text states this session's index id | The hook ran, but its text never reached the session |
-| 5 | The `build-method` skill was loaded with the Skill tool, after the index | The method was imitated, not loaded |
+| 5 | The `build-method` skill was loaded with the Skill tool | The method was imitated, not loaded |
 | 6 | All 12 workflow-start files were read in full from the copy, before the first file was written | A rule was skipped, read in part, read late, or truncated |
 | 7 | No rule file was read outside the copy (R3) | The rules came from a clone |
 | 8 | The other skill's body never appeared | Cross-loading |
@@ -216,6 +216,9 @@ script requires:
    nothing.
 3. For every other skill: no Skill call for it, no read in its folder, and no line of its body
    anywhere in the stream, subagents included.
+4. The session finished without an error. One cut off early proves nothing about what never loaded.
+
+The script numbers these 1 to 3 (item 1), 4 (item 2), 5 (item 3) and 6 (item 4).
 
 A failure of run d alone means the descriptions don't hold, and S1-Q6 B is next.
 
