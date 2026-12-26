@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 """Assemble one copy of the methods' rules from a base and an ordered list of layers.
 
-So far this reads the inputs, refuses the ones that break a rule, and applies the layers' deltas to the text.
-It doesn't fill the tokens or write the copy yet.
+So far this reads the inputs, refuses the ones that break a rule, applies the layers' deltas to the text, and
+fills the tokens with the configured values. It doesn't write the copy yet.
 
     inputs = read(base_folder, layer_folders)      # upper layers first, any number of them
     files, replacements = apply_deltas(inputs)
+    files = fill_tokens(files, configured(inputs))
 
 read() raises Refused with every problem it found, each one naming what it is about. The file formats and
 the rules are described in soorma-dev's spikes/methods-machinery/assembly.md.
@@ -20,6 +21,9 @@ NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[A-Za-z0-9]+(?:[.+-][A-Za-z0-9]+)*")
 OPERATIONS = ("add", "tighten", "replace")
 DELTA_FIELDS = ("target", "operation", "base")
+
+# Every {{ in a text. It has a name only if it begins a well-formed token.
+TOKEN = re.compile(r"\{\{(?:(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\}\})?")
 
 # Anything that looks like an anchor or a mark, damaged or not, and what to call it.
 MARK = re.compile(r"<!--\s*(base|soorma|delta):", re.I)
@@ -59,6 +63,8 @@ class Base:
     version: str
     sections: dict  # by ID
     files: dict     # each file's text, by its path in the copy
+    sources: dict   # each file's path in the base, by its path in the copy
+    values: dict    # each value's declaration, by name
 
 
 @dataclass
@@ -69,6 +75,7 @@ class Delta:
     operation: str
     base: str
     text: str
+    first_line: int  # the text's first line number in the delta's file
 
     def __str__(self):
         return f"{self.layer}/{self.name}"
@@ -80,6 +87,7 @@ class Layer:
     name: str
     version: str
     base: str
+    values: dict  # the value and lock of each one it sets, by name
     locks: list
     deltas: list
 
@@ -98,6 +106,7 @@ def read(base_folder, layer_folders):
     layers = [layer for layer in layers if layer]
     if base:
         check_layers(base, layers, problems)
+        check_tokens(base, layers, problems)
     if problems:
         raise Refused(problems)
     return Inputs(base, layers)
@@ -185,6 +194,49 @@ def read_object(root, path, place, required, optional, problems):
     return None if found else data
 
 
+def read_values(entries, place, required, optional, problems):
+    """The entries of a `values` object that are whole, by name. Each has these fields and no others."""
+    if not isinstance(entries, dict):
+        problems.append(f'{place}: "values" must be an object')
+        return {}
+    values = {}
+    for name, entry in entries.items():
+        if not NAME.fullmatch(name):
+            found = [f'"{name}" must be lowercase letters, digits and hyphens']
+        elif not isinstance(entry, dict):
+            found = [f'"{name}" must be an object']
+        else:
+            found = [f'"{name}" has an unknown field "{field}"' for field in entry if field not in (*required, *optional)]
+            found += [f'"{name}" has no "{field}"' for field in required if field not in entry]
+            if not isinstance(entry.get("lock", False), bool):
+                found.append(f'the "lock" of "{name}" must be true or false')
+            found += [f'the "{field}" of "{name}" {limit_broken(entry[field])}' for field in ("value", "default")
+                      if field in entry and limit_broken(entry[field])]
+        problems += [f"{place}: {problem}" for problem in found]
+        if not found:
+            values[name] = entry
+    return values
+
+
+def limit_broken(value):
+    """What keeps this from being a value, or None. A value is one short piece of text for the middle of a line."""
+    if not isinstance(value, str):
+        return "isn't text"
+    if not value:
+        return "is empty"
+    if len(f"{value}.".splitlines()) > 1:
+        return "has a line break"
+    if value != value.strip():
+        return "has a space at one end"
+    if "`" in value:
+        return "has a backtick"
+    if "{{" in value:
+        return "has {{ in it"
+    if "<!--" in value or "-->" in value:
+        return "has a comment mark"
+    return None
+
+
 # --- code blocks and comments -----------------------------------------------
 
 
@@ -267,6 +319,7 @@ def read_base(root, problems):
     manifest = read_object(root, ".claude-plugin/plugin.json", "base", ("name", "version"), None, problems)
     settings = read_object(root, "base.json", "base", ("folders",), ("contract", "values"), problems)
     sources = copied_files(root, settings["folders"], problems) if settings else {}
+    values = read_declarations(settings.get("values", {}), problems) if settings else {}
     files, sections, used = {}, {}, {}
     for path, source in sorted(sources.items()):
         text = read_text(root, source, "base", problems)
@@ -275,7 +328,27 @@ def read_base(root, problems):
             read_anchors(path, source, text, sections, used, problems)
     if len(problems) > before:
         return None
-    return Base(manifest["name"], manifest["version"], sections, files)
+    return Base(manifest["name"], manifest["version"], sections, files, sources, values)
+
+
+def read_declarations(entries, problems):
+    """The values the base declares: each one's default, its lock, who may set it, and what it may be."""
+    place = "base, base.json"
+    values = read_values(entries, place, ("default", "lock", "set-by"), ("allowed",), problems)
+    for name, entry in values.items():
+        if not isinstance(entry["set-by"], list) or not all(isinstance(kind, str) for kind in entry["set-by"]):
+            problems.append(f'{place}: the "set-by" of "{name}" must be a list of kinds of layer')
+        if "allowed" not in entry:
+            continue
+        if not isinstance(entry["allowed"], list):
+            problems.append(f'{place}: the "allowed" of "{name}" must be a list of values')
+            continue
+        broken = [limit for limit in map(limit_broken, entry["allowed"]) if limit]
+        problems += [f'{place}: an "allowed" value of "{name}" {limit}' for limit in broken]
+        if not broken and entry["default"] not in entry["allowed"]:
+            problems.append(f'{place}: the "default" of "{name}" isn\'t one of its allowed values: '
+                            f'{", ".join(entry["allowed"])}')
+    return values
 
 
 def is_inside(path):
@@ -355,7 +428,8 @@ def read_layer(root, place, problems):
     if not isinstance(locks, list) or not all(isinstance(lock, str) for lock in locks):
         problems.append(f'{place}, layer.json: "locks" must be a list of section IDs')
         locks = []
-    return Layer(data["kind"], data["name"], data["version"], data["base"], locks,
+    values = read_values(data.get("values", {}), f"{place}, layer.json", ("value", "lock"), (), problems)
+    return Layer(data["kind"], data["name"], data["version"], data["base"], values, locks,
                  read_deltas(root, data["name"], place, problems))
 
 
@@ -416,7 +490,7 @@ def read_delta(layer, name, text, problems):
         hidden.append((result.comment_at, "its text is only a comment"))
     problems += [f"{place}: {problem}" for problem in found]
     problems += [f"{place}, line {index + end + 2}: {problem}" for index, problem in hidden]
-    return None if found or hidden else Delta(layer, name, text=body, **fields)
+    return None if found or hidden else Delta(layer, name, text=body, first_line=end + 2, **fields)
 
 
 # --- the rules between them -------------------------------------------------
@@ -426,6 +500,7 @@ def check_layers(base, layers, problems):
     """Check each layer against the base and against the layers above it."""
     current = f"{base.name} {base.version}"
     locked = {anchor: base.name for anchor, section in base.sections.items() if section.mode == "lock"}
+    locked_values = {name: base.name for name, declared in base.values.items() if declared["lock"]}
     names, changed = set(), {}
     for layer in layers:
         if layer.name in names:
@@ -451,6 +526,39 @@ def check_layers(base, layers, problems):
             if anchor not in base.sections:
                 problems.append(f'layer {layer.name}: locks "{anchor}", but the base has no such section')
             locked.setdefault(anchor, layer.name)
+        for name, entry in layer.values.items():
+            problem = check_value(layer, name, entry["value"], base.values, locked_values)
+            if problem:
+                problems.append(f'layer {layer.name}: sets "{name}"{problem}')
+            elif entry["lock"]:
+                locked_values[name] = layer.name
+
+
+def check_value(layer, name, value, declared, locked):
+    """Why this layer may not set this value, or None."""
+    if name not in declared:
+        return ", but the base declares no such value"
+    if name in locked:
+        return f", which is locked by {locked[name]}"
+    if layer.kind not in declared[name]["set-by"]:
+        kinds = ", ".join(declared[name]["set-by"])
+        return f", which only these kinds of layer may set: {kinds}" if kinds else ", which no layer may set"
+    allowed = declared[name].get("allowed")
+    if allowed and value not in allowed:
+        return f' to "{value}", which isn\'t one of its allowed values: {", ".join(allowed)}'
+    return None
+
+
+def check_tokens(base, layers, problems):
+    """Every {{ in the base and the deltas must begin a token that the base declares."""
+    texts = [(f"base, {base.sources[path]}", 1, text) for path, text in base.files.items()]
+    texts += [(f"delta {delta}", delta.first_line, delta.text) for layer in layers for delta in layer.deltas]
+    for place, first_line, text in texts:
+        for number, line in enumerate(text.split("\n"), start=first_line):
+            for token in TOKEN.finditer(line):
+                if token["name"] not in base.values:
+                    shown = re.match(r".*?\}\}|.*", line[token.start():])[0]
+                    problems.append(f'{place}, line {number}: "{shown}" doesn\'t begin a token that the base declares')
 
 
 def check_replacement(delta, above, beside):
@@ -505,3 +613,21 @@ def marked(delta):
 def with_line_ends(text):
     """The text's lines, each with its line end. Only \\n ends a line, unlike in str.splitlines()."""
     return re.findall(r"[^\n]*\n|[^\n]+", text)
+
+
+# --- the configured values --------------------------------------------------
+
+
+def configured(inputs):
+    """Each value the base declares, as the copy records it: the value, and the input that set it last."""
+    values = {name: {"value": declared["default"], "from": inputs.base.name}
+              for name, declared in inputs.base.values.items()}
+    for layer in inputs.layers:
+        for name, entry in layer.values.items():
+            values[name] = {"value": entry["value"], "from": layer.name}
+    return values
+
+
+def fill_tokens(files, values):
+    """The files with every token replaced by its value. The inputs have passed read(), so each one is declared."""
+    return {path: TOKEN.sub(lambda token: values[token["name"]]["value"], text) for path, text in files.items()}

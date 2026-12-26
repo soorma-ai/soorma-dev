@@ -2,7 +2,7 @@
 
 # Workflow
 
-No layer can change this line, because it is outside every anchor.
+No layer can change this line of the small method, because it is outside every anchor.
 
 ## Tests
 

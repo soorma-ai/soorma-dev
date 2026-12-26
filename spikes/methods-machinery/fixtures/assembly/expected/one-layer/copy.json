@@ -5,7 +5,7 @@
       "kind": "base",
       "name": "small-methods",
       "version": "1.0.0",
-      "sha256": "f60fdd45cb2b9377521c80247cfc2f6137cb8495e2df09f2175c5262f0f40c19"
+      "sha256": "d1bfc85bf7c94393af21ae79fde106aeeef10cd2ac65e3c8a2e7837eb0de11ba"
     },
     {
       "kind": "organisation",
@@ -22,6 +22,10 @@
     },
     "state-file": {
       "value": "state.md",
+      "from": "small-methods"
+    },
+    "method-name": {
+      "value": "small method",
       "from": "small-methods"
     },
     "approver": {
@@ -48,7 +52,7 @@
     "contract/contract.md": "a6984c6d9dbf04984587167fc761771ea2a5f75b723ea0b165b0d51ab3c3c061",
     "small-method/rules/common/questions.md": "df293991bac31101eae67a993278b9cf173309acab25470b70bae941a94a64c7",
     "small-method/rules/review.md": "faf34551ddbe59994885e62575fb96544bdcddb7ae4092913486724d65c0db64",
-    "small-method/rules/workflow.md": "d2e54e6d4784f9efc3b9f89ce0ba43db6babdd43a23237b7ed26d6c74a71586d"
+    "small-method/rules/workflow.md": "e0996fcb2d64f22fad95ff052cd21db3f72e224cad31f3f1cf07684ebf565197"
   },
-  "sha256": "e0f2277ff1cf804042c0692ee88e36dca5908983d27982fa628c08869a642ee1"
+  "sha256": "d1261bc08c61c8c8404f5bba2abd002da6e0b5987f634720fc4ddd8b5510807a"
 }

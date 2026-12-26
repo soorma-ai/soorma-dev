@@ -2,7 +2,7 @@
 
 # Workflow
 
-No layer can change this line, because it is outside every anchor.
+No layer can change this line of the careful method, because it is outside every anchor.
 
 ## Tests
 
@@ -11,7 +11,7 @@ Write tests for every change.
 Write the test first, and see it fail.
 <!-- delta:end layer=example-org name=test-first -->
 <!-- delta:begin layer=example-team name=coverage operation=tighten target=code-tests -->
-Record the coverage in `build-notes/progress.md`.
+Record the coverage in `build-notes/state.md`.
 <!-- delta:end layer=example-team name=coverage -->
 <!-- delta:begin layer=example-team name=slow-tests operation=tighten target=code-tests -->
 Mark a test that takes over a second as slow.
@@ -43,6 +43,6 @@ Write a release note for each tag.
 
 <!-- soorma:in-fence id=state-example kind=convention text="an example" -->
 ```text
-build-notes/progress.md
+build-notes/state.md
 <!-- base:begin id=an-example mode=default -->
 ```

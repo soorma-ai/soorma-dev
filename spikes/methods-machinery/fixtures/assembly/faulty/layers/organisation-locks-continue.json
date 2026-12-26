@@ -1,0 +1,1 @@
+{"kind": "organisation", "name": "example-org", "version": "1.0.0", "base": "small-methods 1.0.0", "locks": ["evidence"], "values": {"missing-base": {"value": "continue", "lock": true}}}

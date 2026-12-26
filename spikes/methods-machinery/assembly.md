@@ -7,7 +7,7 @@ around it, on a small base written by hand. It is judged by criteria 1 to 7 of *
 [the plan](plan.md), section 5. Criterion 8 needs the real rules, and belongs to the slice's third round.
 
 **Status**: section 2 is decided, in blocks S2e and S2f ([the record](../methods-loading/record.md)).
-Groups 1 to 3 are built. Groups 4 and 5 aren't.
+Groups 1 to 4 are built. Group 5 isn't.
 
 **Why this file is here**: the plan says what stage 2 shows, and stays readable if each slice keeps its
 own details beside it, as [probes.md](probes.md) does. It is also the one place that describes the file
@@ -31,8 +31,8 @@ There is a stop after each of groups 2 to 5 (RV10-Q6 A).
 **How the expected copies stay independent**: they are typed from the base and the layers, before the
 code exists. Their hashes come from the system's own checksum command, not from `assemble.py`.
 
-**Until group 4 fills the tokens**, group 3's tests fill them from a small table typed by hand, and then
-compare whole files with the expected copies (RV17-Q1 A, block S2i). Group 4 removes the table.
+Block S2j changed one value in them (RV18-Q1 B, below). The affected lines were edited by hand, and hashed
+again the same way.
 
 **Seams kept**: the layers are a list of any length, and every input is keyed by name and version. The
 rebuild check of the next round calls the same function that the command does.
@@ -156,6 +156,25 @@ One value in the base's `base.json`:
 {"docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]}}
 ```
 
+### Values and tokens
+
+**Decided in block S2j**: RV18-Q1 **B**, and RV18-Q2, RV18-Q3 and RV18-Q4 **A**.
+
+- **The team's value in the fixtures is `method-name`** (RV18-Q1 B). It was `state-file`, but D8g lets only an
+  organisation set a method's folder and state file. A display name fits: D8g's first tier makes it
+  configurable, and its reason is that "a team can provide an override to default".
+- **The real `base.json` must follow D8g**: `set-by` names only the organisation for each method's folder and
+  state file.
+- **Every `{{` must begin a declared `{{name}}`**, or the build fails (RV18-Q2 A). `}}` alone is plain text.
+  Today's rules have it in a few places.
+- **Nothing is left out of an entry** (RV18-Q3 A). A layer's needs `value` and `lock`. The base's needs
+  `default`, `lock` and `set-by`, and may have `allowed`.
+- **A value is text** (RV18-Q4 A, and AS11): not empty, with no space at either end, no line break, no
+  backtick, no `{{` and no comment mark. That holds for a layer's value, and for the base's defaults and
+  allowed values. A default is one of its own allowed values.
+- **A layer can lock a value without changing it** by giving the same value again with its lock. D8p has an
+  organisation lock the stop "either way".
+
 ### AS11: smaller readings, confirmed together
 
 1. **"On unanchored text"** (criterion 3): a delta names an ID, so it can't point at bare text. The tests
@@ -197,7 +216,8 @@ session's, for the review to check.
 - A layer's locks bind the layers below it, not its own deltas. Locking a section that is already locked
   changes nothing, and passes.
 - A `soorma:` anchor and a `base:` one can't overlap either, even when one is wholly inside the other.
-- One build reports every problem it finds, not just the first (AS3's reason).
+- One build reports every problem it finds, not just the first (AS3's reason). The layers' rules and the
+  tokens are checked only against a base that was read with no problem.
 - A comment runs from `<!--` to the next `-->`, even across blank lines. One that starts with `base:`,
   `soorma:` or `delta:` counts as an anchor or mark, however it goes on.
 - In a rule file with a damaged line, only the damaged lines are reported. They can make the other anchors

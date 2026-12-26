@@ -4,7 +4,7 @@
   "version": "0.3.0",
   "base": "small-methods 1.0.0",
   "values": {
-    "state-file": {"value": "progress.md", "lock": false},
+    "method-name": {"value": "careful method", "lock": false},
     "missing-base": {"value": "continue", "lock": false}
   }
 }

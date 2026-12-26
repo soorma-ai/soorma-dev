@@ -6,7 +6,8 @@
   "contract": "contract/contract.md",
   "values": {
     "docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]},
-    "state-file": {"default": "state.md", "lock": false, "set-by": ["organisation", "team"]},
+    "state-file": {"default": "state.md", "lock": false, "set-by": ["organisation"]},
+    "method-name": {"default": "small method", "lock": false, "set-by": ["organisation", "team"]},
     "approver": {"default": "person", "lock": true, "set-by": []},
     "prd-tag": {"default": "prd-<name>-v<number>", "lock": false, "set-by": ["organisation"]},
     "missing-base": {"default": "stop", "lock": false, "set-by": ["organisation", "architecture", "team"], "allowed": ["stop", "continue"]}

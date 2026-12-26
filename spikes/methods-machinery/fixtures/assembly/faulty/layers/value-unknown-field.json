@@ -1,0 +1,1 @@
+{"kind": "team", "name": "example-team", "version": "0.3.0", "base": "small-methods 1.0.0", "values": {"method-name": {"value": "careful method", "lock": false, "locked": true}}}

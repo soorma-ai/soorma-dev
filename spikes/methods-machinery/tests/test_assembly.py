@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 """Tests for assemble.py, the plugin's assembly script. So far: reading the inputs, refusing faulty ones, and
-the text of the copy.
+the text of the copy, and its values.
 
 The inputs are in fixtures/assembly/, written by hand. Each test works on a throwaway copy of the small
 base and its three layers. A refusal is compared with the whole list of problems, so a test also fails
@@ -8,6 +8,7 @@ when a faulty input is refused for a second reason, or for another one.
 """
 
 import importlib.util
+import json
 import shutil
 import sys
 import tempfile
@@ -20,13 +21,6 @@ SCRIPT = SPIKE.parents[1] / "plugins" / "methods-spike" / "machinery" / "assembl
 FIXTURES = SPIKE / "fixtures" / "assembly"
 FAULTY = FIXTURES / "faulty"
 UNUSUAL = FIXTURES / "unusual"
-
-# What each token stands for, typed from base.json and the layers' layer.json. Group 4 fills the tokens in the
-# script, and then this table goes.
-ONE_LAYER = {"{{docs-folder}}": "build-notes", "{{state-file}}": "state.md", "{{approver}}": "person",
-             "{{prd-tag}}": "spec/<name>/<number>"}
-THREE_LAYERS = {"{{docs-folder}}": "build-notes", "{{state-file}}": "progress.md", "{{approver}}": "person",
-                "{{prd-tag}}": "spec/<name>/<number>"}
 
 spec = importlib.util.spec_from_file_location("assemble", SCRIPT)
 assemble = importlib.util.module_from_spec(spec)
@@ -143,8 +137,8 @@ class Reading(Case):
 
     def test_a_layer_can_have_no_deltas_and_a_kind_of_its_own(self):
         shutil.rmtree(self.team / "deltas")
-        text = (self.team / "layer.json").read_text(encoding="utf-8")
-        (self.team / "layer.json").write_text(text.replace('"kind": "team"', '"kind": "squad"'), encoding="utf-8")
+        (self.team / "layer.json").write_text(
+            '{"kind": "squad", "name": "example-team", "version": "0.3.0", "base": "small-methods 1.0.0"}', encoding="utf-8")
         self.assertEqual([("squad", 0)], [(layer.kind, len(layer.deltas)) for layer in self.read().layers[2:]])
 
 
@@ -398,13 +392,10 @@ class Text(Case):
     def build(self, layers=None):
         return assemble.apply_deltas(self.read(layers))
 
-    def check_copy(self, name, layers, tokens):
-        """The files equal the ones written by hand, once the tokens are filled."""
-        files, _ = self.build(layers)
-        for path, text in files.items():
-            for token, value in tokens.items():
-                text = text.replace(token, value)
-            files[path] = text
+    def check_copy(self, name, layers):
+        """The files, with their tokens filled, equal the ones written by hand."""
+        inputs = self.read(layers)
+        files = assemble.fill_tokens(assemble.apply_deltas(inputs)[0], assemble.configured(inputs))
         folder = FIXTURES / "expected" / name
         expected = {file.relative_to(folder).as_posix(): file.read_text(encoding="utf-8")
                     for file in folder.rglob("*") if file.is_file() and file.name != "copy.json"}
@@ -423,10 +414,10 @@ class Text(Case):
         return text[len(head):]
 
     def test_one_layer_gives_the_files_written_by_hand(self):
-        self.check_copy("one-layer", [self.organisation], ONE_LAYER)
+        self.check_copy("one-layer", [self.organisation])
 
     def test_three_layers_give_the_files_written_by_hand(self):
-        self.check_copy("three-layers", self.layers, THREE_LAYERS)
+        self.check_copy("three-layers", self.layers)
 
     def test_no_layer_gives_the_base_without_its_anchors(self):
         self.assertEqual("Ask one question at a time.\n\nKeep the open questions in a list.\n", self.questions([]))
@@ -506,6 +497,109 @@ class Text(Case):
         self.assertIn("contract/contract.md", first[0])
         self.assertEqual(first, assemble.apply_deltas(inputs))
         self.assertEqual(self.read(), inputs)
+
+
+class Values(Case):
+    """Criterion 4, and RV18-Q2 to Q4."""
+
+    def configured(self, layers=None):
+        return assemble.configured(self.read(layers))
+
+    def use(self, layer, name):
+        shutil.copy(FAULTY / "layers" / f"{name}.json", layer / "layer.json")
+
+    def test_every_value_is_given_with_the_input_that_set_it(self):
+        for name, layers in (("one-layer", [self.organisation]), ("three-layers", self.layers)):
+            with self.subTest(name):
+                record = json.loads((FIXTURES / "expected" / name / "copy.json").read_text(encoding="utf-8"))
+                self.assertEqual(list(record["values"].items()), list(self.configured(layers).items()))
+
+    def test_a_team_can_relax_the_stop_unless_its_organisation_locked_it(self):
+        """D8p. The team's own layer sets "continue"."""
+        relaxed = {"value": "continue", "from": "example-team"}
+        self.assertEqual(relaxed, self.configured().get("missing-base"))
+        self.use(self.organisation, "organisation-leaves-stop-open")
+        self.assertEqual(relaxed, self.configured().get("missing-base"))
+        self.use(self.organisation, "organisation-locks-stop")
+        self.assertEqual(['layer example-team: sets "missing-base", which is locked by example-org'], self.problems())
+
+    def test_a_locked_value_cannot_be_set_again_even_to_the_same(self):
+        self.use(self.organisation, "organisation-locks-continue")
+        self.assertEqual(['layer example-team: sets "missing-base", which is locked by example-org'], self.problems())
+
+    def test_a_layer_can_lock_a_value_without_changing_it(self):
+        self.use(self.organisation, "organisation-locks-stop")
+        self.assertEqual({"value": "stop", "from": "example-org"},
+                         self.configured([self.organisation]).get("missing-base"))
+
+    def test_a_value_that_the_layer_may_not_set_is_refused(self):
+        self.check_files("layers", "layers/team/layer.json", {name: f"layer example-team: sets {problem}" for name, problem in {
+            "value-locked-by-base": '"approver", which is locked by small-methods',
+            "value-locked-above": '"docs-folder", which is locked by example-org',
+            "value-for-organisations": '"state-file", which only these kinds of layer may set: organisation',
+            "value-undeclared": '"colour", but the base declares no such value',
+            "value-not-allowed": '"missing-base" to "wait", which isn\'t one of its allowed values: stop, continue',
+        }.items()})
+
+    def test_a_value_that_no_kind_of_layer_may_set_is_refused(self):
+        place = self.base / "base.json"
+        place.write_text(place.read_text(encoding="utf-8").replace('"lock": true, "set-by": []', '"lock": false, "set-by": []'),
+                         encoding="utf-8")
+        self.use(self.team, "value-locked-by-base")
+        self.assertEqual(['layer example-team: sets "approver", which no layer may set'], self.problems())
+
+    def test_a_damaged_value_in_a_layer_is_refused(self):
+        self.check_files("layers", "layers/team/layer.json", {
+            name: f"layer 3 (team), layer.json: {problem}" for name, problem in {
+                "value-without-lock": '"method-name" has no "lock"',
+                "value-without-value": '"method-name" has no "value"',
+                "value-unknown-field": '"method-name" has an unknown field "locked"',
+                "value-lock-as-text": 'the "lock" of "method-name" must be true or false',
+                "value-not-an-object": '"method-name" must be an object',
+                "values-as-a-list": '"values" must be an object',
+                "value-given-twice": '"method-name" is given twice'}.items()})
+
+    def test_a_value_outside_the_limits_is_refused(self):
+        self.check_files("layers", "layers/team/layer.json", {
+            name: f'layer 3 (team), layer.json: the "value" of "method-name" {problem}' for name, problem in {
+                "value-a-number": "isn't text", "value-empty": "is empty",
+                "value-space-before": "has a space at one end", "value-space-after": "has a space at one end",
+                "value-line-break": "has a line break", "value-backtick": "has a backtick",
+                "value-token": "has {{ in it", "value-comment-begin": "has a comment mark",
+                "value-comment-end": "has a comment mark"}.items()})
+
+    def test_a_damaged_value_in_the_base_is_refused(self):
+        self.check_files("bases", "base/base.json", {name: f"base, base.json: {problem}" for name, problem in {
+            "value-without-default": '"extra" has no "default"',
+            "value-without-lock": '"extra" has no "lock"',
+            "value-without-set-by": '"extra" has no "set-by"',
+            "value-unknown-field": '"extra" has an unknown field "values"',
+            "value-default-not-allowed": 'the "default" of "extra" isn\'t one of its allowed values: two, three',
+            "value-default-empty": 'the "default" of "extra" is empty',
+            "value-allowed-with-backtick": 'an "allowed" value of "extra" has a backtick',
+            "value-allowed-not-a-list": 'the "allowed" of "extra" must be a list of values',
+            "value-set-by-not-a-list": 'the "set-by" of "extra" must be a list of kinds of layer',
+            "value-bad-name": '"Extra Value" must be lowercase letters, digits and hyphens'}.items()})
+
+
+class Tokens(Case):
+    def test_an_undeclared_token_is_refused_in_the_base(self):
+        self.check_rules({name: f"line {line}: {token} doesn't begin a token that the base declares" for name, line, token in (
+            ("token-undeclared", 5, '"{{notes-folder}}"'), ("token-with-capitals", 5, '"{{Docs-Folder}}"'),
+            ("token-with-spaces", 5, '"{{ docs-folder }}"'), ("token-left-open", 5, '"{{docs-folder, or elsewhere."'),
+            ("token-in-code-block", 6, '"{{notes-folder}}"'))})
+
+    def test_an_undeclared_token_is_refused_in_a_delta(self):
+        self.add_delta("token-undeclared.md")
+        self.assertEqual(['delta example-team/token-undeclared, line 8: "{{notes-folder}}" doesn\'t begin a token that '
+                          "the base declares"], self.problems())
+
+    def test_closing_braces_alone_are_plain_text(self):
+        shutil.copy(UNUSUAL / "rules" / "closing-braces.md", self.base / "rules")
+        inputs = self.read([self.organisation])
+        files = assemble.fill_tokens(assemble.apply_deltas(inputs)[0], assemble.configured(inputs))
+        self.assertIn("\nStatus: {status{; accepted, see {date}}}, in `build-notes`}}.\n",
+                      files.get("small-method/rules/closing-braces.md", ""))
 
 
 class PlainFiles(Case):
