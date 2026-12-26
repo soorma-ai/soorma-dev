@@ -8,7 +8,7 @@ This round builds that in the real package. It is judged by parts of checks 4 an
 [the plan](plan.md), section 5.
 
 **Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Groups 1
-to 3 are built. Groups 4 and 5 aren't.
+to 3 are built. Group 4 waits for three answers, at the end of section 3. Group 5 isn't built.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
@@ -212,6 +212,59 @@ no copy, so the folder asked for was `plugins/soorma-review`.
 | Time | 1.29 seconds | Under 0.01 seconds |
 
 The kept files were the same as the tag's own, by git.
+
+### The start
+
+**Decided in block S2q**: RV25-Q1 and G4-1 to G4-6, all **A**.
+
+- **A failed fetch gives git's last four lines**, outside the record (RV25-Q1 A). That replaces the one line of
+  RV24-Q3 A.
+- **The cache and the verdicts are in the plugin's data folder**, `CLAUDE_PLUGIN_DATA` (G4-1 A). If that isn't set,
+  the methods are refused and the start says why.
+- **A start that fails unexpectedly** still prints a record. It says `stopped` with the reason, and no good verdict is
+  left (G4-2 A).
+- **A damaged or misspelled `.methods.json`** is refused, with every problem named and no record (G4-3 A).
+- **The session's folder** in ST10's reading 14 is `CLAUDE_PROJECT_DIR`, where the session started (G4-4 A). The
+  event's `cwd` can change during a session.
+- **The copy is outside the project**, where reading a file normally asks for permission. For now the person or the
+  organisation allows the folder (G4-5 A). **Slice 3's runbooks must therefore allow the copy's folder.** The other
+  choice, a gate that allows reads inside a verified copy, stays possible in group 5.
+- **A damaged entry that was fetched again** is reported beside the record, not in it (G4-6 A).
+
+**ST9's four facts**, read 2026-12-26 at code.claude.com/docs:
+
+| Fact | What the documentation says | Page |
+|---|---|---|
+| Is the data folder set for a plugin loaded with `--plugin-dir`? | Every hook process receives `CLAUDE_PLUGIN_DATA`. The folder is named after the plugin's ID, which is `<name>@inline` for such a plugin | `plugins/components`, `plugins/loading` |
+| Which variables does a hook receive? | `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA` and `CLAUDE_PROJECT_DIR` | `hooks`, `plugins/components` |
+| Which session ID does a subagent's tool call carry? | Every event has `session_id`, and a subagent's call adds `agent_id`. The page doesn't say outright that the ID is the main session's | `hooks`, *Common input fields* |
+| What happens when a start hook runs out of time? | It is cancelled and its output is discarded. The page doesn't say what the person sees at a session's start | `hooks`, *Timeouts* |
+
+**Open, before any code.** Group 4's cases were read against the sources, and these aren't settled:
+
+| # | Question | Options | Recommendation |
+|---|---|---|---|
+| G4-7 | **May the stub contract's record form change?** Two of its fields don't fit what is decided. `stopped` allows "what is missing, or the two formats", but G4-2 A also needs a reason such as a cache folder that can't be written. `copy` always gives the hash from `copy.json`, but that file can be missing, damaged or in another format. Section 4 doesn't name `contract.md` | **A**: two phrases change in `contract.md`: `stopped` and why, and `hash not given` if the copy's record can't be read. The version stays 0.1, because nothing is released. **B**: the form stays, and the hook prints values that it doesn't list | **A**. With B, the test that compares the output with the contract can't cover those two cases |
+| G4-8 | **How is the frozen head stored?** ST1 A needs the head as at `615dea7`. In a trial, a file named `SKILL.md` failed `validate.py` with 34 findings, all of them broken links: they are relative to the head's own folder, and the rules aren't beside the frozen one | **A**: as test data, `SKILL.md.txt`, with exactly the old bytes. The tests' setup lays it over a copy of the package, where its links work. A test compares the three files with their git hashes at `615dea7`. **B**: as `SKILL.md`, with a link to each of the rule files beside it | **A**. It does take the file out of the link check, so it needs a yes. The check is for pages that people follow from where they are, and this one is only read after it is laid in place. B adds 34 links to keep |
+| G4-9 | **Are these smaller readings right?** They are listed below | **A**: all of them. **B**: some differ | **A** |
+
+The readings in G4-9:
+1. **An event that can't be read** gives a refusal and no record. The record's `start` would have no value, and there is
+   no session to leave a verdict for. This is an exception to G4-2 A.
+2. **When no method can run**, the index still names both, so that the session can explain itself. It gives no first
+   action for either.
+3. **A `copy.json` whose inputs can't be read** is `mismatched`, by the comparison of RV23-Q4 A. Nothing can be fetched.
+4. **A copy whose record gives no usable `base-source`** counts as one whose base can't be fetched.
+5. **A layer that can't be fetched** follows the same rule as the base (RV8-Q1 A). `missing-base` is looked for from the
+   lowest layer up. If the search reaches a missing layer first, `stop` holds, because that layer may have set it.
+6. **A copy made from another plugin's base** isn't refused. The head stops at the first file that isn't there. Only one
+   methods plugin exists now.
+7. **Every start with a session leaves a verdict**, a refusal too: the copy's folder, whether the methods may run, the
+   reason and the record. The gate can then say why. The record is also what the next compaction is compared with.
+8. **The record gets a module of its own**, `machinery/provenance.py`, because it should know no agent (section 1, the
+   seams). The hook keeps what belongs to Claude Code.
+9. **A folder outside any git repository** is the only place where `.methods.json` is then looked for. If
+   `CLAUDE_PROJECT_DIR` isn't set, the methods are refused, with no record, because no copy is known.
 
 ## 4. Changes to earlier work, to be named as foreseen
 
