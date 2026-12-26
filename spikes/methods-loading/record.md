@@ -1200,3 +1200,52 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: building D; groups 3 to 5 and slice 2's later rounds; any change under plugins/ outside the new plugins/methods-spike/machinery/ folder; tools/ and .github/; the probes, their judge and their tests; the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2g, recorded 2026-12-26T07:46:29Z
+
+````text
+D5 spike, round 16 (S2g): fix the folder-order bug test-first, refuse hiding text in deltas, stop before group 3
+
+You are the working session for D5's spike. You stopped after group 2 with CI red on dev. This block fixes that, adds the refusals RV15-Q2 decides to group 2, and stops before group 3. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = b4f9b236f9ce13dc46887fbdce40ed4ec1e58b67. git status --short is empty.
+- CI run 51890656584 for b4f9b23 failed at "Run the script tests". The review read its log: the only failure is test_a_link_is_refused_in_the_base_and_in_a_layer, with the same two link problems swapped (linked.md before linked-folder). That is the failure you reproduced by reversing the folder order. The cause is files_below in plugins/methods-spike/machinery/assemble.py: it sorts the paths it returns, but adds each link problem in the order the folder is listed.
+- Your open points from S2f, as the review defines them:
+  - RV15-Q1, the CI fix: A = sort the folder walk, after a test that reverses the folder order and fails first; B = the review reads the CI log first (done above).
+  - RV15-Q2, what a delta's text may not contain: A = refuse a code block or HTML comment left open, a fake base: anchor or delta: mark, and a delta whose text is only a comment, in deltas; and refuse a code block or comment left open in the base too. B = refuse only fake anchors and marks.
+  - RV15-Q3, a whole soorma: part inside a base: section: A = keep it refused, and decide when the real rules get their anchors in slice 2's third round. B = allow it now.
+
+HUMAN DECISION: RV15-Q1 A; RV15-Q2 A; RV15-Q3 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2f, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. RV15-Q1: add a test that makes the folder listing come in reverse order, and show it failing on b4f9b23 with its failing assertion. Then make the walk's order fixed, show the test passing, run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py), commit, push to origin dev, and watch the new CI run to its end. If that run fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+3. RV15-Q2 and Q3: record both answers in assembly.md, citing S2g. Add RV15-Q2 A's refusals to group 2, test-first. Use fixtures written by hand and messages that name the file, the line and the problem, and show each test failing before the code. Before you build, read the cases through: where the sources or this block are silent on one (say, a fence inside a comment, or a mark that quotes an anchor in a code block), stop once with every open point, most critical first, each with options and your recommendation. RV15-Q3 needs no code change; check that a test already covers it, and say which.
+4. Run the gate, commit, push and watch CI as in step 2.
+5. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - the failing assertion of each new test before its fix;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 3, with your recommendations.
+   Don't start group 3.
+
+RULES AND WHERE THEY COME FROM
+- S2e's rules and its out of bounds list stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev. The last is new in this block, so that you can read a failed run's log (the review's).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 3 and later; building AS1 D; any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

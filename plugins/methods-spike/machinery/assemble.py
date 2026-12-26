@@ -129,7 +129,7 @@ def read_text(root, path, place, problems):
 def files_below(root, folder, place, problems):
     """The paths, from root, of every file below this folder. A link is a problem, and isn't followed."""
     paths = []
-    for entry in (root / folder).iterdir():
+    for entry in sorted((root / folder).iterdir(), key=lambda entry: entry.name):
         path = entry.relative_to(root).as_posix()
         if entry.is_symlink():
             problems.append(f"{place}, {path}: a link")

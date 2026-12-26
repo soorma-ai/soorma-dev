@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPIKE = Path(__file__).resolve().parents[1]
 SCRIPT = SPIKE.parents[1] / "plugins" / "methods-spike" / "machinery" / "assemble.py"
@@ -316,6 +317,20 @@ class PlainFiles(Case):
 
 
 class Reporting(Case):
+    def test_the_order_of_the_problems_does_not_depend_on_the_folder_listing(self):
+        for name in ("a-link.md", "b-link.md", "common/c-link.md", "z-link.md"):
+            (self.base / "rules" / name).symlink_to(self.root / "elsewhere.md")
+        for name in ("a-link.md", "b-link.md"):
+            (self.team / "deltas" / name).symlink_to(self.root / "elsewhere.md")
+        expected = ["base, rules/a-link.md: a link", "base, rules/b-link.md: a link",
+                    "base, rules/common/c-link.md: a link", "base, rules/z-link.md: a link",
+                    "layer 3 (team), deltas/a-link.md: a link", "layer 3 (team), deltas/b-link.md: a link"]
+        listed = Path.iterdir
+        for backwards in (False, True):
+            with self.subTest(backwards=backwards), mock.patch.object(
+                    Path, "iterdir", lambda folder: iter(sorted(listed(folder), reverse=backwards))):
+                self.assertEqual(expected, self.problems())
+
     def test_one_build_names_every_problem(self):
         self.add_delta("unknown-section.md")
         self.add_delta("empty-replace.md")
