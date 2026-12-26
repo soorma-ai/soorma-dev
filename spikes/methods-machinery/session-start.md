@@ -8,7 +8,7 @@ This round builds that in the real package. It is judged by parts of checks 4 an
 [the plan](plan.md), section 5.
 
 **Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Groups 1
-and 2 are built. Groups 3 to 5 aren't.
+to 3 are built. Groups 4 and 5 aren't.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
@@ -171,6 +171,47 @@ Details filled in while building:
 - A link in the copy is a difference, even if it leads to the right text. Empty folders aren't compared.
 - If somebody edits an input's name or version in `copy.json`, the message says that the copy records an input
   that wasn't given. It can't tell which of the two is wrong.
+
+### The cache
+
+**Decided in block S2p**: RV24-Q1 to RV24-Q3, all **A**.
+
+- **One real fetch over the network** is run by hand and recorded below. It isn't one of the tests (RV24-Q1 A).
+- **Only what is used is kept** (RV24-Q2 A): the plugin's folder for a base, and the copy's folder and its layers for
+  a copy.
+- **A failed fetch says why** where that is known: the source has no such tag, the tag has no such folder, or the
+  source can't be reached. Git's own words follow. The record gives only the input's name and version, because
+  git's words can hold an address (RV24-Q3 A).
+
+Details filled in while building:
+- **Three kinds of entry**: a base by plugin and version, a copy, and that copy's layers, the last two by source, tag
+  and folder. Each has a note beside its files, with the source, the tag, the commit and every file's hash.
+- **A base or layers that differ from their note** are damaged: they are fetched again, and the caller is told
+  (ST6 A). **A copy is never compared with its note** (ST2 A). Only a note that can't be read, or missing files,
+  make the cache fetch a copy again.
+- **All of `layers/` beside the copy is kept**, not only the layers that the copy records. The cache then doesn't have
+  to read a `copy.json` that may be damaged or in another format.
+- **Files are kept exactly as committed.** They are read from git's store, so no line-end setting, filter or
+  attribute touches them.
+- **Git's last four lines** are given, not only the last one. For a missing repository the last line is only "and the
+  repository exists."
+- **A user name or password in a source's address is never shown** or written to a note.
+- **A relative source starts with `./` or `../`**, as in git's submodules.
+
+Accepted, and not detected: a tag that was moved at its source after the copy was fetched. If the layers are then
+damaged and fetched again, they are the new ones, and the copy is called mismatched. It is refused either way.
+
+**The real fetch** (RV24-Q1 A), run once by hand on 2026-12-26 with git 2.39.5 on macOS, into a temporary cache that
+was then deleted. The source was `https://github.com/soorma-ai/soorma-dev`, at the tag `reflection-4`. That tag has
+no copy, so the folder asked for was `plugins/soorma-review`.
+
+| | First run | Second run, with the cache full and no git to be found |
+|---|---|---|
+| Commit | `f2a20440cbd7e9edc24945c87a983f1197890192` | The same |
+| Kept | The folder's 21 files (202,998 bytes), of the 33 at the tag. No layers, because that tag has none | The same |
+| Time | 1.29 seconds | Under 0.01 seconds |
+
+The kept files were the same as the tag's own, by git.
 
 ## 4. Changes to earlier work, to be named as foreseen
 

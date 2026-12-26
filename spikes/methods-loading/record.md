@@ -1741,3 +1741,80 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 3 and later (cache.py, fetching from git tags, the start hook, the fork start, the gate); the changes session-start.md section 4 lists for groups 4 and 5, including the closed tests' setup under ST1 A; any change to assemble.py, the real rules or the build method's SKILL.md; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2p, recorded 2026-12-26T20:24:47Z
+
+````text
+D5 spike, round 25 (S2p): session-start group 3, the cache, test-first, with one real fetch; stop after group 3
+
+You are the working session for D5's spike. Group 2 of the second round is done. This block answers your three open points and builds group 3. Stop after group 3 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 2608fa709129c17d59e9a6dfb4e09f3349c8afed. git status --short is empty. CI run 51999626400 succeeded on it.
+- On origin, the tag reflection-4 is 218c04367b932ea4f60c184e4dff9d1e012efde7 and peels to f2a20440cbd7e9edc24945c87a983f1197890192 (git ls-remote --tags origin).
+- Group 3, as session-start.md section 1 has it:
+  - Builds: machinery/cache.py, which gets a plugin's base, or a copy with its layers, from a git tag, and keeps it.
+  - Tests show: two versions of one plugin stay apart; a full cache needs no network; a version that can't be fetched is named with its source; a damaged entry is found and never used.
+  - Criteria: check 8, 6, and the fetching in 1 to 3.
+- Your open points, as the review names them:
+  - RV24-Q1, one real network fetch: A = one read-only fetch of the existing tag reflection-4 from soorma-dev on GitHub, run by hand and recorded, not one of the tests. B = wait for the first real release.
+  - RV24-Q2, how much of a fetched repository is kept: A = only what is used: the plugin's folder for a base, and the copy's folder and its layers for a copy. B = everything at the tag.
+  - RV24-Q3, how a failed fetch is explained: A = say which it was (wrong tag, missing folder or no network) where that is known, and add git's own last line. The record gives only the input's name and version, because git's line can hold an address. B = only say that it couldn't be fetched, with the source.
+
+HUMAN DECISION: RV24-Q1 A; RV24-Q2 A; RV24-Q3 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2o, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the three answers in session-start.md, citing S2p.
+3. Read group 3's cases through, with ST2, ST3, ST6 and ST10 readings 8, 9, 13, 15 and 16. Where the sources or this block are silent or contradictory on one, stop once with every open point, most critical first, each with options and your recommendation, before any code. Weigh each against RV20-Q3 A.
+4. Build group 3, test-first.
+   - plugins/methods-spike/machinery/cache.py is new.
+   - The tests use throwaway git repositories with tags in a temporary folder, as local sources, and no network.
+   - Expected commits and hashes come from git or shasum, never from the plugin's code.
+   - Show each new test failing on 2608fa7, with its failing assertion, before the code that passes it.
+   - Break the new code one piece at a time, as before, and report any break the tests miss.
+   - A change to assemble.py, rebuild.py or any earlier test or fixture is a stop.
+5. RV24-Q1 A, the real fetch, after the tests pass:
+   - Run cache.py once by hand, against https://github.com/soorma-ai/soorma-dev at the tag reflection-4, into a cache in a temporary folder outside every clone.
+   - Report the commit it records, which should be f2a20440cbd7e9edc24945c87a983f1197890192. Report what it kept, how long it took, and a second run's result with the cache full.
+   - Record the result in session-start.md without local paths, and delete the temporary folder.
+   - reflection-4 isn't a <plugin>-v<version> tag, so name it directly for this one run; if cache.py can't take a tag by name, stop and report.
+   - It changes no file of the human's install.
+6. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+7. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion before its fix;
+   - the breaks you tried, and any the tests missed;
+   - the real fetch's result;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 4, with your recommendations.
+   Don't start group 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Build and cache output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - reading Claude Code's documentation under code.claude.com/docs, reading only (ST9 A), citing each page you rely on;
+  - for step 5 only, git's read-only fetch from https://github.com/soorma-ai/soorma-dev of the tag reflection-4 (RV24-Q1 A).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 4 and later (the start hook, the configuration value, the record's printing, the fork start, the gate); the changes session-start.md section 4 lists for groups 4 and 5, including the closed tests' setup under ST1 A; any change to assemble.py, rebuild.py, the real rules or the build method's SKILL.md; any other network fetch, and any fetch from another repository; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
