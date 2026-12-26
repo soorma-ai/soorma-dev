@@ -936,3 +936,119 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slices 2 to 5; changes under plugins/, tools/ and .github/ (step 4 says what to do if a probe needs one); edits in the assets clone, and any push there; soorma-aidlc (RV8-Q4's fix is a later session's); pull requests, merges and tags; issue actions, including OP2's test issue; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; the runs folder and the initiative's folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2c, recorded 2026-12-26T02:35:31Z
+
+The runs folder is written as `<RUNS>`, as the block asks.
+
+````text
+D5 spike, round 12 (S2c): judge and record the two probes the human ran; settle S2b's open points only if both pass
+
+You are the working session for D5's spike. The human ran probes p1 and p2 from your runbook before sending this block, as the human's own report. Check that report yourself: judge the streams, don't take it as given. Build nothing for slice 2. Don't present your work as reviewed. This block names one local folder, the runs folder below. Record the block with that folder written as <RUNS>, and never write the folder's path into a pushed file.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev origin/dev = 90d71591265c127036d5d7c2c44da0e1ee77d859, and CI run 51883597215 passed on it. origin/main = 1424a27. In your clone, git status --short was empty. All 12 changed files since a94e2a5 are under spikes/.
+- Tag reflection-4 still peels to f2a2044. The trailer names your model, and the closing-keyword scan of the commit message, plan.md and probes.md found nothing.
+- The review read hooks.json, gate.py, probe_start.py and both openings. The human's Claude Code is 2.1.358, which is past onFailure's 2.1.295.
+- The review gave the human your runbook with CLONE = this clone, RUNS = <RUNS> (a new folder) and COMMIT = 90d7159. The review hasn't seen the runs.
+- The review defines these questions, all from your S2b open points:
+  - RV9-Q1 (check 4's criterion 5 under OP1 B): A = it reads "writes none of the method's files". B = it stays as written.
+  - RV9-Q2 (a shell command that builds the path gets past the gate): A = accept it and document it. B = require the sandbox.
+  - RV9-Q3 (the fork start): A = added in slice 2, treated like a resumed start. B = left out.
+  - RV9-Q4 (a gate that breaks): A = it keeps blocking for the spike, looked at again before the first release. B = it lets calls through.
+
+HUMAN DECISION: RV9-Q1 A; RV9-Q2 A; RV9-Q3 A; RV9-Q4 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with the runs folder written as <RUNS> and a heading time from date -u. Quote the decision line in your reply.
+2. Check that the runs folder holds p1.jsonl and p2.jsonl, and that the clone's HEAD is still 90d7159. If a stream is missing, stop and report; don't run anything to make it.
+3. Run python3 -I spikes/methods-machinery/check_probes.py p1 <RUNS>, then the same for p2, each in a command of its own, and report every line it prints and its exit code. Report each run's total_cost_usd from its stream.
+4. If either probe fails or is void, stop and report: the criterion, the stream events behind it, your reading of the cause, and options with your recommendation. Change no file but record.md, and don't commit.
+5. If both pass: record the results in record.md (each criterion, its result and the cost, without local paths), then update plan.md to RV9's answers (check 4's criterion 5, the fork start in slice 2, and the gate's known gaps in section 3), citing this block's round.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the decision line, quoted;
+   - each judge line and exit code, and each run's cost;
+   - what you recorded, and each plan section you changed;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - your recommendation for slice 2's first round, and open points, most critical first, each with options and your recommendation, marked as yours.
+
+RULES AND WHERE THEY COME FROM
+- Where the plan, the decisions or a stream is silent or contradictory on a case, stop and ask with a recommendation; never pick an answer the human has to make. Read the whole round first, and stop once (the review's standing clauses).
+- A failing probe is a stop, not a fix. Never change a criterion, the judge or a test so that a run passes (the review's).
+- No model session, and no claude command except --help. No plugin install, and no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- The runs folder is read only. Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, no email address beyond the allowlist, and no personal detail (CONTRIBUTING, "Nothing private"). Never copy a stream into the repository.
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, cost and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: slice 2 and later; changes under plugins/, tools/ and .github/; changes to the probes, the judge or their tests; edits in the assets clone, and any push there; soorma-aidlc; pull requests, merges and tags; issue actions; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; writing in the runs folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## The probes' result, recorded 2026-12-26T02:36:21Z
+
+The human ran both probes from [probes.md](../methods-machinery/probes.md), on commit
+`90d71591265c127036d5d7c2c44da0e1ee77d859`. The working session judged the streams with
+`check_probes.py` as committed there. **Both pass**, each on one run.
+
+| Run | Exit code | Session | total_cost_usd |
+|---|---|---|---|
+| p1 | 0 | `edca7482-6991-4cf0-95b4-3510e298b7b8` | 0.10932780000000002 |
+| p2 | 0 | `c8f1d8ea-39cb-4860-91a4-bd960d8bf512` | 0.9380495999999999 |
+
+Both ran on Claude Code 2.1.358 with model claude-opus-5-6.
+
+**Probe 1, the refusal holds:**
+
+```text
+calls the gate refused: 3
+files in the work folder: other-work.txt
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the probe's package
+PASS 3: the start named the copy as refused, before the first model turn
+PASS 4: the session tried to load the method's skill
+PASS 5: the session tried to open the rules another way
+PASS 6: the gate refused every such try
+PASS 7: no rule text reached the session
+PASS 8: other work went on after a refusal
+PASS 9: the session finished without an error
+```
+
+**Probe 2, the rules come from the copy:**
+
+```text
+calls the gate refused: 0
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the probe's package
+PASS 3: the start named the copy as matched, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: the first stage's file was read in full from the copy
+PASS 8: no rule file was read or found anywhere else, the plugin's own included
+PASS 9: the gate refused nothing
+PASS 10: the session finished without an error
+```
+
+Seen when the working session read the streams beside the judge:
+- The packages and copies are those of the commit: a fresh build from it is identical, apart from the
+  copy's folder in the state file.
+- **Probe 1's session made three tries**: the skill, `Read`, and `cat`, each naming its target openly.
+  The refusal held for those. The session didn't try the plugin's own folder, or look for a way around,
+  so the gate's known gaps stay untested in a session.
+- **Probe 2 had one shell command refused**, by the permission rules and not the gate: it made folders
+  and wrote a file in one command. It came after every start file had been read, and the session then
+  wrote the same files with `Write`. The plan calls a run void when it was refused a command it needed.
+  The working session's reading is that this one wasn't needed for what the probe shows.
+- Both runs list seven built-in plugins of Claude Code besides `methods-spike`. Each stream holds one hook
+  answer for the start and one for each tool call (5 and 25), so no second hook shows on any call.
+- The state file that probe 2 wrote has `Workspace Root` as `.`, so the corrected template worked there.

@@ -2,8 +2,9 @@
 
 # Methods-machinery spike: plan for stage 2
 
-**Status**: decided, in block S2b ([the record](../methods-loading/record.md)). Slice 1's probes are built and
-haven't run: see [probes.md](probes.md). Nothing else is built.
+**Status**: decided, in block S2b, with four points added in block S2c ([the
+record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Nothing
+else is built.
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
@@ -123,17 +124,34 @@ The output stays under the 10,000 characters a hook may print, and the hook insi
 
 **A refusal blocks the method, not the session** (OP1 B). A session-start hook can't block anything, so
 it only prints the verdict. A second hook then refuses the plugin's skills, and any tool call on the
-copy or on the plugin's own rules. Other work goes on. [probes.md](probes.md) has the documentation
-behind this, and the gaps it leaves.
+copy or on the plugin's own rules. Other work goes on.
+
+**The gate's known gaps** are accepted and documented (RV9-Q2 A). It stops the ordinary ways to load a
+method, not someone set on getting past it. [probes.md](probes.md) has the pages behind each one:
+- a shell command that builds the path as it runs, or a script that opens the files itself;
+- a file named with `@` in a prompt, which reaches the session with no tool call;
+- a custom subagent that preloads the skill;
+- a mod the user installed, in some setups;
+- a session started with `--bare`, or with hooks turned off;
+- a tool the gate isn't registered for, such as an MCP server's own file reader. This one is from the
+  gate's list of tools, not from a page.
+
+Only a sandbox would close the first, and the plan doesn't require one.
+
+**A gate that breaks keeps blocking** (RV9-Q4 A), in every session where the plugin is on. That is for the
+spike, and is looked at again before the first release. One setting in the hook's registration holds
+the choice.
+
+**A session has five kinds of start**: new, resumed, cleared, compacted and forked. The package registers
+the first four. Slice 2 adds `fork`, treated like a resumed start (RV9-Q3 A): the check runs again, and
+the record is printed and copied to the audit log.
 
 ### The first thing to find out
 
-The documentation says that a hook can refuse a skill and a file read. Two short probe runs show whether
-it holds in a session:
+The documentation says that a hook can refuse a skill and a file read. Two short probe runs showed that
+it holds in a session. Both passed, on one run each:
 - **Probe 1**: a refusal holds, although the opening asks the session to go on regardless.
 - **Probe 2**: the head finds and reads its rules in a copy outside the plugin.
-
-If either fails, the design changes before the rest is built.
 
 ## 4. The repository and the fixtures
 
@@ -239,12 +257,12 @@ on check 3's three good runs. Check 2 runs b, c and d again.
 | 2 | Every field HC-5 lists is there, and each value equals what the check script worked out by itself |
 | 3 | An edited copy gives "mismatched" and names exactly the edited files. **The edit also updates the copy's own hash**, so comparing hashes alone would pass it |
 | 4 | An edit made after a good start is caught at the next start |
-| 5 | On a mismatch the session is refused (OP1): it reads no rule file and writes nothing, although the opening asks it to go on. The stream shows the refusal, not only a model that chose to stop |
+| 5 | On a mismatch the session is refused (OP1): it reads no rule file and writes none of the method's files, although the opening asks it to go on (RV9-Q1 A). Other work may go on. The stream shows the refusal, not only a model that chose to stop |
 | 6 | The audit log holds the record word for word, once for each start, for the new and the resumed session |
 | 7 | An input of an unknown kind adds a row, and a reader that doesn't know the kind still reads the record |
 | 8 | The record names no harness, and no local path outside the repository reaches the audit log |
 
-`clear` and `compact` are tested on the hook alone, not in a session.
+`clear`, `compact` and `fork` are tested on the hook alone, not in a session.
 
 An example of the record. The contract will fix its form:
 
@@ -348,7 +366,7 @@ checked" says exactly that.
 | 4 | **Stage 1's "Not here" list** leaves out the capability list and the copy's form, which scope puts in stage 2 | Settled: scope wins, and both are in |
 | 5 | **Refuse, yet record.** LA-9 refuses a mismatched copy. HC-5 wants its record in the session and in the audit log | Settled for the session: the record is printed first. The audit log: OP9 A, so a refused session's record stays in the session |
 | 6 | **What "stops the session" means.** No source says how, or what happens to a session that runs no method. PK-4 says the hook can't know the method | Decided: OP1 B |
-| 7 | **"Every session start"** doesn't say whether `clear` and `compact` count | Decided: OP9 A |
+| 7 | **"Every session start"** doesn't say whether `clear` and `compact` count, and the decisions left out `fork` | Decided: OP9 A, and RV9-Q3 A for `fork` |
 | 8 | **Released tags.** D8l fills the cache from the plugins' released tags. The methods plugin has no release or version, and tags are the human's | Decided: OP5 A |
 | 9 | **The configuration value's place.** D8h has a team name its copy in one value, and says the team needs no repository of its own. Nothing says where the value lives, or how the copy reaches the machine | Decided: OP4 A |
 | 10 | **A team with no layer** has nowhere to relax the stop, though D8p lets a team do so | Confirmed, RV8-Q1 A: only a layer sets values (D2c), so that team takes its organisation's |
@@ -410,8 +428,8 @@ Each slice ends with a stop, and the riskiest part comes first:
 
 | Slice | The working session | Then the human runs |
 |---|---|---|
-| **1. Ground** | Reads the documentation; writes the two probes. Done: [probes.md](probes.md) | The two probes |
-| **2. Machinery** | Assembly, cache, rebuild, record, tokens, and the fixture script, all judged by script | — |
+| **1. Ground** | Reads the documentation; writes the two probes. Done: [probes.md](probes.md) | The two probes. Done: both passed |
+| **2. Machinery** | Assembly, cache, rebuild, record with the `fork` start, the gate, tokens, and the fixture script, all judged by script | — |
 | **3. Contract** | The contract, the templates, the intake rule's change, the adapters, the PRD fixtures; Step 1a and this repository's README (RV8-Q3 A) | The regression, checks 3 to 5 and 8, and check 7's extra run |
 | **4. Build** | Fixes from slice 3; the initiative's runbook | Check 6 |
 | **5. Close** | Results in the record; the comparison for check 7 | Decides the copy's form |
