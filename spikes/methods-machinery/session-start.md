@@ -7,8 +7,8 @@ and compares the two. It prints a record of the result, and a gate refuses the m
 This round builds that in the real package. It is judged by parts of checks 4 and 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Group 1
-is built. Groups 2 to 5 aren't.
+**Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Groups 1
+and 2 are built. Groups 3 to 5 aren't.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
@@ -147,6 +147,30 @@ session's recommendations, as they were put to the human.
 18. **When assembly's output changes**, the copies written by hand fail their tests. The same commit then raises
     the format number (RV21-Q2 A). Every copy in the old format must be built again before its teams can use
     that plugin version.
+
+### The rebuild check
+
+**Decided in block S2o**: RV23-Q1 to RV23-Q4, all **A**.
+
+- **The command** is `rebuild.py --copy <folder> --base <folder> --layer <folder> ...`, with the layers from upper to
+  lower. It exits 0 when the copy matches, 1 when it doesn't or can't be checked, and 2 when called wrongly
+  (RV23-Q3 A).
+- **A copy in a format the plugin can't read** is `stopped`, and both formats are named (RV23-Q1 A). This is looked
+  at first, since nothing else in such a copy can be relied on.
+- **Then each input's kind, name and version** is compared with what the copy records. A wrong one is named, and
+  the copy isn't blamed (RV23-Q2 A).
+- **The comparison for "not checked"** (ST10, reading 4) is beside the rebuild (RV23-Q4 A). It uses the hashes in
+  `copy.json`, and says `not checked` if they fit, or `mismatched` if they don't. The start calls it when the base is
+  missing and the stop is relaxed.
+
+Details filled in while building:
+- Each line that the command prints begins with the record's word: `matched`, `mismatched` or `stopped`.
+- A wrong input is `stopped`: the right one is missing (as in ST10, reading 9).
+- A `copy.json` that is missing or damaged is a difference like any other, because the rebuild says what it should
+  hold. Without the base there is nothing to compare with, and it is named too.
+- A link in the copy is a difference, even if it leads to the right text. Empty folders aren't compared.
+- If somebody edits an input's name or version in `copy.json`, the message says that the copy records an input
+  that wasn't given. It can't tell which of the two is wrong.
 
 ## 4. Changes to earlier work, to be named as foreseen
 

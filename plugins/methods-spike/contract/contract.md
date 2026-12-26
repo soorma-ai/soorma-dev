@@ -21,7 +21,7 @@ the form. Each line after it is a field's name, a colon, a space and its value, 
 | `copy` | The copy's repository and folder, then its tag, commit and hash, or `not fetched` in place of the last two. The hash is the one its `copy.json` gives | Required | The methods plugin | People, reviews and tools |
 | `contract` | The version of the contract in the copy | Optional: left out if the copy's record can't be read | The methods plugin | People, reviews and tools |
 | `input` | The kind, name and version of one input that the copy records, then its commit or `not fetched`. One line for each input, from the base down | Optional: left out if the copy's record can't be read | The methods plugin | People, reviews and tools |
-| `rebuild` | `matched`; `mismatched` and what differs; `not checked` and why; or `stopped` and what is missing | Required | The methods plugin | People, reviews and tools |
+| `rebuild` | `matched`; `mismatched` and what differs; `not checked` and why; or `stopped` and what is missing, or the two formats if the plugin can't read the copy's | Required | The methods plugin | People, reviews and tools |
 
 An example, with short stand-ins for commits and hashes:
 

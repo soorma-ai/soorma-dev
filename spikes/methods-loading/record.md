@@ -1675,3 +1675,69 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 2 and later (rebuild.py, cache.py, the start hook, the fork start, the gate); the changes session-start.md section 4 lists for groups 4 and 5, including the closed tests' setup under ST1 A; any change to the real rules or the build method's SKILL.md; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2o, recorded 2026-12-26T19:45:01Z
+
+````text
+D5 spike, round 24 (S2o): session-start group 2, the rebuild check, test-first; stop after group 2
+
+You are the working session for D5's spike. Group 1 of the second round is done. This block answers your four open points and builds group 2. Stop after group 2 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 4ad678f868b2c0c6bdf86a5ab32b01c141fa5ee3. git status --short is empty. CI run 51996244785 succeeded on it.
+- The review read base.json and the stub contract. Their values and the record's form agree with ST4 B, ST7 A, D8g and D8p.
+- Group 2, as session-start.md section 1 has it:
+  - Builds: machinery/rebuild.py, which builds a copy again and compares every file, copy.json included, as one function and one command with an exit code.
+  - Tests show: a good copy matches; an edit is named, exactly, even when the copy's own hash was updated too; so are a missing and an added file; another format is refused, naming both.
+  - Criteria: check 4, 3 and 4; check 8, 5 and 7.
+- Your open points, as the review names them:
+  - RV23-Q1, a copy in a format the plugin can't read: A = the record says stopped, naming both formats, and the contract's stopped also covers a format that can't be read. B = mismatched, naming both formats. C = a fifth word, such as unreadable.
+  - RV23-Q2, an input other than the one the copy records: A = check each input's kind, name and version first, and report the wrong input by name. B = compare the files only.
+  - RV23-Q3, the rebuild command: A = rebuild.py --copy <folder> --base <folder> --layer <folder> ..., like the assembly command. It exits 0 when the copy matches, 1 when it doesn't or can't be checked, and 2 when called wrongly. B = the command takes only the copy and finds its inputs itself, after group 3's cache.
+  - RV23-Q4, the "not checked" comparison with the copy's own hashes (ST10 reading 4): A = group 2 builds it beside the rebuild. B = group 4 builds it with the start.
+
+HUMAN DECISION: RV23-Q1 A; RV23-Q2 A; RV23-Q3 A; RV23-Q4 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2n, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the four answers in session-start.md, citing S2o. If RV23-Q1 A changes the stub contract's wording of stopped, that edit is foreseen.
+3. Read group 2's cases through. Where the sources or this block are silent or contradictory on one, stop once with every open point, most critical first, each with options and your recommendation, before any code. Weigh each against RV20-Q3 A: a case only deliberate crafting reaches is recorded, not asked.
+4. Build group 2, test-first.
+   - plugins/methods-spike/machinery/rebuild.py is new. It calls assemble.py's existing functions. A change to assemble.py is a stop.
+   - Use the small base and its layers for the deltas, and the real package for a build with no layer, as session-start.md says.
+   - Expected values come from shasum or git, never from the plugin's code.
+   - Show each new test failing on 4ad678f, with its failing assertion, before the code that passes it.
+   - Break the new code one piece at a time, as before, and report any break the tests miss.
+   - Any other change to earlier code, tests or fixtures is a stop.
+5. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion before its fix;
+   - the breaks you tried, and any the tests missed;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 3, with your recommendations.
+   Don't start group 3.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Build output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g). Reading Claude Code's documentation under code.claude.com/docs is allowed, reading only (ST9 A); cite each page you rely on.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 3 and later (cache.py, fetching from git tags, the start hook, the fork start, the gate); the changes session-start.md section 4 lists for groups 4 and 5, including the closed tests' setup under ST1 A; any change to assemble.py, the real rules or the build method's SKILL.md; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
