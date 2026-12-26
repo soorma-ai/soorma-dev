@@ -4,8 +4,8 @@
 
 **Status**: decided, in block S2b, with four points added in block S2c ([the
 record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2
-has begun: its first round, [assembly](assembly.md), is done. Its second is planned in
-[session-start.md](session-start.md).
+has begun: its first two rounds, [assembly](assembly.md) and [the session start](session-start.md), are done. Its third is
+planned in [names-and-fixtures.md](names-and-fixtures.md).
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
@@ -468,7 +468,8 @@ Each slice ends with a stop, and the riskiest part comes first:
 1. Assembly, on the small base: criteria 1 to 7. Its plan is [assembly.md](assembly.md).
 2. The cache, the rebuild check, the record, the `fork` start and the gate, in the real package. Its plan is
    [session-start.md](session-start.md).
-3. The tokens in the real rules (criterion 8), and the fixture repositories.
+3. The tokens in the real rules (criterion 8), and the fixture repositories. Its plan is
+   [names-and-fixtures.md](names-and-fixtures.md).
 
 **For the second round, decided in block S2m**:
 - **It runs on the real package** (RV21-Q1 B), which gets a short contract file with a version, and a

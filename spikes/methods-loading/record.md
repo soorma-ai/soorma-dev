@@ -2060,3 +2060,78 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slice 2's third round (tokens in the real rules, criterion 8, the fixture repositories); any change to assemble.py, rebuild.py, cache.py or the real rules; changes to provenance.py's behaviour; changes to contract.md; the probes, their gate, their judge and their tests; the closed tests; building AS1 D; a link check; tools/ and .github/; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2t, recorded 2026-12-26T23:17:06Z
+
+````text
+D5 spike, round 29 (S2t): slice 2's third round, the plan only; stop for review before any code
+
+You are the working session for D5's spike. Slice 2's second round is complete. This block answers your five open points for the third round. It asks for the third round's plan as a document, as S2m did for the second, and for nothing else. No code this round. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = cef291129f4991931d9b4655fa5cdc10d99ba40e. git status --short is empty. CI run 52022505660 succeeded on it.
+- Unchanged since d910ead: machinery/, skills/, contract/, the probes, make_probes.py, stage 1's tests, the probes' tests and test_start.py.
+- The review compared your coverage table for checks 4 and 8 with plan.md section 5. Everything that needs a session waits for slice 3, as your table says.
+- Accepted, as documented: in a session started in the home folder itself, with no good copy, recursive commands are refused.
+- plan.md's slice 2 list gives the third round as "The tokens in the real rules (criterion 8), and the fixture repositories". It has no plan document yet.
+- Your open points:
+  - T-1, the organisation's values outside the copy: A = the start prints the copy's method name, folder and state file in the index, and the head points there. B = the head's text moves into the copy.
+  - T-2, the closed test that every real rule file comes out of assembly as it went in: A = a copy with no layer must equal the rules as at cef2911, by git hash. B = compare with the new text, with tokens filled in by the test.
+  - T-3, base: anchors in the real rules: A = only the anchors the fixture organisation's layer needs. B = anchors throughout the rules.
+  - T-4, what make_fixtures.py makes now: A = the base at two versions, the organisation and the code repository; slice 3 adds the PRDs and briefs. B = everything.
+  - T-5, the home-folder limit: A = keep it, and look again with the gate before the first release (RV9-Q4). B = narrow it now.
+
+HUMAN DECISION: T-1 A; T-2 A; T-3 A; T-4 A; T-5 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2s, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Read what the third round rests on:
+   - plan.md, with criterion 8, check 8 case 1, and the fixtures that slice 3's runs need;
+   - assembly.md, on tokens and anchors;
+   - session-start.md;
+   - D8g and the other decisions and scope items that the plan cites, in the assets clone at 8e9f7ba, read-only.
+3. Write the third round's plan as a new document beside session-start.md. Name it yourself, and give it the same shape:
+   - groups, each with what it builds, what its tests show, and its criteria, with a stop after each group (RV10-Q6 A carries over unless you recommend otherwise);
+   - the cases;
+   - the changes to earlier work, to be named as foreseen. These include:
+     - test_package_base.py under T-2 A;
+     - the head, session_start.py and the index under T-1 A;
+     - the real rules, for their tokens and only the anchors T-3 A needs;
+     - anything else you find;
+   - the seams;
+   - your open points, most critical first, each with options and your recommendation.
+   Record T-1 to T-5 there, citing S2t. Point plan.md's third-round line at the new document. Weigh each case against RV20-Q3 A.
+4. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit the documents, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and CI run ID, with its conclusion;
+   - the new document's name and its groups;
+   - the foreseen changes to earlier work;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points, with your recommendations.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green, when code comes (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - reading Claude Code's documentation under code.claude.com/docs, reading only (ST9 A), citing each page you rely on.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any code, test or fixture change, including the real rules, tokens, anchors and make_fixtures.py (the plan only, this round); slice 3; building AS1 D; a link check; tools/ and .github/; the probes, their gate, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

@@ -9,6 +9,8 @@ This round builds that in the real package. It is judged by parts of checks 4 an
 
 **Status**: section 3 is decided, from block S2n on ([the record](../methods-loading/record.md)). All five
 groups are built. What only a session can show waits for slice 3: the list is below section 1's table.
+**This round is closed**: commit `cef2911`, CI run 52022505660, success. The next one's plan is
+[names-and-fixtures.md](names-and-fixtures.md).
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
