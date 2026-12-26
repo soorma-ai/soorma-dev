@@ -1,16 +1,27 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""SessionStart hook: print the methods index, which Claude Code adds to the session.
+"""SessionStart hook: check the copy of the methods that the repository names, and print the result for the session.
 
-It fires in every session, so it names both methods and holds neither one's rules. Keep the
-output under 10,000 characters: over that, Claude Code hands the session a file path instead.
+The output is the provenance record, then the methods index, or why no method can run. It fires in every session, so
+the index names both methods and holds neither one's rules. Keep the output under 10,000 characters: over that,
+Claude Code hands the session a file path instead.
+
+It also leaves a verdict for the session in the plugin's data folder, which the gate looks up. This hook holds what
+belongs to Claude Code. The check itself is in machinery/provenance.py.
 """
 
 import hashlib
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "machinery"))
+import provenance  # noqa: E402
+
+STARTS = ("startup", "resume", "clear", "compact", "fork")
+SESSION = re.compile(r"[A-Za-z0-9-]+")
 
 INDEX = """\
 # Methods index (methods-spike plugin)
@@ -18,21 +29,24 @@ INDEX = """\
 - source: {source}
 - index id: {index_id}
 - plugin folder: {root}
-
-This plugin holds two development methods. A session runs one of them, or neither. Which one is
+{lines}
+This plugin holds two development methods: the build method (also called AI-DLC), and
+the specification method (also called AI-PRD). A session runs one of them, or neither. Which one is
 decided by name: the user, or the session's opening message, says so. A request that only
 mentions a PRD, a specification, code or a build names no method. If no method is named, ignore
 this plugin and work as usual.
+"""
 
+OFFER = """
 | Named | First action, before any other tool call or answer |
 |---|---|
 | The build method (also called AI-DLC) | Call the Skill tool with `methods-spike:build-method` |
 | The specification method (also called AI-PRD) | Call the Skill tool with `methods-spike:specification-method` |
 
 Once a method is running:
-- Never load the other method's skill, and never read a file in its folder, even when the work
+- Never load the other method's skill, and never read a file in its folders, even when the work
   touches the other method's subject.
-- Read rule files only from the plugin folder above, never from a copy found elsewhere.
+- Read rule files only from the copy named above, never from the plugin folder or anywhere else.
 """
 
 AFTER_COMPACTION = """
@@ -46,21 +60,142 @@ continuing, read again, in full:
 If the skill's text is no longer in the conversation, call the Skill tool for that method first.
 """
 
+REFUSAL = """
+## No method can run in this session
 
-def main():
+{why}
+
+If the user names one of the methods, tell them this. Don't load its skill, and don't take its rules from
+the plugin folder or anywhere else. Other work isn't affected.
+"""
+
+HOW_TO_NAME = """\
+This repository names no copy of the methods. To name one, commit a file `.methods.json` at the top of the
+repository. It gives the repository that holds the copy, a tag there, and the copy's folder:
+
+```json
+{"source": "https://example.com/our-methods", "tag": "v1.0.0", "copy": "methods/copy"}
+```
+
+Then start a new session."""
+
+EDITED = """\
+The copy differs from what its recorded inputs give. To repair it, delete the folder {copy}, then start a
+new session, which fetches it again. If it is refused again, the copy is wrong at its tag, and that is for
+the people who release it."""
+
+
+class Refusal(Exception):
+    """No method can run, and there is no copy to make a record of. `reason` is the short form, for the verdict."""
+
+    def __init__(self, reason, why):
+        super().__init__(why)
+        self.reason, self.why = reason, why
+
+
+def read_event():
     try:
         event = json.load(sys.stdin)
     except ValueError:
         event = {}
-    if not isinstance(event, dict):
-        event = {}
-    source = event.get("source", "unknown")
-    session = event.get("session_id", "")
+    return event if isinstance(event, dict) else {}
+
+
+def check_copy(source, session):
+    """The finished check of the copy that the session's repository names."""
+    if source not in STARTS or not session:
+        raise Refusal("the event couldn't be read", "The event of this session's start couldn't be read.")
+    folder, data = os.environ.get("CLAUDE_PROJECT_DIR"), os.environ.get("CLAUDE_PLUGIN_DATA")
+    if not folder:
+        raise Refusal("the session's folder isn't known", "CLAUDE_PROJECT_DIR isn't set, so there is no folder in which to "
+                                                          f"look for {provenance.SETTINGS}.")
+    try:
+        settings = provenance.find_settings(folder)
+    except provenance.BadSettings as bad:
+        problems = [f"- {problem}" for problem in provenance.shorten(bad.problems)]
+        raise Refusal(f"{provenance.SETTINGS} is damaged", "\n".join(
+            [f"The file that names the copy, {bad.place}, has to be repaired first:", *problems])) from None
+    if not settings:
+        raise Refusal("no copy is named", HOW_TO_NAME)
+    check = provenance.Check(source, ROOT, settings)
+    if data:
+        check.run(Path(data) / "cache")
+    else:
+        check.stop("the plugin has no folder for its data", "CLAUDE_PLUGIN_DATA isn't set, so there is no place for the "
+                                                            "cache and the verdict.")
+    return check
+
+
+def verdict_place(session):
+    """Where the session's verdict is. The gate looks here."""
+    data = os.environ.get("CLAUDE_PLUGIN_DATA")
+    return Path(data) / "verdicts" / f"{session}.json" if data and session else None
+
+
+def take_verdict(place):
+    """The record that the session's last start left. It is removed, so that a start that never ends leaves none."""
+    try:
+        previous = json.loads(place.read_bytes())["record"]
+        place.unlink()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None  # If it can't be removed, then this start can't write its own either, and says so.
+    return previous
+
+
+def leave_verdict(place, check, refusal):
+    verdict = {"copy": str(check.copy) if check and check.copy else None, "runs": bool(check and check.runs),
+               "reason": check.result() if check else refusal.reason, "record": check.record() if check else None}
+    place.parent.mkdir(parents=True, exist_ok=True)
+    beside = place.with_suffix(".new")
+    beside.write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+    os.replace(beside, place)
+
+
+def answer(source, index_id, check, refusal, previous):
+    """What the session is given: the record if there is one, then the index and the methods, or the refusal."""
+    runs = check and check.runs
+    record = f"{check.record()}\n\n" if check else ""
+    if runs:
+        due = source != "compact" or provenance.changed(check.record(), previous)
+        lines = (f"- copy: {check.copy}\n- copy state: {check.verdict.verdict}\n- record: "
+                 + ("due in the audit log\n" if due else "not due in the audit log, because it hasn't changed\n"))
+        rest = OFFER + (AFTER_COMPACTION if source == "compact" else "")
+        rest += "".join(f"\n{said}\n" for said in provenance.shorten(check.said))
+    else:
+        lines, rest = "- copy: none\n", REFUSAL.format(why=why_refused(check) if check else refusal.why)
+    return record + INDEX.format(source=source, index_id=index_id, root=ROOT, lines=lines) + rest
+
+
+def why_refused(check):
+    said = [f"The copy is refused: {check.verdict.verdict}. The record above says why.", *provenance.shorten(check.said)]
+    if check.verdict.verdict == provenance.MISMATCHED:
+        said.append(EDITED.format(copy=check.copy))
+    return "\n\n".join(said)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # A file's name can hold what the terminal can't show.
+    event = read_event()
+    source, session = event.get("source"), event.get("session_id")
+    source = source if isinstance(source, str) else "unknown"
+    session = session if isinstance(session, str) and SESSION.fullmatch(session) else ""
+    place = verdict_place(session)
+    previous = take_verdict(place) if place else None
+    check = refusal = None
+    try:
+        check = check_copy(source, session)
+    except Refusal as error:
+        refusal = error
+    except Exception as error:
+        refusal = Refusal("the start failed", f"The check couldn't begin, because the start failed: {error!r}")
+    try:
+        if place:
+            leave_verdict(place, check, refusal)
+    except OSError as error:  # Without a verdict the gate refuses the methods, so this start has to as well.
+        if check:
+            check.fail(error)
     index_id = hashlib.sha256(f"{session}:{source}".encode()).hexdigest()[:10]
-    text = INDEX.format(source=source, index_id=index_id, root=ROOT)
-    if source == "compact":
-        text += AFTER_COMPACTION
-    sys.stdout.write(text)
+    sys.stdout.write(answer(source, index_id, check, refusal, previous))
 
 
 if __name__ == "__main__":

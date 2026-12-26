@@ -12,9 +12,13 @@ This session runs the build method. This page is its head: it says what to load 
 rules themselves are in the files it links to, and a rule you haven't read in this session
 doesn't apply itself.
 
-**Where the rules are**: `${CLAUDE_SKILL_DIR}/rules/`. Links here are relative to this skill's
+**Where the rules are**: in the assembled copy, a folder outside this plugin. The methods index that
+this session received at its start names it, on its `- copy:` line. `COPY` below stands for that
 folder. Paths inside the rule files, such as `common/process-overview.md`, are relative to
-`rules/`. Never use a copy of these rules found anywhere else.
+`COPY/build-method/rules/`. Never use the rules in this skill's own folder, or any found elsewhere.
+
+**If the index names no copy**, or this session received no index, tell the user what the index says
+about it and stop. Do the same if a file named below isn't in the copy.
 
 ## Load at workflow start
 
@@ -22,62 +26,66 @@ Do this now, before you answer, look at the workspace, or write a file. Read eve
 full**, with the Read tool, in this session itself and not through a subagent. If a read returns
 only part of a file, read the rest.
 
-1. [rules/workflow.md](rules/workflow.md): the workflow, its stages, and when each runs
-2. [rules/common/process-overview.md](rules/common/process-overview.md): the workflow overview
-3. [rules/common/session-continuity.md](rules/common/session-continuity.md): resuming a session
-4. [rules/common/content-validation.md](rules/common/content-validation.md): checks before writing or posting
-5. [rules/common/question-format-guide.md](rules/common/question-format-guide.md): how questions are asked
-6. [rules/common/artifact-durability.md](rules/common/artifact-durability.md): what is committed and what isn't
-7. [rules/common/welcome-message.md](rules/common/welcome-message.md): shown once, when a new workflow starts
+1. `COPY/build-method/rules/workflow.md`: the workflow, its stages, and when each runs
+2. `COPY/build-method/rules/common/process-overview.md`: the workflow overview
+3. `COPY/build-method/rules/common/session-continuity.md`: resuming a session
+4. `COPY/build-method/rules/common/content-validation.md`: checks before writing or posting
+5. `COPY/build-method/rules/common/question-format-guide.md`: how questions are asked
+6. `COPY/build-method/rules/common/artifact-durability.md`: what is committed and what isn't
+7. `COPY/build-method/rules/common/welcome-message.md`: shown once, when a new workflow starts
 8. The extensions' opt-in files, and only these. Load an extension's full rules when the user opts in:
-   - [rules/extensions/pr-checkpoint/pr-checkpoint.opt-in.md](rules/extensions/pr-checkpoint/pr-checkpoint.opt-in.md)
-   - [rules/extensions/qa-test-cases/qa-test-cases.opt-in.md](rules/extensions/qa-test-cases/qa-test-cases.opt-in.md)
-   - [rules/extensions/security/baseline/security-baseline.opt-in.md](rules/extensions/security/baseline/security-baseline.opt-in.md)
-   - [rules/extensions/tickets/tickets.opt-in.md](rules/extensions/tickets/tickets.opt-in.md)
+   - `COPY/build-method/rules/extensions/pr-checkpoint/pr-checkpoint.opt-in.md`
+   - `COPY/build-method/rules/extensions/qa-test-cases/qa-test-cases.opt-in.md`
+   - `COPY/build-method/rules/extensions/security/baseline/security-baseline.opt-in.md`
+   - `COPY/build-method/rules/extensions/tickets/tickets.opt-in.md`
 <!-- soorma:begin id=head-invariants-opt-in kind=architecture -->
-   - [rules/extensions/soorma-platform-invariants/soorma-platform-invariants.opt-in.md](rules/extensions/soorma-platform-invariants/soorma-platform-invariants.opt-in.md)
+   - `COPY/build-method/rules/extensions/soorma-platform-invariants/soorma-platform-invariants.opt-in.md`
 <!-- soorma:end id=head-invariants-opt-in -->
 
 Then start your first message with one line: `Index: ` followed by the index id from the methods
 index this session received at its start. If you received no index, write `Index: none`. Never
 guess an id.
 
-Then follow `rules/workflow.md` from its first stage, Workspace Detection.
+Then copy the provenance record into `audit.md`, word for word, as soon as that file exists. It came with
+the index: the lines from `Methods provenance` to `rebuild:`. If the index says that the record isn't due
+in the audit log, copy it only if this session hasn't yet.
+
+Then follow `COPY/build-method/rules/workflow.md` from its first stage, Workspace Detection.
 
 ## Load when a stage starts
 
 Read a stage's file in full when the stage starts, not from memory of an earlier session.
-`rules/workflow.md` says when each stage runs or is skipped.
+`COPY/build-method/rules/workflow.md` says when each stage runs or is skipped.
 
 | Stage | File |
 |---|---|
-| Workspace Detection | [rules/inception/workspace-detection.md](rules/inception/workspace-detection.md) |
-| PRD Intake | [rules/inception/prd-intake.md](rules/inception/prd-intake.md) |
-| A question a PRD or a consumed contract leaves open | [rules/inception/prd-gap-classification.md](rules/inception/prd-gap-classification.md) |
-| Reverse Engineering | [rules/inception/reverse-engineering.md](rules/inception/reverse-engineering.md) |
-| Requirements Analysis | [rules/inception/requirements-analysis.md](rules/inception/requirements-analysis.md) |
-| User Stories | [rules/inception/user-stories.md](rules/inception/user-stories.md) |
-| Workflow Planning | [rules/inception/workflow-planning.md](rules/inception/workflow-planning.md) |
-| Application Design | [rules/inception/application-design.md](rules/inception/application-design.md) |
-| Units Generation | [rules/inception/units-generation.md](rules/inception/units-generation.md) |
-| Functional Design | [rules/construction/functional-design.md](rules/construction/functional-design.md) |
-| NFR Requirements | [rules/construction/nfr-requirements.md](rules/construction/nfr-requirements.md) |
-| NFR Design | [rules/construction/nfr-design.md](rules/construction/nfr-design.md) |
-| Infrastructure Design | [rules/construction/infrastructure-design.md](rules/construction/infrastructure-design.md) |
-| Code Generation | [rules/construction/code-generation.md](rules/construction/code-generation.md) |
-| Build and Test | [rules/construction/build-and-test.md](rules/construction/build-and-test.md) |
-| Operations | [rules/operations/operations.md](rules/operations/operations.md) |
+| Workspace Detection | `COPY/build-method/rules/inception/workspace-detection.md` |
+| PRD Intake | `COPY/build-method/rules/inception/prd-intake.md` |
+| A question a PRD or a consumed contract leaves open | `COPY/build-method/rules/inception/prd-gap-classification.md` |
+| Reverse Engineering | `COPY/build-method/rules/inception/reverse-engineering.md` |
+| Requirements Analysis | `COPY/build-method/rules/inception/requirements-analysis.md` |
+| User Stories | `COPY/build-method/rules/inception/user-stories.md` |
+| Workflow Planning | `COPY/build-method/rules/inception/workflow-planning.md` |
+| Application Design | `COPY/build-method/rules/inception/application-design.md` |
+| Units Generation | `COPY/build-method/rules/inception/units-generation.md` |
+| Functional Design | `COPY/build-method/rules/construction/functional-design.md` |
+| NFR Requirements | `COPY/build-method/rules/construction/nfr-requirements.md` |
+| NFR Design | `COPY/build-method/rules/construction/nfr-design.md` |
+| Infrastructure Design | `COPY/build-method/rules/construction/infrastructure-design.md` |
+| Code Generation | `COPY/build-method/rules/construction/code-generation.md` |
+| Build and Test | `COPY/build-method/rules/construction/build-and-test.md` |
+| Operations | `COPY/build-method/rules/operations/operations.md` |
 
 Read these when their case comes up:
 
 | Case | File |
 |---|---|
-| Choosing how deep a stage goes | [rules/common/depth-levels.md](rules/common/depth-levels.md) |
-| A diagram in a file | [rules/common/ascii-diagram-standards.md](rules/common/ascii-diagram-standards.md) |
-| Deciding whether to ask | [rules/common/overconfidence-prevention.md](rules/common/overconfidence-prevention.md) |
-| An error, or a missing or damaged artifact | [rules/common/error-handling.md](rules/common/error-handling.md) |
-| The user changes the workflow midway | [rules/common/workflow-changes.md](rules/common/workflow-changes.md) |
-| A term you're unsure of | [rules/common/terminology.md](rules/common/terminology.md) |
+| Choosing how deep a stage goes | `COPY/build-method/rules/common/depth-levels.md` |
+| A diagram in a file | `COPY/build-method/rules/common/ascii-diagram-standards.md` |
+| Deciding whether to ask | `COPY/build-method/rules/common/overconfidence-prevention.md` |
+| An error, or a missing or damaged artifact | `COPY/build-method/rules/common/error-handling.md` |
+| The user changes the workflow midway | `COPY/build-method/rules/common/workflow-changes.md` |
+| A term you're unsure of | `COPY/build-method/rules/common/terminology.md` |
 
 ## Always in force
 
@@ -96,5 +104,8 @@ compaction. The rule files state them in full, and win if the two differ.
 
 ## After compaction or a resume
 
+The session received a new index and a new record. Use the copy that this index names, and copy the
+record into `audit.md` if it is due.
+
 Read the files under *Load at workflow start* again, then the file of the stage in progress and of
-each enabled extension. Then resume as `rules/common/session-continuity.md` says.
+each enabled extension. Then resume as `COPY/build-method/rules/common/session-continuity.md` says.

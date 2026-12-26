@@ -5,6 +5,7 @@ Each guards something that breaks silently: a rule file nothing names never load
 that grows too long is cut at compaction, and an unanchored part is missed at the split.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -42,9 +43,9 @@ def rule_files():
 
 
 def start_list():
-    """The files SKILL.md's "Load at workflow start" section links to, in order."""
+    """The rule files SKILL.md's "Load at workflow start" section lists, in order."""
     section = re.search(r"^## Load at workflow start$(.*?)^## ", read(HEAD), re.M | re.S).group(1)
-    return re.findall(r"\]\(rules/([^)]+)\)", section)
+    return re.findall(r"^ *(?:\d+\.|-) `COPY/build-method/rules/([^`]+\.md)`", section, re.M)
 
 
 class Head(unittest.TestCase):
@@ -55,12 +56,21 @@ class Head(unittest.TestCase):
         listed = start_list()
         self.assertEqual(sorted(expected), sorted(listed))
 
-    def test_every_file_the_head_names_exists(self):
-        named = re.findall(r"\]\(([^)]+)\)", read(HEAD))
+    def test_every_file_the_head_names_goes_into_the_copy(self):
+        """base.json says which folder of the plugin each folder of the copy comes from."""
+        folders = json.loads(read(PLUGIN / "base.json"))["folders"]
+        named = re.findall(r"`COPY/([^`]+\.md)`", read(HEAD))
         self.assertTrue(named)
         for target in named:
             with self.subTest(target=target):
-                self.assertTrue((BUILD / target).is_file())
+                folder, source = next(pair for pair in folders.items() if target.startswith(f"{pair[0]}/"))
+                self.assertTrue((PLUGIN / source / target[len(folder) + 1:]).is_file())
+
+    def test_the_head_sends_the_session_to_no_rules_but_the_copys(self):
+        head = read(HEAD)
+        self.assertNotIn("](rules/", head)
+        self.assertNotIn("${CLAUDE_SKILL_DIR}", head)
+        self.assertEqual([], re.findall(r"(?<!COPY/build-method/)\brules/\S*", head))
 
     def test_head_fits_what_compaction_keeps(self):
         self.assertLess(len(read(HEAD)), HEAD_MAX)

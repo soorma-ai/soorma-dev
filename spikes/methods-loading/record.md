@@ -1899,3 +1899,80 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 5 (the gate, hooks/gate.py, onFailure); any change to assemble.py, rebuild.py, cache.py or the real rules; changes to the closed tests beyond their setup under ST1 A; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes' judge and the probes themselves; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2r, recorded 2026-12-26T22:22:46Z
+
+````text
+D5 spike, round 27 (S2r): session-start group 4 built, with G4-7 to G4-9 answered; stop after group 4
+
+You are the working session for D5's spike. Your step-3 stop in S2q is answered here, and this block builds group 4. Stop after group 4 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 2f2d3b33110fbd14fd9db71649f8d9e73739a31f. git status --short is empty. CI run 52015728027 succeeded on it. The one commit since 2001a14 changes only record.md and session-start.md.
+- Block S2q is in record.md under "## Block S2q, recorded 2026-12-26T22:05:06Z". session-start.md holds S2q's answers, ST9's four facts with their pages, and the note on slice 3's runbooks.
+- No methods-spike-v0.1.0 tag exists, so only the tests' local repositories can supply a base. A tag is the human's, later.
+- Your open points, and one of the review's:
+  - G4-7, the stub contract's record form: A = change two phrases in contract.md: "stopped" and why, and "hash not given" if the copy's record can't be read; the version stays 0.1. B = keep the form, and the hook prints values it doesn't list.
+  - G4-8, the frozen head: A = SKILL.md.txt with exactly the bytes at 615dea7, laid over a copy of the package by the setup, plus a test comparing the three frozen files with their git hashes at 615dea7. B = SKILL.md with 34 links beside it.
+  - G4-9, your nine readings in session-start.md section 3: A = all of them. B = some differ.
+  - RV26-Q1, which replaces G4-9's reading 6: A = a copy whose base input names another plugin than this one is refused, with the reason in the record's rebuild field as "stopped" and why (under G4-7 A). Only the name is compared, so a newer or older version of this plugin still matches. B = your reading 6: not refused, and the head stops at the first file that isn't there.
+- On G4-9's reading 5 (the review's, not a decision): state what a lock does. A lower layer that locks missing-base ends the search there. Give that case a test.
+
+HUMAN DECISION: G4-7 A; G4-8 A; G4-9 A; RV26-Q1 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2q, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the answers in session-start.md, citing S2r:
+   - G4-9 reading 6, replaced by RV26-Q1;
+   - reading 5, with the lock;
+   - in section 4, contract.md (the two phrases) and the frozen files under G4-8 A, as foreseen changes.
+3. Build group 4, test-first, as S2q's step 4 says, with these additions to the foreseen list:
+   - contract.md, the two phrases only;
+   - the frozen 615dea7 files as test data, in a folder you name, with SKILL.md.txt under G4-8 A;
+   - a new machinery/provenance.py, under G4-9 reading 8.
+   As in S2q:
+   - The tests run the hook as a process, with no claude command.
+   - Expected records are worked out by the test itself, from git and shasum.
+   - Each new test is shown failing against a stub with the final interface, on its own assertion, before the code that passes it.
+   - Break the new code one piece at a time, and report any break the tests miss.
+   - If building turns up a case that the sources, S2q and this block leave unsettled, stop once with every open point, most critical first, each with options and your recommendation.
+   - Any change to earlier code, tests or fixtures that isn't on the foreseen list is a stop. That includes assemble.py, rebuild.py, cache.py and the closed tests' assertions.
+4. Say in the package's README that the package runs no method unless a repository names a copy, and that no base tag exists yet. Add the rows for rebuild.py, cache.py and provenance.py.
+5. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion against the stub;
+   - the breaks you tried, and any the tests missed;
+   - each foreseen change to an earlier file, with what changed;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 5, with your recommendations, including onFailure.
+   Don't start group 5.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Build, cache and hook output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - reading Claude Code's documentation under code.claude.com/docs, reading only (ST9 A), citing each page you rely on.
+  The tests use no network.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 5 (the gate, hooks/gate.py, onFailure); any change to assemble.py, rebuild.py, cache.py or the real rules; changes to contract.md beyond the two phrases; changes to the closed tests beyond their setup under ST1 A; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes' judge and the probes themselves; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

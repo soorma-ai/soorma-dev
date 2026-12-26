@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_probe_hooks import ROOT, SESSION, SPIKE, load  # noqa: E402
+from test_probe_hooks import ROOT, SESSION, SPIKE, frozen_repository, load  # noqa: E402
 
 loading = load(ROOT / "spikes" / "methods-loading" / "tests" / "test_check_loading.py")
 RULE = "build-method/rules/workflow.md"
@@ -68,7 +68,7 @@ class Case(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.out = Path(tmp.name).resolve() / "runs"
-        load(SPIKE / "make_probes.py").build(ROOT, cls.out)
+        load(SPIKE / "make_probes.py").build(frozen_repository(cls), cls.out)
         cls.script = load(SPIKE / "check_probes.py")
 
     def judge(self, stream):

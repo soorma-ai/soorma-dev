@@ -2,7 +2,7 @@
 """Tests for the probes' packages: how make_probes.py builds them, and what their hooks do.
 
 The hooks run as Claude Code runs them: as a command, with the event as JSON on stdin. The packages
-are built from this repository's real plugin.
+are built from this repository's real plugin, with its head and hooks as they were at 615dea7.
 """
 
 import importlib.util
@@ -27,6 +27,13 @@ def load(path):
     return module
 
 
+def frozen_repository(case):
+    """The folder to build the probes' packages from, until this class's tests are done."""
+    tmp = tempfile.TemporaryDirectory()
+    case.addClassCleanup(tmp.cleanup)
+    return load(SPIKE / "tests" / "frozen_package.py").copy_repository(Path(tmp.name))
+
+
 class Case(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -34,7 +41,7 @@ class Case(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.out = Path(tmp.name).resolve() / "Runs"
         cls.maker = load(SPIKE / "make_probes.py")
-        cls.maker.build(ROOT, cls.out)
+        cls.maker.build(frozen_repository(cls), cls.out)
 
     def package(self, probe):
         return self.out / probe / "package" / "methods-spike"

@@ -11,15 +11,39 @@ name is a working name. The plan, the checks and their pass criteria are in
 
 | Path | Purpose |
 |---|---|
-| [`hooks/session_start.py`](hooks/session_start.py) | Prints a short index at session start and after compaction. It names both methods and holds neither one's rules |
+| [`hooks/session_start.py`](hooks/session_start.py) | At every session start, has the repository's copy checked, then prints the provenance record and a short index, or why no method can run. The index names both methods and holds neither one's rules |
 | [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organisation or a team may set |
 | [`contract/contract.md`](contract/contract.md) | A stub of the hand-off contract. So far it holds only the form of the provenance record |
 | [`machinery/assemble.py`](machinery/assemble.py) | Assembles one copy of the rules from a base and its layers. [How it works](../../spikes/methods-machinery/assembly.md) |
+| [`machinery/rebuild.py`](machinery/rebuild.py) | Builds a copy again from its recorded inputs, and names every file that differs |
+| [`machinery/cache.py`](machinery/cache.py) | Gets a base, or a copy with its layers, from a git tag, and keeps it for later sessions |
+| [`machinery/provenance.py`](machinery/provenance.py) | Checks the copy that a repository names, using the two above, and writes the provenance record |
 | [`skills/build-method/SKILL.md`](skills/build-method/SKILL.md) | The build method's head: what to load at workflow start, and which file each stage needs |
-| [`skills/build-method/rules/`](skills/build-method/rules/workflow.md) | The build method's rules |
+| [`skills/build-method/rules/`](skills/build-method/rules/workflow.md) | The build method's rules, as the base that copies are made from. A session reads a copy, never these |
 | [`skills/specification-method/SKILL.md`](skills/specification-method/SKILL.md) | A stub for the specification method (AI-PRD), with no rules |
 
-A session runs one method, chosen by name in its opening message. The hook needs Python 3.
+A session runs one method, chosen by name in its opening message. The hook needs Python 3 and git.
+
+## Naming a copy
+
+**The package runs no method unless a repository names a copy of the rules.** A copy is assembled from this
+package's rules and an organisation's changes, and released at a tag. A code repository names it in a file
+`.methods.json` at its top:
+
+```json
+{"source": "https://example.com/our-methods", "tag": "v1.0.0", "copy": "methods/copy"}
+```
+
+`source` is the repository that holds the copy. It can also be a path that starts with `./` or `../`, relative to
+the file. `copy` is the copy's folder there, with the layers it was made from in `layers/` beside it.
+
+At every start, the hook fetches the copy and what it was made from, builds it again and compares the two. If
+they differ, or something can't be had, it says why and offers no method. Nothing enforces that yet: the gate that
+refuses the skills and the rule files comes next. [How it works](../../spikes/methods-machinery/session-start.md).
+
+**No base tag exists yet.** The check gets the base from a tag such as `methods-spike-v0.1.0`, and this repository
+has none. Until it does, only a copy whose organisation sets `base-source` to a repository with such a tag can be
+checked. The tests make theirs in a temporary folder.
 
 ## Trying it
 
@@ -30,8 +54,9 @@ absolute path:
 claude --plugin-dir <absolute path>/soorma-dev/plugins/methods-spike
 ```
 
-Start it in a folder with no `CLAUDE.md` that holds the same rules, and open with "This session
-runs the build method."
+Start it in a repository that names a copy, with no `CLAUDE.md` that holds the same rules, and open with
+"This session runs the build method." The copy is kept in the plugin's data folder, outside your repository, so
+Claude Code may ask before it reads the rules there.
 
 ## Where the rules come from
 

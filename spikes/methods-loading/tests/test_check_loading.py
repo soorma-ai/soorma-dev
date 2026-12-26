@@ -21,13 +21,13 @@ from pathlib import Path
 from unittest import mock
 
 SPIKE = Path(__file__).resolve().parents[1]
-PLUGIN = SPIKE.parents[1] / "plugins" / "methods-spike"
+FROZEN = SPIKE.parent / "methods-machinery" / "tests" / "frozen_package.py"
 SESSION = "11111111-2222-3333-4444-555555555555"
 BUILD, SPECIFICATION = "build-method", "specification-method"
 
 
-def load_script():
-    spec = importlib.util.spec_from_file_location("check_loading", SPIKE / "check_loading.py")
+def load_script(path=SPIKE / "check_loading.py"):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -142,7 +142,7 @@ class Case(unittest.TestCase):
         cls.copy = base / "runs" / "plugin" / "methods-spike"
         cls.clone = base / "clone" / "plugins" / "methods-spike"
         for target in (cls.copy, cls.clone):
-            shutil.copytree(PLUGIN, target, ignore=shutil.ignore_patterns("__pycache__"))
+            load_script(FROZEN).copy_package(target)
         cls.start = cls.script.start_files(cls.copy)
 
     def setUp(self):

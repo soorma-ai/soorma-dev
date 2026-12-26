@@ -8,7 +8,7 @@ This round builds that in the real package. It is judged by parts of checks 4 an
 [the plan](plan.md), section 5.
 
 **Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Groups 1
-to 3 are built. Group 4 waits for three answers, at the end of section 3. Group 5 isn't built.
+to 4 are built. Group 5, the gate, isn't, so nothing enforces a refusal yet.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
@@ -240,7 +240,8 @@ The kept files were the same as the tag's own, by git.
 | Which session ID does a subagent's tool call carry? | Every event has `session_id`, and a subagent's call adds `agent_id`. The page doesn't say outright that the ID is the main session's | `hooks`, *Common input fields* |
 | What happens when a start hook runs out of time? | It is cancelled and its output is discarded. The page doesn't say what the person sees at a session's start | `hooks`, *Timeouts* |
 
-**Open, before any code.** Group 4's cases were read against the sources, and these aren't settled:
+**Decided in block S2r**: G4-7 **A**, G4-8 **A**, G4-9 **A** and RV26-Q1 **A**. Reading group 4's cases against the
+sources had left these open. The table keeps the options, as they were put to the human.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
@@ -248,7 +249,7 @@ The kept files were the same as the tag's own, by git.
 | G4-8 | **How is the frozen head stored?** ST1 A needs the head as at `615dea7`. In a trial, a file named `SKILL.md` failed `validate.py` with 34 findings, all of them broken links: they are relative to the head's own folder, and the rules aren't beside the frozen one | **A**: as test data, `SKILL.md.txt`, with exactly the old bytes. The tests' setup lays it over a copy of the package, where its links work. A test compares the three files with their git hashes at `615dea7`. **B**: as `SKILL.md`, with a link to each of the rule files beside it | **A**. It does take the file out of the link check, so it needs a yes. The check is for pages that people follow from where they are, and this one is only read after it is laid in place. B adds 34 links to keep |
 | G4-9 | **Are these smaller readings right?** They are listed below | **A**: all of them. **B**: some differ | **A** |
 
-The readings in G4-9:
+The readings in G4-9, with the sixth replaced by RV26-Q1:
 1. **An event that can't be read** gives a refusal and no record. The record's `start` would have no value, and there is
    no session to leave a verdict for. This is an exception to G4-2 A.
 2. **When no method can run**, the index still names both, so that the session can explain itself. It gives no first
@@ -256,15 +257,36 @@ The readings in G4-9:
 3. **A `copy.json` whose inputs can't be read** is `mismatched`, by the comparison of RV23-Q4 A. Nothing can be fetched.
 4. **A copy whose record gives no usable `base-source`** counts as one whose base can't be fetched.
 5. **A layer that can't be fetched** follows the same rule as the base (RV8-Q1 A). `missing-base` is looked for from the
-   lowest layer up. If the search reaches a missing layer first, `stop` holds, because that layer may have set it.
-6. **A copy made from another plugin's base** isn't refused. The head stops at the first file that isn't there. Only one
-   methods plugin exists now.
+   lowest layer up, and the first layer that sets it decides. A lock doesn't change that: a lower layer that locks
+   `missing-base` ends the search there too. An upper layer's lock needs no look, because a lower layer that broke it
+   wouldn't have built. If the search reaches a missing layer first, `stop` holds, because that layer may have set it.
+6. **A copy made from another plugin's base** is refused (RV26-Q1 A). The record says `stopped`, and names both plugins.
+   Only the name is compared, so a newer or older version of this plugin still matches.
 7. **Every start with a session leaves a verdict**, a refusal too: the copy's folder, whether the methods may run, the
    reason and the record. The gate can then say why. The record is also what the next compaction is compared with.
 8. **The record gets a module of its own**, `machinery/provenance.py`, because it should know no agent (section 1, the
    seams). The hook keeps what belongs to Claude Code.
 9. **A folder outside any git repository** is the only place where `.methods.json` is then looked for. If
    `CLAUDE_PROJECT_DIR` isn't set, the methods are refused, with no record, because no copy is known.
+
+Details filled in while building:
+- **What stops first**: another format, then a `copy.json` whose inputs can't be read, then another plugin's base, then an
+  input that can't be fetched. Only then are the files compared.
+- **The verdict** is `verdicts/<session>.json` in the plugin's data folder, with `copy`, `runs`, `reason` and `record`. The
+  cache is in `cache/` beside it. A good copy is refused if its verdict can't be written, because the gate would find none.
+- **A session's ID** that isn't letters, digits and hyphens counts as an event that can't be read. It never becomes a path.
+- **The record never repeats an error's own words.** It gives the system's short reason, such as "File exists". The full
+  message, with its path, is beside it.
+- **Fetching the copy fails with fixed words in the record**: "the copy can't be fetched". The cache's own short form isn't
+  used there, because for a source such as `host:repository` it would hold the host.
+- **The index says whether the record is due** in the audit log. The head adds that a session which hasn't copied the record
+  yet does so even if it isn't due, since a method can be named after a compaction.
+- **A list that is too long** ends with how many more there are, at 2,000 characters for each list.
+- **If the plugin can't read its own version or contract**, the start is refused with the reason and no record. Both are in
+  the record's first lines.
+
+Accepted, and not detected: a data folder that stops being writable in the middle of a session. The next start says
+`stopped`, but can't remove the good verdict that an earlier start left.
 
 ## 4. Changes to earlier work, to be named as foreseen
 
@@ -276,6 +298,8 @@ A change to approved code or tests is a stop unless a block names it. This round
 | `test_package.py`, in the package | Two tests read the head's links to the plugin's own rules. The links become places in the copy | 4 |
 | `session_start.py`, `hooks.json` and the build method's `SKILL.md` | The start, `fork`, the gate and the copy's place | 4 and 5 |
 | The package's `README.md` | What is inside, and how to try it | 1, 4 and 5 |
+| `contract/contract.md`, in the package | Two phrases of the record's form (G4-7 A): `stopped` and why, and `hash not given` if the copy's record can't be read | 4 |
+| `fixtures/package-615dea7/`, new | The head, `session_start.py` and `hooks.json` as at `615dea7`, as test data (G4-8 A). The head is stored as `SKILL.md.txt` | 4 |
 | Stage 1's `test_check_loading.py`, and the probes' `test_probe_hooks.py` and `test_check_probes.py` | Their setup only (ST1 A). These are out of bounds until a block says otherwise | 4 |
 
 `assemble.py` needs no change. Neither do its tests and fixtures, the probes, or their judge.

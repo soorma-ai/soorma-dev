@@ -1,14 +1,14 @@
 {
-  "description": "Prints the methods index, which belongs to neither method, at session start and after compaction.",
+  "description": "At every session start, checks the copy of the methods that the repository names, and prints the provenance record and the methods index, or why no method can run.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
+        "matcher": "startup|resume|clear|compact|fork",
         "hooks": [
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
-            "timeout": 10
+            "timeout": 60
           }
         ]
       }
