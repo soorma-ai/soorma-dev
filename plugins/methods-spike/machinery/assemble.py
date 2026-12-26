@@ -1,21 +1,29 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 """Assemble one copy of the methods' rules from a base and an ordered list of layers.
 
-So far this reads the inputs, refuses the ones that break a rule, applies the layers' deltas to the text, and
-fills the tokens with the configured values. It doesn't write the copy yet.
+    python3 -I assemble.py --base <folder> --layer <folder> ... --out <folder>
 
-    inputs = read(base_folder, layer_folders)      # upper layers first, any number of them
-    files, replacements = apply_deltas(inputs)
-    files = fill_tokens(files, configured(inputs))
+Give the layers from upper to lower, as many as there are. --out is a new or an empty folder. The exit code is
+0 when the copy is built, 1 when it is refused or can't be written, with every problem on standard error, and 2
+when the command is called wrongly. Without a copy, nothing is left behind.
 
-read() raises Refused with every problem it found, each one naming what it is about. The file formats and
-the rules are described in soorma-dev's spikes/methods-machinery/assembly.md.
+build() is the same work without the writing: it gives the bytes of every file of the copy, so that a copy can
+be built again and compared. The file formats and the rules are described in soorma-dev's
+spikes/methods-machinery/assembly.md.
 """
 
+import argparse
+import hashlib
 import json
+import os
 import re
+import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+FORMAT = 1  # of copy.json, the copy's record
+RECORD = "copy.json"
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERSION = re.compile(r"[A-Za-z0-9]+(?:[.+-][A-Za-z0-9]+)*")
@@ -65,6 +73,7 @@ class Base:
     files: dict     # each file's text, by its path in the copy
     sources: dict   # each file's path in the base, by its path in the copy
     values: dict    # each value's declaration, by name
+    contract: str   # the version that the contract gives itself
 
 
 @dataclass
@@ -328,7 +337,38 @@ def read_base(root, problems):
             read_anchors(path, source, text, sections, used, problems)
     if len(problems) > before:
         return None
-    return Base(manifest["name"], manifest["version"], sections, files, sources, values)
+    contract, problem = read_contract(settings, sources, files)
+    if problem:
+        problems.append(f"base, {problem}")
+        return None
+    return Base(manifest["name"], manifest["version"], sections, files, sources, values, contract)
+
+
+def read_contract(settings, sources, files):
+    """The version in the header of the contract that base.json names, and what is wrong with it, or None."""
+    if "contract" not in settings:
+        return None, 'base.json: no "contract"'
+    named = settings["contract"]
+    if not isinstance(named, str):
+        return None, 'base.json: "contract" must be the path of a file in the base'
+    text = next((files[path] for path, source in sources.items() if source == named), None)
+    if text is None:
+        return None, f'base.json: the contract, "{named}", isn\'t a file that goes into the copy'
+    lines = text.split("\n")
+    if lines[0] != "---":
+        return None, f"{named}: has no header: its first line isn't ---"
+    if "---" not in lines[1:]:
+        return None, f"{named}: its header has no closing ---"
+    header = lines[1:lines.index("---", 1)]
+    versions = [line.partition(":")[2].strip() for line in header if line.partition(":")[0].rstrip() == "version"]
+    if not versions:
+        return None, f'{named}: its header has no "version"'
+    if len(versions) > 1:
+        return None, f'{named}: its header gives "version" twice'
+    if not VERSION.fullmatch(versions[0]):
+        return None, (f'{named}: the "version" in its header must be letters and digits, joined by dots, hyphens or '
+                      "plus signs")
+    return versions[0], None
 
 
 def read_declarations(entries, problems):
@@ -631,3 +671,116 @@ def configured(inputs):
 def fill_tokens(files, values):
     """The files with every token replaced by its value. The inputs have passed read(), so each one is declared."""
     return {path: TOKEN.sub(lambda token: values[token["name"]]["value"], text) for path, text in files.items()}
+
+
+def check_finished(files):
+    """Raise Refused if a value left a code block or a comment open in the finished text."""
+    problems = [f"copy, {path}, line {index + 1}: with the values filled in, {problem}"
+                for path, text in files.items() for index, problem in scan(text).flaws]
+    if problems:
+        raise Refused(problems)
+
+
+# --- the copy and its record ------------------------------------------------
+
+
+def build(base_folder, layer_folders):
+    """Every file of the copy, its record included: each one's bytes, by its path. Nothing is written."""
+    inputs = read(base_folder, layer_folders)
+    files, replacements = apply_deltas(inputs)
+    values = configured(inputs)
+    files = fill_tokens(files, values)
+    check_finished(files)
+    copy = {path: files[path].encode("utf-8") for path in sorted(files)}
+    base = inputs.base
+    used = [("base", base, base_folder, [".claude-plugin/plugin.json", "base.json", *base.sources.values()])]
+    used += [(layer.kind, layer, folder, ["layer.json", *(f"deltas/{delta.name}.md" for delta in layer.deltas)])
+             for layer, folder in zip(inputs.layers, layer_folders)]
+    record = {
+        "format": FORMAT,
+        "inputs": [{"kind": kind, "name": given.name, "version": given.version,
+                    "sha256": list_hash({path: (Path(folder) / path).read_bytes() for path in paths})}
+                   for kind, given, folder, paths in used],
+        "contract": base.contract,
+        "values": values,
+        "replacements": replacements,
+        "files": {path: file_hash(data) for path, data in copy.items()},
+        "sha256": list_hash(copy),
+    }
+    copy[RECORD] = (json.dumps(record, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    return copy
+
+
+def file_hash(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def list_hash(files):
+    """One hash over a list of files, each given by its path and bytes: the hash of what shasum -a 256 prints."""
+    return file_hash("".join(f"{file_hash(files[path])}  {path}\n" for path in sorted(files)).encode("utf-8"))
+
+
+def check_place(out):
+    """Why the copy can't go here, or None. It can go to a new folder or an empty one."""
+    if out.is_dir():
+        return "already holds something" if any(out.iterdir()) else None
+    if out.exists():
+        return "not a folder"
+    return None if out.parent.is_dir() else "its parent folder doesn't exist"
+
+
+def write_copy(copy, out):
+    """Write the copy beside its place, then move it there in one step, so that no half of it is ever in place."""
+    out = out.resolve()
+    with tempfile.TemporaryDirectory(prefix=f".{out.name}-", dir=out.parent) as beside:
+        # A folder inside the temporary one, because only its owner may open that one.
+        whole = Path(beside) / "copy"
+        for path, data in copy.items():
+            (whole / path).parent.mkdir(parents=True, exist_ok=True)
+            (whole / path).write_bytes(data)
+        os.replace(whole, out)
+
+
+# --- the command ------------------------------------------------------------
+
+
+def read_arguments(arguments):
+    """The command's arguments. Exits with 2 if they are wrong."""
+    parser = argparse.ArgumentParser(
+        description="Assemble one copy of the methods' rules from a base and its layers.", allow_abbrev=False)
+    parser.add_argument("--base", action="append", required=True, metavar="<folder>", help="the base")
+    parser.add_argument("--layer", action="append", default=[], metavar="<folder>",
+                        help="a layer; give this once for each one, from upper to lower")
+    parser.add_argument("--out", action="append", required=True, metavar="<folder>",
+                        help="where the copy goes: a new or an empty folder")
+    given = parser.parse_args(arguments)
+    for name in ("base", "out"):
+        if len(getattr(given, name)) > 1:
+            parser.error(f"argument --{name}: given twice")
+    return given.base[0], given.layer, Path(given.out[0])
+
+
+def main(arguments=None):
+    base, layers, out = read_arguments(arguments)
+    problems = []
+    try:
+        problem = check_place(out)
+        if problem:
+            problems.append(f"--out {out}: {problem}")
+        try:
+            copy = build(base, layers)
+        except Refused as refusal:
+            problems += refusal.problems
+        if not problems:
+            write_copy(copy, out)
+    except OSError as error:
+        problems.append(f"can't read or write: {error}")
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    print(f"built {len(copy) - 1} files, sha256 {json.loads(copy[RECORD])['sha256']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

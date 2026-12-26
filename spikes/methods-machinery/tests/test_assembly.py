@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Tests for assemble.py, the plugin's assembly script. So far: reading the inputs, refusing faulty ones, and
-the text of the copy, and its values.
+"""Tests for assemble.py, the plugin's assembly script. They cover reading the inputs, refusing faulty
+ones, the text of the copy and its values, and the command that writes the copy.
 
 The inputs are in fixtures/assembly/, written by hand. Each test works on a throwaway copy of the small
 base and its three layers. A refusal is compared with the whole list of problems, so a test also fails
@@ -9,7 +9,9 @@ when a faulty input is refused for a second reason, or for another one.
 
 import importlib.util
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -656,6 +658,251 @@ class Reporting(Case):
             self.read()
         self.assertEqual("\n".join(caught.exception.problems), str(caught.exception))
         self.assertEqual(2, len(caught.exception.problems))
+
+
+class Contract(Case):
+    """RV19-Q2 A: the base must name its contract, and the contract must give its version."""
+
+    def test_a_base_that_does_not_name_a_copied_contract_is_refused(self):
+        self.check_files("bases", "base/base.json", {name: f"base, base.json: {problem}" for name, problem in {
+            "no-contract": 'no "contract"',
+            "contract-not-text": '"contract" must be the path of a file in the base',
+            "contract-missing": 'the contract, "contract/agreement.md", isn\'t a file that goes into the copy',
+            "contract-not-copied": 'the contract, "base.json", isn\'t a file that goes into the copy',
+            "contract-as-in-the-copy":
+                'the contract, "small-method/rules/review.md", isn\'t a file that goes into the copy'}.items()})
+
+    def test_a_contract_without_a_version_in_its_header_is_refused(self):
+        form = 'the "version" in its header must be letters and digits, joined by dots, hyphens or plus signs'
+        for name, problem in {
+                "no-header": "has no header: its first line isn't ---",
+                "open-header": "its header has no closing ---",
+                "no-version": 'its header has no "version"',
+                "empty-version": form,
+                "bad-version": form,
+                "version-twice": 'its header gives "version" twice'}.items():
+            with self.subTest(name):
+                self.reset()
+                shutil.copy(FAULTY / "contracts" / f"{name}.md", self.base / "contract" / "contract.md")
+                self.assertEqual([f"base, contract/contract.md: {problem}"], self.problems())
+
+    def test_the_contract_is_checked_only_once_the_rest_of_the_base_reads(self):
+        contract = "base, contract/contract.md: its header has no \"version\""
+        shutil.copy(FAULTY / "contracts" / "no-version.md", self.base / "contract" / "contract.md")
+        self.assertEqual([contract], self.problems())
+        shutil.copy(FAULTY / "rules" / "open-comment.md", self.base / "rules")
+        self.assertEqual(["base, rules/open-comment.md, line 5: a comment opens and never closes"], self.problems())
+
+
+class CommandCase(Case):
+    """Runs the script as a person or the build does: in a process of its own."""
+    maxDiff = None
+
+    def run_command(self, *arguments, before="", cwd=None, env=None):
+        """The finished process. `before` is Python to run first, for a condition set inside the process."""
+        start = [str(SCRIPT)]
+        if before:
+            start = ["-c", f"import os, runpy, sys\n{before}\nsys.argv = sys.argv[1:]\n"
+                           "runpy.run_path(sys.argv[0], run_name='__main__')", str(SCRIPT)]
+        return subprocess.run([sys.executable, *start, *map(str, arguments)], capture_output=True, cwd=cwd or self.root,
+                              env={**os.environ, **(env or {})}, timeout=60)
+
+    def build(self, layers=None, out="copy", **conditions):
+        """Build from the throwaway base and layers. A name for `out` is a place in the throwaway folder."""
+        chosen = [part for layer in (self.layers if layers is None else layers) for part in ("--layer", layer)]
+        return self.run_command("--base", self.base, *chosen, "--out", self.root / out, **conditions)
+
+    def tree(self, folder):
+        """Everything below the folder, hidden files too: each file's bytes, and None for a folder."""
+        return {entry.relative_to(folder).as_posix(): None if entry.is_dir() else entry.read_bytes()
+                for entry in Path(folder).rglob("*")}
+
+    def check_built(self, done):
+        self.assertEqual((0, ""), (done.returncode, done.stderr.decode()))
+
+    def check_refused(self, done, problems, before):
+        """Exit code 1, exactly these problems on standard error, and the throwaway folder as it was."""
+        self.assertEqual((1, problems), (done.returncode, done.stderr.decode().splitlines()))
+        self.assertEqual(b"", done.stdout)
+        self.assertEqual(before, self.tree(self.root))
+
+
+class Copy(CommandCase):
+    """Criteria 1, 2 and 7: the whole copy, with its record."""
+
+    def check_copy(self, name, layers):
+        done = self.build(layers)
+        self.check_built(done)
+        expected = self.tree(FIXTURES / "expected" / name)
+        self.assertIn("copy.json", expected)
+        self.assertEqual(expected, self.tree(self.root / "copy"))
+        record = json.loads(expected["copy.json"])
+        self.assertEqual(f"built 4 files, sha256 {record['sha256']}\n", done.stdout.decode())
+
+    def record(self):
+        """The record of the copy that was just built."""
+        copy = self.tree(self.root / "copy")
+        self.assertIn("copy.json", copy)
+        return json.loads(copy["copy.json"])
+
+    def test_one_layer_gives_the_whole_copy_written_by_hand(self):
+        self.check_copy("one-layer", [self.organisation])
+
+    def test_three_layers_give_the_whole_copy_written_by_hand(self):
+        self.check_copy("three-layers", self.layers)
+
+    def test_a_file_that_the_build_does_not_read_changes_nothing(self):
+        for folder in (self.base, self.team):
+            (folder / "README.md").write_text("A note for the owners.\n", encoding="utf-8")
+        self.check_copy("three-layers", self.layers)
+
+    def test_a_build_needs_no_layer(self):
+        self.check_built(self.build([]))
+        record = self.record()
+        self.assertEqual([("base", "small-methods", "1.0.0")],
+                         [(given["kind"], given["name"], given["version"]) for given in record["inputs"]])
+        self.assertEqual([], record["replacements"])
+
+    def test_an_empty_folder_takes_the_copy(self):
+        (self.root / "copy").mkdir()
+        self.check_copy("three-layers", self.layers)
+
+    def test_the_current_folder_can_take_the_copy_if_it_is_empty(self):
+        (self.root / "copy").mkdir()
+        self.check_built(self.run_command("--base", self.base, "--layer", self.organisation, "--out", ".",
+                                          cwd=self.root / "copy"))
+        self.assertEqual(self.tree(FIXTURES / "expected" / "one-layer"), self.tree(self.root / "copy"))
+
+    def test_nothing_but_the_copy_is_written_and_its_folder_is_an_ordinary_one(self):
+        before = set(self.tree(self.root))
+        self.check_built(self.build())
+        self.assertEqual({"copy"}, {path.split("/")[0] for path in set(self.tree(self.root)) - before})
+        (self.root / "ordinary").mkdir()
+        self.assertEqual((self.root / "ordinary").stat().st_mode, (self.root / "copy").stat().st_mode)
+
+    def test_the_contract_is_named_by_its_path_in_the_base(self):
+        shutil.copy(UNUSUAL / "bases" / "contract-in-another-folder.json", self.base / "base.json")
+        self.check_built(self.build())
+        self.assertIn("shared/agreements/contract.md", self.tree(self.root / "copy"))
+        self.assertEqual("0.1", self.record()["contract"])
+
+    def test_the_contract_can_have_other_fields_in_its_header(self):
+        shutil.copy(UNUSUAL / "contracts" / "other-fields.md", self.base / "contract" / "contract.md")
+        self.check_built(self.build())
+        self.assertEqual("0.2", self.record()["contract"])
+
+    def add_accents(self):
+        """A rule and a value that aren't plain ASCII."""
+        (self.base / "rules" / "accents.md").write_bytes("Meet in the caf\u00e9 of the {{method-name}}.\n".encode())
+        place = self.team / "layer.json"
+        place.write_bytes(place.read_bytes().replace(b"careful method", "m\u00e9thode".encode()))
+
+    def test_other_scripts_stay_readable_in_the_rules_and_in_the_record(self):
+        self.add_accents()
+        self.check_built(self.build())
+        self.assertEqual("m\u00e9thode", self.record()["values"]["method-name"]["value"])
+        copy = self.tree(self.root / "copy")
+        self.assertEqual("Meet in the caf\u00e9 of the m\u00e9thode.\n".encode(), copy["small-method/rules/accents.md"])
+        self.assertIn('"value": "m\u00e9thode"'.encode(), copy["copy.json"])
+
+    def test_two_builds_under_different_conditions_are_identical(self):
+        """Varied: the inputs' place, folder names, times and order of creation; the order in which a folder is
+        listed; absolute and relative paths; the current folder; the locale and default encoding; the time zone;
+        the umask; and Python's hash seed."""
+        self.add_accents()
+        listing = ("from pathlib import Path\nlisted = Path.iterdir\n"
+                   "Path.iterdir = lambda folder: iter(sorted(listed(folder), reverse={}))\nos.umask({})")
+        first = self.build(before=listing.format(False, 0o022), env={
+            "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "TZ": "UTC", "PYTHONHASHSEED": "0"})
+        self.check_built(first)
+
+        other = self.root / "elsewhere"
+        names = {self.base: "methods", self.organisation: "first", self.architecture: "second", self.team: "third"}
+        for folder, name in names.items():
+            for file in sorted((entry for entry in folder.rglob("*") if entry.is_file()), reverse=True):
+                place = other / name / file.relative_to(folder)
+                place.parent.mkdir(parents=True, exist_ok=True)
+                place.write_bytes(file.read_bytes())
+                os.utime(place, (1_000_000_000, 1_000_000_000))
+        second = self.run_command(
+            "--base", "../methods", "--layer", "../first", "--layer", ".", "--layer", "../third", "--out", "../../again",
+            before=listing.format(True, 0o077), cwd=other / "second", env={
+                "LC_ALL": "tr_TR.UTF-8", "PYTHONUTF8": "1", "TZ": "Pacific/Kiritimati", "PYTHONHASHSEED": "1"})
+        self.check_built(second)
+        copy = self.tree(self.root / "copy")
+        self.assertEqual(6, len([data for data in copy.values() if data is not None]))
+        self.assertEqual(copy, self.tree(self.root / "again"))
+        self.assertEqual(first.stdout, second.stdout)
+
+
+class Refusing(CommandCase):
+    """Criterion 3's last sentence, RV19-Q1 A and RV19-Q3 A: when there is no copy, and what is said."""
+
+    def test_a_value_that_leaves_a_code_block_open_is_refused(self):
+        """RV19-Q1 A. With the team's usual value the same rule file builds."""
+        shutil.copy(UNUSUAL / "rules" / "token-at-line-start.md", self.base / "rules")
+        self.check_built(self.build(out="usual"))
+        shutil.copy(FAULTY / "layers" / "value-tildes.json", self.team / "layer.json")
+        before = self.tree(self.root)
+        self.check_refused(self.build(), [
+            "copy, small-method/rules/token-at-line-start.md, line 5: with the values filled in, a code block opens and "
+            "never closes"], before)
+
+    def test_every_problem_is_listed_and_nothing_is_left(self):
+        self.add_delta("locked-by-base-add.md")
+        self.add_delta("unknown-section.md")
+        shutil.copy(FAULTY / "layers" / "unknown-lock.json", self.team / "layer.json")
+        (self.root / "copy").write_text("Something else.\n", encoding="utf-8")
+        before = self.tree(self.root)
+        self.check_refused(self.build(), [
+            f"--out {self.root / 'copy'}: not a folder",
+            'delta example-team/locked-by-base-add: section "approval-gate" is locked by small-methods',
+            'delta example-team/unknown-section: the base has no section "no-such-section"',
+            'layer example-team: locks "no-such-section", but the base has no such section'], before)
+
+    def test_a_refused_build_leaves_an_empty_folder_empty(self):
+        self.add_delta("locked-by-base-add.md")
+        (self.root / "copy").mkdir()
+        before = self.tree(self.root)
+        self.check_refused(self.build(), [
+            'delta example-team/locked-by-base-add: section "approval-gate" is locked by small-methods'], before)
+
+    def test_a_place_that_cannot_take_the_copy_is_refused(self):
+        (self.root / "used").mkdir()
+        (self.root / "used" / ".hidden").write_text("Something else.\n", encoding="utf-8")
+        (self.root / "file").write_text("Something else.\n", encoding="utf-8")
+        before = self.tree(self.root)
+        for out, problem in (("used", "already holds something"), ("file", "not a folder"),
+                             ("missing/copy", "its parent folder doesn't exist"),
+                             ("file/copy", "its parent folder doesn't exist")):
+            with self.subTest(out):
+                self.check_refused(self.build(out=out), [f"--out {self.root / out}: {problem}"], before)
+
+    def test_a_write_that_fails_halfway_leaves_nothing(self):
+        """No file may grow past 1000 bytes: three of the four rule files fit, and workflow.md doesn't."""
+        (self.root / "empty").mkdir()
+        before = self.tree(self.root)
+        for out in ("copy", "empty"):
+            with self.subTest(out):
+                done = self.build(out=out, before="import resource\nresource.setrlimit(resource.RLIMIT_FSIZE, (1000, 1000))")
+                self.assertEqual(1, done.returncode)
+                self.assertRegex(done.stderr.decode(), r"\Acan't read or write: .*File too large.*\n\Z")
+                self.assertEqual(before, self.tree(self.root))
+
+    def test_a_wrong_call_exits_2_and_leaves_nothing(self):
+        base, out = ("--base", self.base), ("--out", self.root / "copy")
+        before = self.tree(self.root)
+        for name, arguments, said in (
+                ("nothing", (), "--base, --out"), ("no base", out, "--base"), ("no out", base, "--out"),
+                ("unknown option", (*base, *out, "--force"), "--force"), ("a bare path", (*base, *out, "more"), "more"),
+                ("a layer with no folder", (*base, *out, "--layer"), "--layer"),
+                ("a shortened option", (*base, *out, "--lay", self.team), "--lay"),
+                ("two bases", (*base, *base, *out), "--base"), ("two places", (*base, *out, *out), "--out")):
+            with self.subTest(name):
+                done = self.run_command(*arguments)
+                self.assertEqual(2, done.returncode)
+                self.assertIn(said, done.stderr.decode().splitlines()[-1])
+                self.assertEqual(before, self.tree(self.root))
 
 
 if __name__ == "__main__":

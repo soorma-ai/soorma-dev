@@ -7,7 +7,7 @@ around it, on a small base written by hand. It is judged by criteria 1 to 7 of *
 [the plan](plan.md), section 5. Criterion 8 needs the real rules, and belongs to the slice's third round.
 
 **Status**: section 2 is decided, in blocks S2e and S2f ([the record](../methods-loading/record.md)).
-Groups 1 to 4 are built. Group 5 isn't.
+All five groups are built.
 
 **Why this file is here**: the plan says what stage 2 shows, and stays readable if each slice keeps its
 own details beside it, as [probes.md](probes.md) does. It is also the one place that describes the file
@@ -175,6 +175,30 @@ One value in the base's `base.json`:
 - **A layer can lock a value without changing it** by giving the same value again with its lock. D8p has an
   organisation lock the stop "either way".
 
+### The finished text, the contract and the command
+
+**Decided in block S2k**: RV19-Q1, RV19-Q2 and RV19-Q3 **A**. **Decided in block S2l**: RV20-Q1 **C**, RV20-Q2
+**B** and RV20-Q3 **A**, with the readings below.
+
+- **The finished text is scanned again** once the tokens are filled (RV19-Q1 A). The build is refused if
+  anything is left open. A value such as `~~~` can open a code block.
+- **`contract` is required in `base.json`** (RV19-Q2 A). It gives the path, in the base, of a file that goes into
+  the copy. That file's header must have a `version`, and may have other fields. Otherwise the build is refused.
+- **The contract is checked only once the rest of the base reads with no problem.** To build this, `read_base`
+  and `Base` changed, and no other code of the earlier groups did (RV20-Q2 B).
+- **The command** (RV19-Q3 A) is `assemble.py --base <folder> --layer <folder> ... --out <folder>`, with the
+  layers from upper to lower. A build with no `--layer` is allowed.
+- **Its exit codes**: 0 when built, 1 when refused, and 2 when called wrongly. Every problem goes to standard
+  error, one per line.
+- **`--out` may be a new or an empty folder.** If it already holds something, or its parent doesn't exist, the
+  build is refused. A failed write also exits 1 and leaves nothing.
+
+**Accepted, and not detected** (RV20-Q1 C). The checks guard against accidents, not deliberate crafting
+([the threat model](plan.md#the-threat-model), RV20-Q3 A). Two values hide or fake a rule and leave nothing open:
+- `~~~`, used at the start of two lines of one file. The second closes the code block that the first opens, and
+  the text between them becomes code.
+- One like `delta:end layer=example-org name=x`, used inside a comment. The copy then holds a fake mark.
+
 ### AS11: smaller readings, confirmed together
 
 1. **"On unanchored text"** (criterion 3): a delta names an ID, so it can't point at bare text. The tests
@@ -230,6 +254,20 @@ session's, for the review to check.
   two spaces and its path, sorted by path.
 - An input's hash is over the files that the build reads from it. For a layer, those are `layer.json` and
   its deltas. For the base, they are `plugin.json`, `base.json` and every file in its `folders`.
+- `copy.json` is UTF-8, like the rules, so a value in any script can be read there.
+- The finished text is refused for anything that `scan` finds wrong in it. The message gives the file and line of
+  the copy.
+
+**The command**
+- `build()` gives every file of the copy, `copy.json` included, and writes nothing. The command writes what it
+  gives, and the next round's rebuild check compares it.
+- When it has built a copy, it prints the number of files and the copy's hash. `copy.json` isn't counted.
+- It writes the copy into a temporary folder beside `--out`, then moves it into place in one step. A process
+  killed while writing can leave that folder behind, named like `.copy-` and some letters. `--out` is never left
+  half written.
+- `--base` or `--out` given twice is a wrong call, and so is a shortened option.
+- A value written with half of a surrogate pair (a JSON escape such as `\ud800`) ends the build with Python's own
+  error, not a listed problem. The exit code is still 1, and nothing is left. Only crafting reaches it (RV20-Q3 A).
 
 **The fixtures**, in `fixtures/assembly/`:
 

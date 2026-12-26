@@ -1435,3 +1435,127 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 5 and later (the copy's record and hash, writing the folder, the command and its exit code); building AS1 D; a link check (G2's is later); any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2k, recorded 2026-12-26T08:54:03Z
+
+````text
+D5 spike, round 20 (S2k): group 5, the copy's record and the command, test-first; stop after group 5
+
+You are the working session for D5's spike. Group 4 is done. You stopped before group 5 with three open points, and this block answers them. Build group 5 and stop after it (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 83f4517672857af1f01acedd6fbbf7be772904df. git status --short is empty. CI run 51923285781 succeeded on it.
+- The review re-hashed the three-layer expected small-method/rules/workflow.md with shasum -a 256, and it matches its entry in copy.json.
+- In S2j you changed the setup of a group 2 test, test_a_layer_can_have_no_deltas_and_a_kind_of_its_own, which the block hadn't named as foreseen. The review read the diff: the assertion is unchanged, and the change is accepted. Under the standing clauses, a change like that is a stop.
+- Group 5, as assembly.md section 1 has it:
+  - Builds: the copy's record and hash, writing the folder, and the command with its exit code.
+  - Tests show: the whole copy equals the one written by hand; two builds under different conditions are identical; a failed build leaves nothing.
+  - Criteria: 1, 2, 3 (its last sentence) and 7.
+- Your open points, as the review names them:
+  - RV19-Q1, a value that opens a code block (such as ~~~): A = after filling the tokens, scan the finished text again and refuse the build if anything is left open. B = refuse only ~~~ in a value.
+  - RV19-Q2, the contract file: A = contract is required in base.json; it names a file that goes into the copy, and that file's header must have a version, or the build is refused. B = it stays optional, and the record says there is none.
+  - RV19-Q3, the command: A = assemble.py --base <folder> --layer <folder> ... --out <folder>, with layers from upper to lower. It exits 0 when built, 1 when refused with every problem listed, and 2 when called wrongly. B = one file lists the inputs, and the command takes only that file.
+
+HUMAN DECISION: RV19-Q1 A; RV19-Q2 A; RV19-Q3 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2j, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the three answers in assembly.md, citing S2k. Read group 5's cases through against the plan (section 5's Assembly criteria 1, 2, 3 and 7), assembly.md and the fixtures. Where they are silent or contradictory on a case, stop once with every open point, most critical first, each with options and your recommendation, before any code.
+3. Build group 5, test-first.
+   - The whole copy, written to a folder, must equal the expected one written by hand: every file, and copy.json with its hashes. Don't change the expected copies. If one turns out wrong, that is a stop.
+   - Two builds under different conditions must be identical. Name the conditions you vary.
+   - A failed build leaves nothing.
+   - Cover RV19-Q1 A's re-scan, with the ~~~ case; RV19-Q2 A's refusals; and RV19-Q3 A's three exit codes.
+   - Show each new test failing on 83f4517's code, with its failing assertion, before the code that passes it.
+   - Break the new code one piece at a time, as before, and report any break the tests miss.
+   - A change to earlier groups' code or tests that this block doesn't name is a stop, not an edit. Named as foreseen here: the earlier groups' tests may call the new entry point in place of the functions they call today, with their assertions unchanged.
+4. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion before its fix;
+   - the breaks you tried, and any the tests missed;
+   - which of assembly's criteria 1 to 7 are now shown, and by which tests;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for slice 2's next round, with your recommendations.
+   Don't start the next round.
+
+RULES AND WHERE THEY COME FROM
+- S2e's rules and its out of bounds list stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in approved work, or a change to earlier approved code or tests that the block doesn't name as foreseen, is a stop, not an edit (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Write build output only to a temporary folder outside the repository, or to a git-ignored path, and never commit it.
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: slice 2's next rounds (the start-time check, the hook, the real rules' anchors, any change to the real rules); building AS1 D; a link check (G2's is later); any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Block S2l, recorded 2026-12-26T17:44:32Z
+
+````text
+D5 spike, round 21 (S2l): RV20 answers and the threat model; build group 5, test-first; stop after group 5
+
+You are the working session for D5's spike. You stopped at S2k's step 2 with two open points and some readings. This block answers them and records the human's threat model. Then do S2k's steps 3 to 5 as recorded, with the changes below. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 83f4517672857af1f01acedd6fbbf7be772904df, and nothing was pushed in S2k. git status --short shows " M spikes/methods-loading/record.md" (block S2k) and " M spikes/methods-machinery/assembly.md" (RV19's answers, marked as not built yet).
+- The two cases your probe found on 83f4517 are taken as shown:
+  - a value of ~~~ used at the start of two lines closes its own code block;
+  - a value inside a comment yields a fake delta: mark.
+- After reading your stop, the human set the threat model, in the human's words: "we are not trying to make these detection perfect, thats not the goal. These plugins and rules are going to be deployed by teams and organizations, and they own the responsibility to maintain them and do the right things. if a bad actor deliberately tries to sabotage the rules and inject / bypass rules, then thats a bigger problem for the organization and team because it will be an internal actor, not an outside threat. its one thing to make these checks reasonable to protect against accidental things, but we do not need to spend too much cycles here, and more importantly at the deployed runtime, to make them highly secured as if product can get attacked by outside bad actors, which it will not." This agrees with D2c's limit: assembly makes copies consistent, not teams compliant.
+- Your open points, as the review names them:
+  - RV20-Q1, a value that hides or fakes a rule without leaving anything open: A = scan before and after filling, and refuse any change in structure. B = keep RV19-Q1 A, and also refuse values that start with ~~~, base:, soorma: or delta:. C = RV19-Q1 A alone, with the two cases accepted and documented.
+  - RV20-Q2, changing group 2's code: A = read_base and Base, and scan and Scan. B = only read_base and Base, to require contract and keep its version.
+  - RV20-Q3, the threat model: A = checks guard against accidental mistakes by the teams and organisations that own the rules. They don't guard against deliberate bypass by an insider, and there is no hardening against attackers at build or at runtime. Cases that need deliberate crafting are documented, not detected. Refusals already built stay.
+  - Your readings in S2k, accepted as written:
+    - contract gives the file's path in the base, and its header may have other fields;
+    - the contract is checked only once the rest of the base reads with no problem;
+    - --out may be a new or an empty folder; if it already holds something, or its parent doesn't exist, the build is refused with exit code 1;
+    - a build with no --layer is allowed;
+    - problems go to standard error, one per line;
+    - a failed write also exits 1 and leaves nothing.
+
+HUMAN DECISION: RV20-Q1 C; RV20-Q2 B; RV20-Q3 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2k, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record RV20-Q1 to Q3 and the accepted readings in assembly.md, citing S2l, with the two crafted cases documented as accepted under RV20-Q3 A. Add RV20-Q3 A to plan.md, in the human's words above, where later rounds will read it before they weigh an open point.
+3. Do S2k's steps 3 to 5 as recorded, with these changes:
+   - Under RV20-Q1 C, RV19-Q1 A's re-scan covers the single ~~~ case. Build no detection for the two crafted cases.
+   - The change to read_base and Base that RV20-Q2 B names is foreseen. Show every earlier test passing, unchanged, after it. Any other change to earlier groups' code, tests or fixtures is a stop.
+   - Weigh every open point against RV20-Q3 A. A case that only deliberate crafting reaches is recorded in assembly.md, not stopped on.
+   - Where a case is still unsettled, stop once with every open point, most critical first, each with options and your recommendation.
+4. Report as S2k's step 5 lists. Don't start slice 2's next round.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules and its out of bounds list stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's);
+  - build output goes only to a temporary folder outside the repository, or to a git-ignored path, and is never committed (S2k).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: slice 2's next rounds (the start-time check, the hook, the real rules' anchors, any change to the real rules); building AS1 D; a link check (G2's is later); detection for the two crafted cases; removing refusals already built; any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

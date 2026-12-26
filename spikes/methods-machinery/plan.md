@@ -26,6 +26,27 @@ stay outside the plugin, where a session under test can't read them. The human's
 **Sections 10 and 11 hold the human's decisions**, with the options that weren't chosen. Every answer was
 the one the plan had recommended, so its checks stand as written.
 
+## The threat model
+
+**Read this before weighing an open point.** The human decided it in block S2l (RV20-Q3 A), in these words:
+
+> we are not trying to make these detection perfect, thats not the goal. These plugins and rules are going to
+> be deployed by teams and organizations, and they own the responsibility to maintain them and do the right
+> things. if a bad actor deliberately tries to sabotage the rules and inject / bypass rules, then thats a
+> bigger problem for the organization and team because it will be an internal actor, not an outside threat. its
+> one thing to make these checks reasonable to protect against accidental things, but we do not need to spend
+> too much cycles here, and more importantly at the deployed runtime, to make them highly secured as if product
+> can get attacked by outside bad actors, which it will not.
+
+So:
+- **The checks guard against accidental mistakes** by the teams and organisations that own the rules.
+- **They don't guard against deliberate bypass by an insider.** Nothing is hardened against attackers, at build
+  or at runtime.
+- **A case that only deliberate crafting reaches is documented, not detected.** It isn't a reason to stop.
+- **Refusals already built stay.**
+
+This agrees with D2c's limit: assembly makes copies consistent, not teams compliant.
+
 ## 1. Terms
 
 | Term | Meaning here |
