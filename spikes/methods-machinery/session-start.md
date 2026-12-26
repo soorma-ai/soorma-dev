@@ -1,0 +1,160 @@
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+
+# Slice 2, second round: the session start
+
+At every session start, the plugin gets the copy a repository names, builds it again from its recorded inputs,
+and compares the two. It prints a record of the result, and a gate refuses the methods if the copy isn't good.
+This round builds that in the real package. It is judged by parts of checks 4 and 8 of
+[the plan](plan.md), section 5.
+
+**Status**: a plan. Nothing here is built. Section 3 holds the open points, which the human decides first.
+
+**What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
+hook can and can't do, and the plan's section 3, *What a session start does*.
+
+## 1. The groups
+
+The names in this table assume the recommendations in section 3.
+
+| Group | Builds | Tests show | Criteria |
+|---|---|---|---|
+| **1. The package as a base** | A version in `plugin.json`, the real `base.json` and the stub contract (section 2) | The real package assembles with no layer, and every rule file comes out byte for byte as it went in. An organisation can set the method's folder and state file, and a team can't (D8g) | Assembly 1 and 7, on the real package |
+| **2. The rebuild check** | `machinery/rebuild.py`: builds a copy again and compares every file, `copy.json` included. One function, and one command with an exit code | A good copy matches. An edit is named, exactly, even when the copy's own hash was updated too. So are a missing and an added file. Another format is refused, naming both | Check 4: 3 and 4. Check 8: 5 and 7 |
+| **3. The cache** | `machinery/cache.py`: gets a plugin's base, or a copy with its layers, from a git tag, and keeps it | Two versions of one plugin stay apart. A full cache needs no network. A version that can't be fetched is named with its source. A damaged entry is found and never used | Check 8: 6, and the fetching in 1 to 3 |
+| **4. The start** | `hooks/session_start.py`: reads the configuration value, uses groups 2 and 3, then prints the record and after it the index or the refusal. The `fork` start. The head points at the copy | Each of the five starts prints one record, with the values the test worked out itself. An edit after a good start is caught at the next one. A newer or older plugin still matches. The output and the time stay inside their limits | Check 4: 1 to 4, 7 and 8. Check 8: 1 to 5 and 7 |
+| **5. The gate** | `hooks/gate.py`, from the probes' gate, on the real verdict | Without a good verdict, the methods' skills, the copy and the plugin's own rules are refused, and other work goes on. A gate that breaks keeps blocking | Check 4: 5. Check 8: 3 and 5 |
+
+There is a stop after each group (RV10-Q6 A). The order lets each group use only what is already shown.
+
+**What waits for a session**, in slice 3: that the record comes before the first model turn (check 4, 1), that a
+refused session reads no rule (5), and the audit log's content (6). Checks 8.1, 8.3 and 8.4 also run as sessions
+there. `check_machinery.py`, which judges sessions, is written with them.
+
+**No model session** (RV2-Q1 A). The tests run each hook as Claude Code does, as a process with the event on its
+standard input. They run no `claude` command.
+
+**The tests' inputs**: throwaway git repositories with tags, made by each test in a temporary folder and used
+as local sources. The small base and its layers give the deltas, because the real rules have no `base:` anchors
+until the third round. The real package gives the values and the size. `make_fixtures.py` stays in the third round.
+
+**How expected values stay independent**: a test works out hashes and commits with its own code, `shasum` or
+git, never with the plugin's.
+
+### What the threat model means here
+
+The checks catch accidents (RV20-Q3 A). These need someone set on getting past them, so they are documented and
+not detected:
+- editing a cached file and the cache's own note of its hash together;
+- editing the verdict that the start leaves for the gate;
+- a configuration value or a source that points at rules made to mislead;
+- the gate's known gaps, listed in the plan's section 3.
+
+An edit made in the middle of a session is found at the next start, as check 4's criterion 4 says.
+
+### The seams
+
+| Deferred | The seam in this round |
+|---|---|
+| A layer in another repository, for team copies (RV21-Q3 A) | One function says where an input comes from, given its kind and name. Today it has two answers: the base's source, and the copy's repository |
+| The release check in CI (LA-8) | The rebuild is a command with an exit code, and the hook calls the same function |
+| The review plugin's base (RV-1) | The cache is keyed by plugin and version. The record is a list of inputs |
+| Mirrors of the base (D8l) | The source is a setting, and the tests' local repositories use exactly that |
+| The copy as a plugin (check 7) | The rebuild takes a folder, wherever it is |
+| Other agents (D4) | The rebuild, the cache and the record know no agent. Only the two hooks know Claude Code |
+| A gate that lets calls through when it breaks (RV9-Q4) | One setting in the hook's registration |
+| The full contract (slice 3) | The stub is one file that slice 3 replaces |
+| The specification method's rules | One more line in `base.json`'s `folders` |
+
+## 2. What the real package gets
+
+Nothing below is written yet. **Group 1** adds the first three (RV21-Q1 B), and doesn't touch the rules.
+
+- **`.claude-plugin/plugin.json`** gains `"version": "0.1.0"`.
+- **`contract/contract.md`**, the stub: a header with `version: 0.1`, and a line saying that slice 3 replaces it.
+  ST7 asks whether it also holds the record's form.
+- **`base.json`**, at the package's top level:
+  - `folders`: `build-method/rules` from `skills/build-method/rules`, and `contract` from `contract`. The first
+    is the place that probe 2's session read from.
+  - `contract`: `contract/contract.md`.
+  - `values`, by D8g and D8p:
+
+| Value | Default | Locked | Who may set it |
+|---|---|---|---|
+| `build-method-name` | `AI-DLC` | No | Organisation, team |
+| `build-docs-folder` | `aidlc-docs` | No | Organisation |
+| `build-state-file` | `aidlc-state.md` | No | Organisation |
+| `missing-base` | `stop`; the other choice is `continue` | No | Organisation, architecture, team |
+| `base-source` (if ST4 is B) | This repository's address | No | Organisation |
+
+The third round puts the first three into the rules as tokens. The contract's own configured values, such as the
+PRD tag's pattern, come with the contract in slice 3.
+
+**Tried in a scratch folder**: with a stand-in for these three files, the assembler built the real package with
+exit code 0. All 39 rule files came out unchanged, in 0.24 seconds.
+
+## 3. Where the plan is silent or contradicts itself
+
+**Open.** The recommendations are the working session's. The most critical come first.
+
+| # | Question | Options | Recommendation |
+|---|---|---|---|
+| ST1 | **What happens to the closed tests that are built from the live package?** The head and the index must now name the copy, but stage 1's and the probes' tests take both from the package. In a trial, the new head broke 7 of stage 1's 46 tests and all 58 of the probes' | **A**: those tests get a small frozen copy of three files (the head, `session_start.py` and `hooks.json`, as at `615dea7`), laid over the live package. Only their setup changes. **B**: the probes' tests are removed, since both probes are done, and stage 1's get A's treatment. **C**: the head and `session_start.py` stay as they are this round, with a new hook around them | **A**. The evidence stays runnable, and no assertion changes. With C, the head would send a session to the plugin's own rules while the index names the copy, and the same question returns in the third round |
+| ST2 | **Is an edited copy the copy's fault or the cache's?** The hook fetches the copy into the cache (OP4 A). Check 4 calls an edited copy "mismatched". Check 8, case 6, blames the cache for a damaged entry and not the copy | **A**: the fetched copy is always judged as the copy: an edit is a mismatch, is refused, and isn't repaired without a word. Only the base and the layers are cache entries that can be damaged. **B**: any changed file in the cache is damage, and is fetched again | **A**. With B, check 4's edit could never be seen, because it would be repaired first. The refusal says how to repair it: delete the fetched copy and start again |
+| ST3 | **Where is everything?** No source names the configuration file, a layer's folder beside the copy, or a base's tag | **A**: fixed places. The code repository's `.methods.json` gives `source`, `tag` and `copy`, the copy's folder. A layer is in `layers/<name>/` beside the copy's folder. A base is at the tag `<plugin>-v<version>`, in `plugins/<plugin>/`. **B**: `.methods.json` also names each layer's folder and the tag's pattern | **A**. A team then writes three values, and an organisation can't move a layer without its copy. Each place is one constant |
+| ST4 | **Where is the base's source set?** D8l says "a configured location", which lets an organisation use a mirror. It doesn't say where | **A**: in each code repository's `.methods.json`. **B**: a configured value, `base-source`, which only an organisation may set. The start reads it from `copy.json`, before the rebuild. **C**: each person's plugin settings | **B**. A move to a mirror is then one change for the whole organisation. If the value in `copy.json` was edited by accident, either the fetch fails or the rebuild names `copy.json` |
+| ST5 | **How long may the first start take?** The hook's limit is 10 seconds today. A first start fetches two repositories, and a hook that runs out of time prints no record | **A**: the hook's limit becomes 60 seconds, and all fetching together stops at 45, so that a verdict is always printed. A start with a full cache must still finish within 10. **B**: the limit stays at 10 seconds, and a person fills the cache with a command first | **A**. B adds a step to every new machine and every new release |
+| ST6 | **What follows a damaged cache entry?** Case 6 says it is reported and never used, not whether the session goes on | **A**: it is fetched again, and the start says so. Only if that fails does it count as an input that can't be fetched. **B**: the session is refused until somebody deletes the entry | **A**. The entry is only a cache, and the source still has the right one |
+| ST7 | **Where is the record's form fixed?** HC-5 makes it part of the contract, which is a stub until slice 3. The plan's example also has one contract version, though the installed plugin and the copy can hold two | **A**: the stub holds the record's form and nothing else, and a test compares the hook's output with it. The first line gives the plugin's contract version, whose form this is. The copy's is a line of its own. **B**: the form is written in this file, and slice 3 moves it | **A**. The form then has one place from the start |
+| ST8 | **Must a layer's version match its tag?** AS9 leaves that check to a later round. This is the first one that knows the tag. The plan's example gives the tag, `v2`, as the organisation's version | **A**: the session start refuses a copy whose tag isn't `v` and its last layer's version. **B**: the record gives both, the version for each input and the tag for the copy. Refusing waits for the release check (LA-8) | **B**. The tag and commit already say which release this is. A forgotten version is better refused at the release than in every team's sessions |
+| ST9 | **May the working session read Claude Code's documentation in the next rounds?** Four facts aren't in [probes.md](probes.md): whether `${CLAUDE_PLUGIN_DATA}` is set for a plugin loaded with `--plugin-dir`; which variables a hook receives; which session ID a subagent's tool call carries; and what a session shows when a start hook runs out of time | **A**: yes, reading only, at code.claude.com/docs. **B**: no. The review supplies them | **A**. The first and third decide where the cache is and how the gate finds its verdict |
+
+### ST10: smaller readings, to confirm together
+
+1. **No configuration value**: the start prints the index and how to name a copy, and no record, because there is
+   no copy to record. The gate refuses the methods (RV8-Q1 A).
+2. **A copy that can't be fetched** always stops the methods. `missing-base` can't relax it, because there would
+   be nothing to run.
+3. **`missing-base` is read from the layers**, at the copy's tag. Without the base, its default and locks can't
+   be read, so the lowest layer that sets it decides, and `stop` holds if none does.
+4. **"Not checked" still compares the copy's files with the hashes in `copy.json`.** An accidental edit is then
+   still caught without the base. An edit that also updates the hashes isn't, as the plan's limit of case 4 says.
+5. **Inputs that no longer build** count as a mismatch. The record gives the first problem and how many more.
+6. **Every difference is named**, a missing or an added file too. Only `.DS_Store`, which macOS makes when a folder
+   is opened, is ignored. A list too long for the output's limit ends with how many more there are.
+7. **The result isn't cached.** LA-9 and the plan allow it, but a rebuild of the real rules took 0.24 seconds.
+8. **A tag is fetched once.** A released tag doesn't move, so a start with a full cache uses no network. The record
+   gives the commit.
+9. **A tag that gives another version** than its name says counts as one that can't be fetched.
+10. **The gate looks up the verdict by session.** The start removes the old one first, so a start that fails leaves
+    none, and the gate blocks (RV9-Q4 A). With a good verdict the gate decides nothing, as in probe 2.
+11. **The session copies the record into the audit log**, as OP9 A has it. The head tells it to, because only the
+    build method has that log (HC-5). The hook says whether a copy is due. After compaction, one is due if any line
+    but `start:` changed.
+12. **The record holds no path or address from the machine.** It names the copy's repository by the last part of
+    its source. A refusal gives the full source, outside the record.
+13. **A relative source** is read from the place that gives it: the folder of `.methods.json`, or the copy's
+    source for `base-source`. The third round's fixtures need that to have commits known beforehand.
+14. **`.methods.json` is looked for** from the session's folder up to the top of its git repository.
+15. **Git never asks for a password**, and a person's line-end settings don't change what it fetches. Without git,
+    every input counts as one that can't be fetched.
+16. **A cache entry is filled beside its place** and moved there in one step, so two sessions can start together.
+    Nothing removes old entries in the spike.
+17. **The specification method isn't in `base.json` yet.** The plan's seam says that its folder exists and is
+    assembled like the other, but the stub has no rule files, and git holds no empty folder.
+18. **When assembly's output changes**, the copies written by hand fail their tests. The same commit then raises
+    the format number (RV21-Q2 A). Every copy in the old format must be built again before its teams can use
+    that plugin version.
+
+## 4. Changes to earlier work, to be named as foreseen
+
+A change to approved code or tests is a stop unless a block names it. This round needs these:
+
+| File | Change | Group |
+|---|---|---|
+| `test_session_start.py`, in the package | It fixes the four starts, the one hook event and the hook as a single file. All three change | 4 and 5 |
+| `test_package.py`, in the package | Two tests read the head's links to the plugin's own rules. The links become places in the copy | 4 |
+| `session_start.py`, `hooks.json` and the build method's `SKILL.md` | The start, `fork`, the gate and the copy's place | 4 and 5 |
+| The package's `README.md` | What is inside, and how to try it | 1, 4 and 5 |
+| Stage 1's `test_check_loading.py`, and the probes' `test_probe_hooks.py` and `test_check_probes.py` | Their setup only, if ST1 is A. These are out of bounds until a block says otherwise | 4 |
+
+`assemble.py` needs no change. Neither do its tests and fixtures, the probes, or their judge.

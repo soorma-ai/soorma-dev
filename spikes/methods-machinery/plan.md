@@ -4,7 +4,8 @@
 
 **Status**: decided, in block S2b, with four points added in block S2c ([the
 record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2
-has begun: [assembly.md](assembly.md) says how far it is.
+has begun: its first round, [assembly](assembly.md), is done. Its second is planned in
+[session-start.md](session-start.md).
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
@@ -418,6 +419,7 @@ Each deferred part has a place to attach, so that later work adds to stage 2 rat
 |---|---|
 | Team layers, and a parent shared by teams (LA-4) | Assembly takes an ordered list of layers of any length. Tests use three |
 | An upper layer's change that a lower layer may replace (AS1 D, deferred in block S2f) | A delta's header has a fixed list of fields. An optional `mode` can join it without changing any delta written now. One function decides replacements, and D's test would go there |
+| A layer in another repository than its copy (RV21-Q3 A) | One function says where an input comes from, given its kind and name |
 | The release check in CI (LA-8) | The rebuild is one command with an exit code. The hook calls the same code |
 | The review plugin's base (RV-1) | Inputs and the cache are keyed by plugin **and** version. The record is a list |
 | The specification method's rules | One folder for each method in the copy. The stub's folder exists and is assembled like the other |
@@ -464,8 +466,18 @@ Each slice ends with a stop, and the riskiest part comes first:
 
 **Slice 2 has three rounds** (RV10-Q2 A):
 1. Assembly, on the small base: criteria 1 to 7. Its plan is [assembly.md](assembly.md).
-2. The cache, the rebuild check, the record, the `fork` start and the gate, in the real package.
+2. The cache, the rebuild check, the record, the `fork` start and the gate, in the real package. Its plan is
+   [session-start.md](session-start.md).
 3. The tokens in the real rules (criterion 8), and the fixture repositories.
+
+**For the second round, decided in block S2m**:
+- **It runs on the real package** (RV21-Q1 B), which gets a short contract file with a version, and a
+  `base.json` that follows D8g. The real rules don't change. Slice 3 replaces the contract file.
+- **The format number in `copy.json` goes up whenever the same inputs give another output** (RV21-Q2 A). A copy
+  in any other format is refused, naming both, as LA-10 asks.
+- **The rebuild gets the base from the configured source**, and a layer from the copy's own repository, at the
+  copy's tag (RV21-Q3 A). A layer kept in another repository waits for team copies.
+- **`copy.json` is compared too**, and named like any other edited file (RV21-Q4 A).
 
 **Every later runbook allows the method's own setup commands** (RV10-Q1 A), such as making its folders and
 writing its first files from the shell. Probe 2's session had one refused by the permission rules, because

@@ -1559,3 +1559,60 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slice 2's next rounds (the start-time check, the hook, the real rules' anchors, any change to the real rules); building AS1 D; a link check (G2's is later); detection for the two crafted cases; removing refusals already built; any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2m, recorded 2026-12-26T17:59:11Z
+
+````text
+D5 spike, round 22 (S2m): slice 2's second round, plan first: write its plan, stop before code
+
+You are the working session for D5's spike. Slice 2's first round, assembly, is done. This block answers your four open points and starts the second round. That round builds the cache, the rebuild check, the record, the fork start and the gate, in the real package (plan section 9, RV10-Q2 A). As in the first round, write its plan before any code and stop on its open points. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 615dea7d2a168fa8b6b1b2a1a220bd414373d7d8. git status --short is empty. CI run 51985610974 succeeded on it.
+- The review checked the diff 83f4517..615dea7: no earlier fixture changed; the only line removed from earlier tests is the file's opening description; in the code, only read_base and Base changed.
+- Assembly's criteria 1 to 7 are shown, as your S2l report maps them.
+- Your open points, as the review names them:
+  - RV21-Q1, which base the next round runs on: A = the small base, and the real base gets a short contract file with a version in the third round. B = add a short contract file with a version, and a base.json that follows D8g, to the real package now, so the second round runs in the real package as plan section 9 says. The real rules don't change, and slice 3 replaces the contract file.
+  - RV21-Q2, a newer plugin that assembles the same inputs differently: A = raise the format number in copy.json whenever the output for the same inputs changes, and refuse other formats by name, as LA-10 asks. B = rebuild with the script from the base's own version.
+  - RV21-Q3, where the rebuild gets each input: A = the base from the configured source, and a layer from the copy's own repository, at the copy's tag; a layer kept in another repository waits for team copies, and that is its seam. B = copy.json also records a location for each input.
+  - RV21-Q4, whether copy.json itself is compared in the rebuild: A = yes, and it is named like any other edited file. B = compare only the rule files.
+
+HUMAN DECISION: RV21-Q1 B; RV21-Q2 A; RV21-Q3 A; RV21-Q4 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2l, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the four answers in plan.md, citing S2m. Close the first round in assembly.md with a line naming 615dea7 and CI run 51985610974.
+3. Write the second round's plan beside assembly.md, in its form: the groups, what each builds, what its tests show, and the plan section 5 criteria each meets, with a stop after each group.
+   - Cover the cache, the rebuild check, the record, the fork start and the gate, as plan sections 3 and 5 describe them, in the real package.
+   - Under RV21-Q1 B, name the stub contract file and base.json that the real package gets, and the group that adds them. Write neither yet.
+   - Name every seam, and say how the round stays within RV20-Q3 A (the threat model) and RV2-Q1 A (no model session).
+4. Read plan.md, probes.md, assembly.md and the real package through for this round. Where they are silent or contradictory on a case, add it to the new plan as an open point, with options and your recommendation, most critical first. Weigh each against RV20-Q3 A: a case only deliberate crafting reaches is recorded, not asked.
+5. Run python3 -I tools/validate.py. Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report.
+6. Stop and report:
+   - the SHA and CI run ID, with its conclusion;
+   - the new plan's groups;
+   - its open points, with your recommendations;
+   - git status --short;
+   - anything you decided without asking.
+   Write no code, test or fixture this round.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green, when code comes (the human's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any code, test or fixture; any change under plugins/, including the stub contract and base.json, which wait for their group; slice 2's third round (tokens in the real rules, criterion 8, the fixture repositories); building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

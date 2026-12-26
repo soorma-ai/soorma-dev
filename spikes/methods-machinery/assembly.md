@@ -8,6 +8,8 @@ around it, on a small base written by hand. It is judged by criteria 1 to 7 of *
 
 **Status**: section 2 is decided, in blocks S2e and S2f ([the record](../methods-loading/record.md)).
 All five groups are built.
+**This round is closed**: commit `615dea7`, CI run 51985610974, success. The next one's plan is
+[session-start.md](session-start.md).
 
 **Why this file is here**: the plan says what stage 2 shows, and stays readable if each slice keeps its
 own details beside it, as [probes.md](probes.md) does. It is also the one place that describes the file
