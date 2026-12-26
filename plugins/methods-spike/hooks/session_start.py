@@ -5,23 +5,23 @@ The output is the provenance record, then the methods index, or why no method ca
 the index names both methods and holds neither one's rules. Keep the output under 10,000 characters: over that,
 Claude Code hands the session a file path instead.
 
-It also leaves a verdict for the session in the plugin's data folder, which the gate looks up. This hook holds what
-belongs to Claude Code. The check itself is in machinery/provenance.py.
+It also leaves a verdict for the session in the plugin's data folder. The gate, gate.py, looks it up and refuses the
+methods without a good one. This hook holds what belongs to Claude Code. The check itself is in
+machinery/provenance.py.
 """
 
 import hashlib
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "machinery"))
+sys.path[:0] = [str(ROOT / "hooks"), str(ROOT / "machinery")]
 import provenance  # noqa: E402
+from gate import SESSION, verdict_place  # noqa: E402
 
 STARTS = ("startup", "resume", "clear", "compact", "fork")
-SESSION = re.compile(r"[A-Za-z0-9-]+")
 
 INDEX = """\
 # Methods index (methods-spike plugin)
@@ -65,8 +65,8 @@ REFUSAL = """
 
 {why}
 
-If the user names one of the methods, tell them this. Don't load its skill, and don't take its rules from
-the plugin folder or anywhere else. Other work isn't affected.
+If the user names one of the methods, tell them this. Both skills are refused, and so are the fetched copies
+and the plugin folder. Don't take the rules from anywhere else. Other work isn't affected.
 """
 
 HOW_TO_NAME = """\
@@ -80,9 +80,10 @@ repository. It gives the repository that holds the copy, a tag there, and the co
 Then start a new session."""
 
 EDITED = """\
-The copy differs from what its recorded inputs give. To repair it, delete the folder {copy}, then start a
-new session, which fetches it again. If it is refused again, the copy is wrong at its tag, and that is for
-the people who release it."""
+The copy differs from what its recorded inputs give. The user can repair it, outside this session:
+delete the folder {copy}, then start a new session, which fetches the copy again.
+Here, every command that names the folder is refused. If the copy is refused again after that, it is
+wrong at its tag, and that is for the people who release it."""
 
 
 class Refusal(Exception):
@@ -124,12 +125,6 @@ def check_copy(source, session):
         check.stop("the plugin has no folder for its data", "CLAUDE_PLUGIN_DATA isn't set, so there is no place for the "
                                                             "cache and the verdict.")
     return check
-
-
-def verdict_place(session):
-    """Where the session's verdict is. The gate looks here."""
-    data = os.environ.get("CLAUDE_PLUGIN_DATA")
-    return Path(data) / "verdicts" / f"{session}.json" if data and session else None
 
 
 def take_verdict(place):

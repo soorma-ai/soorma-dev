@@ -7,8 +7,8 @@ and compares the two. It prints a record of the result, and a gate refuses the m
 This round builds that in the real package. It is judged by parts of checks 4 and 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Groups 1
-to 4 are built. Group 5, the gate, isn't, so nothing enforces a refusal yet.
+**Status**: section 3 is decided, from block S2n on ([the record](../methods-loading/record.md)). All five
+groups are built. What only a session can show waits for slice 3: the list is below section 1's table.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
@@ -27,7 +27,8 @@ There is a stop after each group (RV10-Q6 A). The order lets each group use only
 
 **What waits for a session**, in slice 3: that the record comes before the first model turn (check 4, 1), that a
 refused session reads no rule (5), and the audit log's content (6). Checks 8.1, 8.3 and 8.4 also run as sessions
-there. `check_machinery.py`, which judges sessions, is written with them.
+there. `check_machinery.py`, which judges sessions, is written with them. The runs also confirm that a subagent's
+tool call carries the main session's ID (G5-4 A), and allow the copy's folder (G4-5 A).
 
 **No model session** (RV2-Q1 A). The tests run each hook as Claude Code does, as a process with the event on its
 standard input. They run no `claude` command.
@@ -287,6 +288,37 @@ Details filled in while building:
 
 Accepted, and not detected: a data folder that stops being writable in the middle of a session. The next start says
 `stopped`, but can't remove the good verdict that an earlier start left.
+
+### The gate
+
+**Decided in block S2s**: G5-1 to G5-5, all **A**.
+
+- **The person repairs an edited copy**, by deleting its folder outside the session (G5-1 A). The refusal says so. The
+  gate refuses every command that names the folder, that one too.
+- **`onFailure` is `block`** on `PreToolUse` and `UserPromptExpansion` (G5-2 A), as in the probes. It needs Claude Code
+  2.1.295 or later. If Python is missing, every tool the gate watches is then blocked in every session with the plugin on.
+- **Without a verdict** the skills, the plugin's folder and the whole cache are refused (G5-3 A).
+- **A subagent's call is taken to carry the main session's ID** (G5-4 A). If it doesn't, no verdict is found and the call
+  is refused, which is the safe side.
+- **The plugin's own folder is refused too**, so a session that loads the plugin from a working clone can't edit it there
+  without a good copy (G5-5 A).
+
+Details filled in while building:
+- **The gate is the probes' gate** with the real verdict, `<data folder>/verdicts/<session>.json`. The start and the gate
+  share the one function that says where that is.
+- **The whole cache is refused in every refusal**, not only without a verdict. It also holds the base, whose rules would
+  run the method without a copy.
+- **`Monitor` is judged like a shell command**, because it runs one (`tools-reference`). The probes' gate didn't name it.
+- **An event that can't be read is blocked**, whatever the verdict is, because its session isn't known.
+- **The gate gives the start's reason**, cut at 300 characters. The record has all of it.
+
+Accepted, as in the probes' gate: a search from a folder above the cache or the plugin is refused, since it looks inside
+them. The cache is below the person's home folder. In a session with no good copy, a recursive search of the whole home
+folder is therefore refused. So is any command with a flag such as `-r`, if the session's folder is the home folder
+itself. Sessions in a project's folder aren't affected.
+
+**The probes are closed.** `make_probes.py` builds only from commits up to `2f2d3b3`, since the head's words changed after
+it.
 
 ## 4. Changes to earlier work, to be named as foreseen
 

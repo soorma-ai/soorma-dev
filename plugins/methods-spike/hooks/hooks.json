@@ -1,5 +1,5 @@
 {
-  "description": "At every session start, checks the copy of the methods that the repository names, and prints the provenance record and the methods index, or why no method can run.",
+  "description": "At every session start, checks the copy of the methods that the repository names, and prints the provenance record and the methods index, or why no method can run. Without a good copy, the gate refuses both methods and their rules, and other work goes on.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,31 @@
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
             "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Skill|Read|Grep|Glob|Bash|PowerShell|Monitor|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/gate.py\"",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/gate.py\"",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

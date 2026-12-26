@@ -12,6 +12,7 @@ name is a working name. The plan, the checks and their pass criteria are in
 | Path | Purpose |
 |---|---|
 | [`hooks/session_start.py`](hooks/session_start.py) | At every session start, has the repository's copy checked, then prints the provenance record and a short index, or why no method can run. The index names both methods and holds neither one's rules |
+| [`hooks/gate.py`](hooks/gate.py) | Refuses both methods and their rules in a session whose start found no good copy |
 | [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organisation or a team may set |
 | [`contract/contract.md`](contract/contract.md) | A stub of the hand-off contract. So far it holds only the form of the provenance record |
 | [`machinery/assemble.py`](machinery/assemble.py) | Assembles one copy of the rules from a base and its layers. [How it works](../../spikes/methods-machinery/assembly.md) |
@@ -38,12 +39,31 @@ package's rules and an organisation's changes, and released at a tag. A code rep
 the file. `copy` is the copy's folder there, with the layers it was made from in `layers/` beside it.
 
 At every start, the hook fetches the copy and what it was made from, builds it again and compares the two. If
-they differ, or something can't be had, it says why and offers no method. Nothing enforces that yet: the gate that
-refuses the skills and the rule files comes next. [How it works](../../spikes/methods-machinery/session-start.md).
+they differ, or something can't be had, it says why and offers no method.
+[How it works](../../spikes/methods-machinery/session-start.md).
 
 **No base tag exists yet.** The check gets the base from a tag such as `methods-spike-v0.1.0`, and this repository
 has none. Until it does, only a copy whose organisation sets `base-source` to a repository with such a tag can be
 checked. The tests make theirs in a temporary folder.
+
+## What the gate refuses
+
+In a session with no good copy, the gate refuses three things, and other work goes on:
+- both methods' skills, called by Claude or typed as `/name`;
+- every file tool, search or shell command that reaches a fetched copy or the rest of the cache;
+- the same for this plugin's own folder. If you load the plugin from a working clone, such a session can't edit the
+  plugin there.
+
+A search from a folder above these looks inside them, so it is refused too. That includes a recursive search of your
+whole home folder.
+
+**To repair an edited copy**, delete the folder that the session's start names, in your own terminal, then start a new
+session. The gate refuses that command inside the session. If the new session refuses the copy again, it is wrong at
+its tag, and its owners have to release it again.
+
+The gate guards against accidents, not against someone set on getting past it. If it fails or can't start, it blocks,
+which needs Claude Code 2.1.295 or later. Without Python 3, the tools it watches are blocked in every session where the
+plugin is on.
 
 ## Trying it
 

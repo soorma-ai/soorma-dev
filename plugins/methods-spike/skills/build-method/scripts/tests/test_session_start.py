@@ -79,7 +79,6 @@ def index_id(text):
 class Registration(unittest.TestCase):
     def test_registered_for_each_source_and_runs_the_script(self):
         config = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-        self.assertEqual(["SessionStart"], list(config["hooks"]))
         matched = set()
         for group in config["hooks"]["SessionStart"]:
             matched |= set(group["matcher"].split("|"))
@@ -92,6 +91,22 @@ class Registration(unittest.TestCase):
         """ST5 A: 60 seconds for the hook and 45 for fetching, so that a verdict is always printed."""
         config = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
         self.assertEqual([60], [hook["timeout"] for group in config["hooks"]["SessionStart"] for hook in group["hooks"]])
+
+
+    def test_the_gate_is_registered_and_blocks_when_it_fails(self):
+        """RV9-Q4 A. On a session's start there is nothing to block, so onFailure isn't used there."""
+        events = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual({"SessionStart", "PreToolUse", "UserPromptExpansion"}, set(events))
+        for event in ("PreToolUse", "UserPromptExpansion"):
+            with self.subTest(event=event):
+                self.assertEqual(1, len(events[event]))
+                (hook,) = events[event][0]["hooks"]
+                self.assertEqual('python3 -I "${CLAUDE_PLUGIN_ROOT}/hooks/gate.py"', hook["command"])
+                self.assertEqual("block", hook["onFailure"])
+                self.assertFalse(hook.get("async"), "an async hook can't block")
+        self.assertEqual({"Skill", "Read", "Grep", "Glob", "Bash", "PowerShell", "Monitor", "Edit", "Write", "NotebookEdit"},
+                         set(events["PreToolUse"][0]["matcher"].split("|")))
+        self.assertNotIn("matcher", events["UserPromptExpansion"][0])
 
 
 class Output(unittest.TestCase):

@@ -1976,3 +1976,87 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 5 (the gate, hooks/gate.py, onFailure); any change to assemble.py, rebuild.py, cache.py or the real rules; changes to contract.md beyond the two phrases; changes to the closed tests beyond their setup under ST1 A; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes' judge and the probes themselves; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2s, recorded 2026-12-26T22:56:17Z
+
+````text
+D5 spike, round 28 (S2s): session-start group 5, the gate, test-first; stop after group 5
+
+You are the working session for D5's spike. Group 4 is done. This block answers your five open points for group 5 and builds group 5, the last group of the second round. Stop after group 5 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = d910eadd2923c5b6d47b4170b36238b366647c16. git status --short is empty. CI run 52019388342 succeeded on it.
+- The review compared the three files in spikes/methods-machinery/fixtures/package-615dea7/ with git at 615dea7, and they hash the same. In the diff, the three closed test files change only their setup.
+- Unchanged since 2f2d3b3: assemble.py, rebuild.py, cache.py, the real rules, make_probes.py, check_loading.py, check_probes.py and the probes folder.
+- Accepted, as session-start.md records it: a data folder that stops being writable mid-session leaves an earlier good verdict. No work follows from it now.
+- Not yet recorded: make_probes.py no longer builds from commits after 2f2d3b3, as you reported.
+- Group 5, as session-start.md section 1 has it:
+  - Builds: hooks/gate.py, from the probes' gate, on the real verdict.
+  - Tests show: without a good verdict, the methods' skills, the copy and the plugin's own rules are refused, and other work goes on. A gate that breaks keeps blocking.
+  - Criteria: check 4, 5; check 8, 3 and 5.
+- Your open points:
+  - G5-1, repairing an edited copy: A = the person deletes the folder outside the session, and the refusal says so. B = the gate lets that one deletion through.
+  - G5-2, onFailure: A = "block" on PreToolUse and UserPromptExpansion, as in the probes (RV9-Q4 A; Claude Code here is 2.1.358). B = leave it out.
+  - G5-3, no copy known (no verdict): A = refuse the skills, the plugin's folder and the whole cache. B = only the skills and the plugin's folder.
+  - G5-4, a subagent's session ID: A = rely on it, and confirm it in slice 3's runs. B = find out first, with a session.
+  - G5-5, the gate also refuses the plugin's own folder: A = accept and document it. B = an exception for developers.
+
+HUMAN DECISION: G5-1 A; G5-2 A; G5-3 A; G5-4 A; G5-5 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2r, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the answers in session-start.md, citing S2s.
+   - Under G5-4 A, add to slice 3's list that the runs confirm a subagent's call carries the main session's ID.
+   - Add one line on the side effect: make_probes.py builds only from commits up to 2f2d3b3, since the head's words changed after it. The probes are closed.
+3. Read group 5's cases through, against section 1, the probes' gate and the verdict that group 4 writes. Where the sources or this block are silent or contradictory on one, stop once with every open point, most critical first, each with options and your recommendation, before any code. Weigh each against RV20-Q3 A.
+4. Build group 5, test-first.
+   - Foreseen here, as section 4 lists them for group 5:
+     - a new hooks/gate.py, built from the probes' gate. The probes' own gate and its tests don't change;
+     - hooks.json, which registers the gate with onFailure under G5-2 A;
+     - session_start.py and the build method's SKILL.md, for the gate only;
+     - test_session_start.py, for the registration;
+     - the package's README.md, saying what the gate refuses, how to repair a copy (G5-1 A) and G5-5 A.
+     Name any other new test file in your report.
+   - The tests run the gate as a process, with the event on standard input and the environment variables the documentation gives. The verdicts they use are written by the real start hook or worked out by the test itself, never by gate.py. No claude command.
+   - Show each new test failing against a stub gate with the final interface, on its own assertion, before the code that passes it.
+   - Break the new code one piece at a time, and report any break the tests miss.
+   - Any change to earlier code, tests or fixtures not foreseen here is a stop. That includes assemble.py, rebuild.py, cache.py, provenance.py's behaviour, the probes and the closed tests.
+5. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion against the stub;
+   - the breaks you tried, and any the tests missed;
+   - each foreseen change to an earlier file, with what changed;
+   - git status --short;
+   - anything you decided without asking;
+   - for each of checks 4 and 8 in plan.md section 5, which criteria the second round now covers, and which wait for slice 2's third round or slice 3;
+   - your open points for the third round, with your recommendations.
+   Don't start the third round.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md): the gate guards against accidents, and crafted cases are documented, not detected;
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Build, cache, verdict and hook output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - reading Claude Code's documentation under code.claude.com/docs, reading only (ST9 A), citing each page you rely on.
+  The tests use no network.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: slice 2's third round (tokens in the real rules, criterion 8, the fixture repositories); any change to assemble.py, rebuild.py, cache.py or the real rules; changes to provenance.py's behaviour; changes to contract.md; the probes, their gate, their judge and their tests; the closed tests; building AS1 D; a link check; tools/ and .github/; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
