@@ -7,7 +7,7 @@ around it, on a small base written by hand. It is judged by criteria 1 to 7 of *
 [the plan](plan.md), section 5. Criterion 8 needs the real rules, and belongs to the slice's third round.
 
 **Status**: section 2 is decided, in blocks S2e and S2f ([the record](../methods-loading/record.md)).
-Groups 1 and 2 are built. Groups 3 to 5 aren't.
+Groups 1 to 3 are built. Groups 4 and 5 aren't.
 
 **Why this file is here**: the plan says what stage 2 shows, and stays readable if each slice keeps its
 own details beside it, as [probes.md](probes.md) does. It is also the one place that describes the file
@@ -30,6 +30,9 @@ There is a stop after each of groups 2 to 5 (RV10-Q6 A).
 
 **How the expected copies stay independent**: they are typed from the base and the layers, before the
 code exists. Their hashes come from the system's own checksum command, not from `assemble.py`.
+
+**Until group 4 fills the tokens**, group 3's tests fill them from a small table typed by hand, and then
+compare whole files with the expected copies (RV17-Q1 A, block S2i). Group 4 removes the table.
 
 **Seams kept**: the layers are a list of any length, and every input is keyed by name and version. The
 rebuild check of the next round calls the same function that the command does.
@@ -95,6 +98,9 @@ How the text is read:
 - **A code fence may stand after a list or quote mark** (RV16-Q2), by the rule in `tools/validate.py`.
 - **An anchor, a mark or `<!--` is just text only in a closed code block** (RV16-Q3), in the base and in
   deltas alike.
+
+**Blank lines at the start or end of a delta's text** go into the copy as written (RV17-Q2 A, block S2i). The
+script adds only a missing final line end, so that its own mark starts on a new line.
 
 **Relative links in a delta** are written as seen from the file of the copy that they end up in, not from the
 layer's folder (RV16-G2). Nothing checks them yet. The seam is `check_layers` in `assemble.py`: it matches

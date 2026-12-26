@@ -1307,3 +1307,61 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 3 and later; building AS1 D; a link check (G2's is later); any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2i, recorded 2026-12-26T08:21:30Z
+
+````text
+D5 spike, round 18 (S2i): group 3, text through several layers, test-first; stop after group 3
+
+You are the working session for D5's spike. Group 2 is done. You stopped before group 3 with two open points, and this block answers them. Build group 3 and stop after it, as RV10-Q6 A sets. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 7d310d9a771de43dd3cf411f98b6b487b75d3c8a. git status --short is empty. CI run 51919166854 succeeded on it.
+- Group 3, as assembly.md section 1 has it:
+  - Builds: adding, tightening and replacing, through several layers.
+  - Tests show: the rule files equal the ones written by hand; a replacement is listed; a lower layer can't undo what an upper one added.
+  - Criteria: 1 (the text) and 6.
+- Your open points, as the review names them:
+  - RV17-Q1, comparing group 3's text while tokens are group 4's: A = group 3's test fills the tokens from a small table typed by hand, then compares whole files, and group 4 removes the table. B = build groups 3 and 4 together, with one stop. C = a second set of expected copies, with the tokens left in.
+  - RV17-Q2, blank lines at the start or end of a delta's text: A = they go into the copy as written, and the script adds only a missing final line end, so that its own mark starts on a new line. B = they are trimmed.
+
+HUMAN DECISION: RV17-Q1 A; RV17-Q2 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2h, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record both answers in assembly.md, citing S2i. Read group 3's cases through against the plan, assembly.md and the fixtures. Where the sources or this block are silent or contradictory on one, stop once with every open point, most critical first, each with options and your recommendation, before any code.
+3. Build group 3, test-first.
+   - Write the token table by hand from base.json and the layers' layer.json. Never derive it from assemble.py.
+   - Compare against the expected copies written in group 1. Don't change those copies. If one turns out wrong, that is a stop: report the line and why, with your recommendation.
+   - Show each new test failing on 7d310d9's code, with its failing assertion, before the code that passes it.
+   - Include the replacement listing, and a lower layer that tries to undo an upper layer's addition.
+   - Break the new code one piece at a time, as before, and report any break the tests miss.
+4. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion before its fix;
+   - the breaks you tried, and any the tests missed;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 4, with your recommendations.
+   Don't start group 4.
+
+RULES AND WHERE THEY COME FROM
+- S2e's rules and its out of bounds list stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in approved work is a stop, not an edit (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 4 and later (values, value locks, filling tokens in assemble.py, the copy's record and its writing); building AS1 D; a link check (G2's is later); any change under plugins/ outside plugins/methods-spike/machinery/; tools/ and .github/; the probes, their judge and their tests; the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Tests for assemble.py, the plugin's assembly script. So far: reading the inputs, and refusing faulty ones.
+"""Tests for assemble.py, the plugin's assembly script. So far: reading the inputs, refusing faulty ones, and
+the text of the copy.
 
 The inputs are in fixtures/assembly/, written by hand. Each test works on a throwaway copy of the small
 base and its three layers. A refusal is compared with the whole list of problems, so a test also fails
@@ -19,6 +20,13 @@ SCRIPT = SPIKE.parents[1] / "plugins" / "methods-spike" / "machinery" / "assembl
 FIXTURES = SPIKE / "fixtures" / "assembly"
 FAULTY = FIXTURES / "faulty"
 UNUSUAL = FIXTURES / "unusual"
+
+# What each token stands for, typed from base.json and the layers' layer.json. Group 4 fills the tokens in the
+# script, and then this table goes.
+ONE_LAYER = {"{{docs-folder}}": "build-notes", "{{state-file}}": "state.md", "{{approver}}": "person",
+             "{{prd-tag}}": "spec/<name>/<number>"}
+THREE_LAYERS = {"{{docs-folder}}": "build-notes", "{{state-file}}": "progress.md", "{{approver}}": "person",
+                "{{prd-tag}}": "spec/<name>/<number>"}
 
 spec = importlib.util.spec_from_file_location("assemble", SCRIPT)
 assemble = importlib.util.module_from_spec(spec)
@@ -380,6 +388,124 @@ class HiddenText(Case):
             "9: a base: anchor, which only the base may hold", "10: a delta: mark, which only the script may write",
             "11: a soorma: anchor, which only the base may hold", "12: a comment opens and never closes")],
             self.problems())
+
+
+class Text(Case):
+    """Criteria 1 (the text) and 6."""
+
+    maxDiff = None
+
+    def build(self, layers=None):
+        return assemble.apply_deltas(self.read(layers))
+
+    def check_copy(self, name, layers, tokens):
+        """The files equal the ones written by hand, once the tokens are filled."""
+        files, _ = self.build(layers)
+        for path, text in files.items():
+            for token, value in tokens.items():
+                text = text.replace(token, value)
+            files[path] = text
+        folder = FIXTURES / "expected" / name
+        expected = {file.relative_to(folder).as_posix(): file.read_text(encoding="utf-8")
+                    for file in folder.rglob("*") if file.is_file() and file.name != "copy.json"}
+        self.assertEqual(4, len(expected))
+        self.assertEqual(expected, files)
+
+    def write_delta(self, name, target, operation, text):
+        (self.team / "deltas" / f"{name}.md").write_text(
+            f"---\ntarget: {target}\noperation: {operation}\nbase: small-methods 1.0.0\n---\n{text}", encoding="utf-8")
+
+    def questions(self, layers=None):
+        """questions.md in the copy, without its first lines, which are outside every section."""
+        head = "<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->\n\n# Questions\n\n"
+        text = self.build(layers)[0].get("small-method/rules/common/questions.md", "")
+        self.assertEqual(head, text[:len(head)])
+        return text[len(head):]
+
+    def test_one_layer_gives_the_files_written_by_hand(self):
+        self.check_copy("one-layer", [self.organisation], ONE_LAYER)
+
+    def test_three_layers_give_the_files_written_by_hand(self):
+        self.check_copy("three-layers", self.layers, THREE_LAYERS)
+
+    def test_no_layer_gives_the_base_without_its_anchors(self):
+        self.assertEqual("Ask one question at a time.\n\nKeep the open questions in a list.\n", self.questions([]))
+
+    def test_each_replacement_is_listed_with_its_layer_and_section(self):
+        organisation = {"layer": "example-org", "name": "commit-form", "target": "commit-style"}
+        team = {"layer": "example-team", "name": "grouped-questions", "target": "question-form"}
+        self.assertEqual([organisation], self.build([self.organisation])[1])
+        self.assertEqual([organisation, team], self.build()[1])
+        self.assertEqual([], self.build([self.architecture])[1])
+
+    def test_two_deltas_of_one_layer_apply_in_the_order_of_their_names(self):
+        self.write_delta("b-second", "open-questions", "add", "Second.\n")
+        self.write_delta("a-first", "open-questions", "add", "First.\n")
+        self.assertTrue(self.questions().endswith(
+            "Keep the open questions in a list.\n"
+            "<!-- delta:begin layer=example-team name=a-first operation=add target=open-questions -->\n"
+            "First.\n"
+            "<!-- delta:end layer=example-team name=a-first -->\n"
+            "<!-- delta:begin layer=example-team name=b-second operation=add target=open-questions -->\n"
+            "Second.\n"
+            "<!-- delta:end layer=example-team name=b-second -->\n"), self.questions())
+
+    def test_blank_lines_stay_and_only_a_missing_line_end_is_added(self):
+        """RV17-Q2 A."""
+        begin = "<!-- delta:begin layer=example-team name=spaced operation=tighten target=open-questions -->\n"
+        end = "<!-- delta:end layer=example-team name=spaced -->\n"
+        for text, copied in (("\nDate each one.\n\n\n", "\nDate each one.\n\n\n"),
+                             ("Date each one.", "Date each one.\n")):
+            with self.subTest(text):
+                self.write_delta("spaced", "open-questions", "tighten", text)
+                self.assertTrue(self.questions().endswith(
+                    "Keep the open questions in a list.\n" + begin + copied + end), self.questions())
+
+    def test_a_file_can_end_with_an_anchor_that_has_no_line_end(self):
+        place = self.base / "rules" / "common" / "questions.md"
+        place.write_text(place.read_text(encoding="utf-8").rstrip("\n"), encoding="utf-8")
+        self.assertEqual("Ask one question at a time.\n\nKeep the open questions in a list.\n", self.questions([]))
+
+    def test_text_after_the_last_section_can_have_no_line_end(self):
+        with (self.base / "rules" / "common" / "questions.md").open("a", encoding="utf-8") as file:
+            file.write("The last line.")
+        self.assertEqual("Ask one question at a time.\n\nKeep the open questions in a list.\nThe last line.",
+                         self.questions([]))
+
+    def test_only_a_line_end_ends_a_line(self):
+        """A form feed or a Unicode line separator is part of its line, and moves no section."""
+        place = self.base / "rules" / "common" / "questions.md"
+        text = place.read_text(encoding="utf-8")
+        place.write_text(text.replace("# Questions\n\n", "# Questions\n\nOne\fline,\u2028still.\n"), encoding="utf-8")
+        self.assertEqual("One\fline,\u2028still.\nAsk one question at a time.\n\nKeep the open questions in a list.\n",
+                         self.questions([]))
+
+    def test_a_lower_layer_cannot_undo_what_an_upper_one_added(self):
+        """Whatever it may do to the section leaves the upper text in place, and a replace gives no copy."""
+        added = ("<!-- delta:begin layer=example-org name=review-notes operation=add target=review-depth -->\n"
+                 "## Notes\n\nKeep the review's notes in `{{docs-folder}}/notes.md`.\n"
+                 "<!-- delta:end layer=example-org name=review-notes -->\n")
+        for operation in ("tighten", "add"):
+            with self.subTest(operation):
+                self.reset()
+                self.write_delta("undo", "review-depth", operation, "Keep no notes.\n")
+                text = self.build()[0].get("small-method/rules/review.md", "")
+                self.assertIn(added, text)
+                self.assertIn("Read every changed file.\n", text)
+                self.assertIn("Keep no notes.\n<!-- delta:end layer=example-team name=undo -->\n", text)
+        self.reset()
+        self.write_delta("undo", "review-depth", "replace", "Keep no notes.\n")
+        with self.assertRaises(assemble.Refused) as caught:
+            self.build()
+        self.assertEqual(['delta example-team/undo: replaces section "review-depth", which a layer above changed: '
+                          "example-org/review-notes"], caught.exception.problems)
+
+    def test_building_changes_no_input(self):
+        inputs = self.read()
+        first = assemble.apply_deltas(inputs)
+        self.assertIn("contract/contract.md", first[0])
+        self.assertEqual(first, assemble.apply_deltas(inputs))
+        self.assertEqual(self.read(), inputs)
 
 
 class PlainFiles(Case):

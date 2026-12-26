@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 """Assemble one copy of the methods' rules from a base and an ordered list of layers.
 
-So far this reads the inputs and refuses the ones that break a rule. It doesn't build the copy yet.
+So far this reads the inputs, refuses the ones that break a rule, and applies the layers' deltas to the text.
+It doesn't fill the tokens or write the copy yet.
 
     inputs = read(base_folder, layer_folders)      # upper layers first, any number of them
+    files, replacements = apply_deltas(inputs)
 
 read() raises Refused with every problem it found, each one naming what it is about. The file formats and
 the rules are described in soorma-dev's spikes/methods-machinery/assembly.md.
@@ -463,3 +465,43 @@ def check_replacement(delta, above, beside):
         found.append(f'replaces section "{delta.target}", which its own layer also changes: '
                      f'{", ".join(map(str, beside))}')
     return found
+
+
+# --- the text of the copy ---------------------------------------------------
+
+
+def apply_deltas(inputs):
+    """The text of each file of the copy, by its path there, and the replacements for review at an upgrade.
+
+    The inputs have passed read(), so every delta is allowed. The tokens aren't filled yet.
+    """
+    deltas = [delta for layer in inputs.layers for delta in layer.deltas]
+    files = {path: with_line_ends(text) for path, text in inputs.base.files.items()}
+    # From the last section to the first, so that the line numbers of the ones still to come stay right.
+    for anchor, section in sorted(inputs.base.sections.items(), key=lambda item: item[1].begin, reverse=True):
+        lines = files[section.file]
+        own = lines[section.begin + 1:section.end]
+        lines[section.begin:section.end + 1] = section_lines(own, [d for d in deltas if d.target == anchor])
+    replacements = [{"layer": delta.layer, "name": delta.name, "target": delta.target}
+                    for delta in deltas if delta.operation == "replace"]
+    return {path: "".join(lines) for path, lines in files.items()}, replacements
+
+
+def section_lines(own, deltas):
+    """A section's lines in the copy: its text or the replacement, then each tighten, then each add."""
+    of = {operation: [line for delta in deltas if delta.operation == operation for line in marked(delta)]
+          for operation in OPERATIONS}
+    return (of["replace"] or own) + of["tighten"] + of["add"]
+
+
+def marked(delta):
+    """A delta's lines between its two marks. The text is as written, except for a missing final line end."""
+    text = delta.text if delta.text.endswith("\n") else delta.text + "\n"
+    name = f"layer={delta.layer} name={delta.name}"
+    return [f"<!-- delta:begin {name} operation={delta.operation} target={delta.target} -->\n",
+            *with_line_ends(text), f"<!-- delta:end {name} -->\n"]
+
+
+def with_line_ends(text):
+    """The text's lines, each with its line end. Only \\n ends a line, unlike in str.splitlines()."""
+    return re.findall(r"[^\n]*\n|[^\n]+", text)
