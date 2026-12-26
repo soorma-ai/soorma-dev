@@ -738,3 +738,72 @@ The review's:
 Corrected after the run, as decided (RV5-Q6 A): the template in `inception/workspace-detection.md`
 now asks for a relative `Workspace Root`, and a test in the package keeps it so. `soorma-aidlc` has
 the same defect, not corrected here.
+
+## Block S1i, recorded 2026-12-26T00:05:36Z
+
+````text
+D5 spike stage 1, round 9 (S1i): stage 1 recorded; open the dev into main pull request, then stop
+
+You are the working session for D5's spike, stage 1. The review checked your S1h round. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = 048bf64e8cde268ae3bf5bbc246720336fa602f2, on top of 12c175b; CI run 51867661408 success. The review saw git status --short empty.
+- The review ran your new test against the rules at 12c175b: 11 tests, 1 failure, on inception/workspace-detection.md:173. At 048bf64, all 127 tests pass and validate.py is clean (100 files).
+- Your correction holds: soorma-aidlc origin/main = ea8ce8c has the template line at L165. The review's L139 came from a stale local copy.
+- origin/main = f2a20440cbd7e9edc24945c87a983f1197890192 (tag reflection-4), and dev is 17 commits ahead of it.
+- main's rules require the status checks cla-assistant, Validate and Dependency review, and allow merge commits only.
+- The only open pull request is #7. Issue #10 is open; the human closes it by hand.
+
+HUMAN DECISION: RV7-Q1 A; RV7-Q2 A; RV7-Q3 A
+
+The questions (yours, as your S1h report raised them):
+- RV7-Q1: A = open a dev into main pull request now and stop, so stage 1 lands as one reviewed piece; the review checks it and the human confirms the merge. B = later.
+- RV7-Q2: what comes after that merge. A = a plan-only round for stage 2 (the plan's "Not here": the hand-off contract, assembly, the rebuild check, provenance and fixtures). B = the MVP. C = method fixes first.
+- RV7-Q3: A = keep the method findings as open items in the record, to decide in the stage 2 plan round: a test-first step in Code Generation; Build and Test Step 1a's README link; soorma-aidlc's L165 fix; the trailer rule in openings. B = decide them now.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Add RV7-Q3's open items to the record as one list. Quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = 048bf64 and that git status --short shows only step 1's edit. Run the gate (python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code). Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+3. Open a pull request from dev into main for soorma-ai/soorma-dev:
+   - title: stage 1 of the D5 spike;
+   - body: what dev adds since f2a2044, by theme (README and CONTRIBUTING, the methods-spike package, the loading spike and its record, #11's structure checks), and stage 1's result;
+   - refer to issues only as "for #N", and add the project's PR attribution line.
+   Before creating it, run the review's closing-keyword check on the body and on every commit message in origin/main..origin/dev, joined across line breaks, as the project's rule requires (hazard 1). Stop on any hit.
+4. Watch the pull request's checks in the foreground until each of cla-assistant, Validate and Dependency review has a result: gh pr checks <n> --repo soorma-ai/soorma-dev --watch, with a Bash timeout of 600000.
+5. Stop and report:
+   - the record commit's SHA, its CI run ID and result;
+   - the pull request's number (from the command's output), head SHA, base, mergeStateStatus, each check's result, and closingIssuesReferences;
+   - the closing-keyword check's output;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+   Don't merge, and don't mark anything as ready to merge: the merge is the human's, through the review.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- A failing CI run or check is a stop (the review's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file and the pull request text: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID and pull request number is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list, gh run watch, gh pr create, gh pr view and gh pr checks for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: merging, tags, and marking a pull request ready to merge; closing #10, and any issue action; stage 2 work and the method findings beyond recording them; code changes; plugins/, tools/ and .github/; plugin installs, the machine's marketplaces and settings; edits outside this workspace's soorma-dev clone; soorma-aidlc; the runs folder and the initiative's folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Open items from stage 1
+
+To decide in stage 2's plan round (RV7-Q3 A):
+1. **A test-first step** in the method's *Code Generation*. It has none today, so a session writes
+   code and tests together unless told otherwise.
+2. **The README link** in *Build and Test* Step 1a. It makes the target's README link one
+   initiative's build instructions, as this repository's README now does.
+3. **The state-file template in `soorma-aidlc`** (`inception/workspace-detection.md`, L165). It still
+   asks for an absolute `Workspace Root`.
+4. **The commit trailer rule** in openings. The initiative's opening didn't give it, and its commits
+   name "Claude Code", not the model.
