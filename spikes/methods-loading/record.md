@@ -1616,3 +1616,62 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: any code, test or fixture; any change under plugins/, including the stub contract and base.json, which wait for their group; slice 2's third round (tokens in the real rules, criterion 8, the fixture repositories); building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2n, recorded 2026-12-26T19:18:56Z
+
+````text
+D5 spike, round 23 (S2n): session-start answers; group 1, the package as a base, test-first; stop after group 1
+
+You are the working session for D5's spike. You wrote session-start.md and stopped on ST1 to ST10. This block answers them and builds group 1. Stop after group 1 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 36992bc79a8bd03cc36dd86da6908c441a6d5f6e. git status --short is empty. CI run 51986979297 succeeded on it.
+- The review read session-start.md in full. ST1 to ST9 and their options are as that file's section 3 gives them. ST10's 18 readings are confirmed as written.
+- Group 1, as session-start.md section 1 has it:
+  - Builds: a version in plugin.json, the real base.json and the stub contract (its section 2).
+  - Tests show: the real package assembles with no layer, and every rule file comes out byte for byte as it went in; an organisation can set the method's folder and state file, and a team can't (D8g).
+  - Criteria: assembly 1 and 7, on the real package.
+
+HUMAN DECISION: ST1 A; ST2 A; ST3 A; ST4 B; ST5 A; ST6 A; ST7 A; ST8 B; ST9 A; ST10 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2m, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Mark section 3 of session-start.md as decided, citing S2n.
+3. Build group 1, test-first, as session-start.md sections 1 and 2 describe it.
+   - Foreseen here: plugins/methods-spike/.claude-plugin/plugin.json gains its version; plugins/methods-spike/base.json and plugins/methods-spike/contract/contract.md are new; the package's README.md gets group 1's part.
+   - Under ST7 A, the stub contract holds the record's form and a version. The test that compares the hook's output with it belongs to group 4, so name that test in the stub or the plan, but don't write it now.
+   - Expected hashes come from shasum or git, never from assemble.py.
+   - Show each new test failing on 36992bc, with its failing assertion, before the change that passes it.
+   - Break the new parts one piece at a time, as before, and report any break the tests miss.
+   - Any other change to earlier code, tests or fixtures is a stop. That includes an existing package test or validate.py objecting to the new files.
+4. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion before its change;
+   - the breaks you tried, and any the tests missed;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 2, with your recommendations.
+   Don't start group 2.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - foreground only (the human's).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g). Reading Claude Code's documentation under code.claude.com/docs is allowed, reading only (ST9 A); cite each page you rely on.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 2 and later (rebuild.py, cache.py, the start hook, the fork start, the gate); the changes session-start.md section 4 lists for groups 4 and 5, including the closed tests' setup under ST1 A; any change to the real rules or the build method's SKILL.md; slice 2's third round; building AS1 D; a link check; tools/ and .github/; the probes, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

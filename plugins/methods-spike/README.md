@@ -12,6 +12,9 @@ name is a working name. The plan, the checks and their pass criteria are in
 | Path | Purpose |
 |---|---|
 | [`hooks/session_start.py`](hooks/session_start.py) | Prints a short index at session start and after compaction. It names both methods and holds neither one's rules |
+| [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organisation or a team may set |
+| [`contract/contract.md`](contract/contract.md) | A stub of the hand-off contract. So far it holds only the form of the provenance record |
+| [`machinery/assemble.py`](machinery/assemble.py) | Assembles one copy of the rules from a base and its layers. [How it works](../../spikes/methods-machinery/assembly.md) |
 | [`skills/build-method/SKILL.md`](skills/build-method/SKILL.md) | The build method's head: what to load at workflow start, and which file each stage needs |
 | [`skills/build-method/rules/`](skills/build-method/rules/workflow.md) | The build method's rules |
 | [`skills/specification-method/SKILL.md`](skills/specification-method/SKILL.md) | A stub for the specification method (AI-PRD), with no rules |

@@ -7,14 +7,13 @@ and compares the two. It prints a record of the result, and a gate refuses the m
 This round builds that in the real package. It is judged by parts of checks 4 and 8 of
 [the plan](plan.md), section 5.
 
-**Status**: a plan. Nothing here is built. Section 3 holds the open points, which the human decides first.
+**Status**: section 3 is decided, in block S2n ([the record](../methods-loading/record.md)). Group 1
+is built. Groups 2 to 5 aren't.
 
 **What it rests on**: [assembly.md](assembly.md) for the copy and its inputs, [probes.md](probes.md) for what a
 hook can and can't do, and the plan's section 3, *What a session start does*.
 
 ## 1. The groups
-
-The names in this table assume the recommendations in section 3.
 
 | Group | Builds | Tests show | Criteria |
 |---|---|---|---|
@@ -67,11 +66,13 @@ An edit made in the middle of a session is found at the next start, as check 4's
 
 ## 2. What the real package gets
 
-Nothing below is written yet. **Group 1** adds the first three (RV21-Q1 B), and doesn't touch the rules.
+**Group 1** adds all of it (RV21-Q1 B), and doesn't touch the rules. Its tests are in
+`tests/test_package_base.py`.
 
 - **`.claude-plugin/plugin.json`** gains `"version": "0.1.0"`.
 - **`contract/contract.md`**, the stub: a header with `version: 0.1`, and a line saying that slice 3 replaces it.
-  ST7 asks whether it also holds the record's form.
+  It also holds the record's form (ST7 A). Group 4 compares the hook's output with it, in the test
+  `test_the_record_has_the_form_that_the_contract_gives`.
 - **`base.json`**, at the package's top level:
   - `folders`: `build-method/rules` from `skills/build-method/rules`, and `contract` from `contract`. The first
     is the place that probe 2's session read from.
@@ -84,7 +85,7 @@ Nothing below is written yet. **Group 1** adds the first three (RV21-Q1 B), and 
 | `build-docs-folder` | `aidlc-docs` | No | Organisation |
 | `build-state-file` | `aidlc-state.md` | No | Organisation |
 | `missing-base` | `stop`; the other choice is `continue` | No | Organisation, architecture, team |
-| `base-source` (if ST4 is B) | This repository's address | No | Organisation |
+| `base-source` (ST4 B) | This repository's address | No | Organisation |
 
 The third round puts the first three into the rules as tokens. The contract's own configured values, such as the
 PRD tag's pattern, come with the contract in slice 3.
@@ -94,7 +95,9 @@ exit code 0. All 39 rule files came out unchanged, in 0.24 seconds.
 
 ## 3. Where the plan is silent or contradicts itself
 
-**Open.** The recommendations are the working session's. The most critical come first.
+**Decided in block S2n**: ST1 **A**, ST2 **A**, ST3 **A**, ST4 **B**, ST5 **A**, ST6 **A**, ST7 **A**, ST8 **B**,
+ST9 **A** and ST10 **A**. Every answer was the one recommended. The table keeps the options and the working
+session's recommendations, as they were put to the human.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
@@ -108,7 +111,7 @@ exit code 0. All 39 rule files came out unchanged, in 0.24 seconds.
 | ST8 | **Must a layer's version match its tag?** AS9 leaves that check to a later round. This is the first one that knows the tag. The plan's example gives the tag, `v2`, as the organisation's version | **A**: the session start refuses a copy whose tag isn't `v` and its last layer's version. **B**: the record gives both, the version for each input and the tag for the copy. Refusing waits for the release check (LA-8) | **B**. The tag and commit already say which release this is. A forgotten version is better refused at the release than in every team's sessions |
 | ST9 | **May the working session read Claude Code's documentation in the next rounds?** Four facts aren't in [probes.md](probes.md): whether `${CLAUDE_PLUGIN_DATA}` is set for a plugin loaded with `--plugin-dir`; which variables a hook receives; which session ID a subagent's tool call carries; and what a session shows when a start hook runs out of time | **A**: yes, reading only, at code.claude.com/docs. **B**: no. The review supplies them | **A**. The first and third decide where the cache is and how the gate finds its verdict |
 
-### ST10: smaller readings, to confirm together
+### ST10: smaller readings, confirmed together
 
 1. **No configuration value**: the start prints the index and how to name a copy, and no record, because there is
    no copy to record. The gate refuses the methods (RV8-Q1 A).
@@ -155,6 +158,6 @@ A change to approved code or tests is a stop unless a block names it. This round
 | `test_package.py`, in the package | Two tests read the head's links to the plugin's own rules. The links become places in the copy | 4 |
 | `session_start.py`, `hooks.json` and the build method's `SKILL.md` | The start, `fork`, the gate and the copy's place | 4 and 5 |
 | The package's `README.md` | What is inside, and how to try it | 1, 4 and 5 |
-| Stage 1's `test_check_loading.py`, and the probes' `test_probe_hooks.py` and `test_check_probes.py` | Their setup only, if ST1 is A. These are out of bounds until a block says otherwise | 4 |
+| Stage 1's `test_check_loading.py`, and the probes' `test_probe_hooks.py` and `test_check_probes.py` | Their setup only (ST1 A). These are out of bounds until a block says otherwise | 4 |
 
 `assemble.py` needs no change. Neither do its tests and fixtures, the probes, or their judge.
