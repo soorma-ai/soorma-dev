@@ -21,7 +21,7 @@ The code is one script, `plugins/methods-spike/machinery/assemble.py`. The tests
 | Group | Builds | Tests show | Criteria |
 |---|---|---|---|
 | **1. Fixtures** | The small base; three layers (organisation, architecture, team); the copies expected from one layer and from all three, written by hand | Nothing yet. No stop after this group | — |
-| **2. Read and refuse** | Reading the base, its anchors, the layers and their deltas | A delta on a lock, on an unknown ID, or on text with no anchor is refused, and the message names it. So is one written for another base version, naming both versions. So are damaged anchors and headers, a delta with no text, and a `replace` on a section that an upper layer changed | 3 (all but its last sentence), 5 |
+| **2. Read and refuse** | Reading the base, its anchors, the layers and their deltas | A delta on a lock, on an unknown ID, or on text with no anchor is refused, and the message names it. So is one written for another base version, naming both versions. So are damaged anchors and headers, a delta with no text, a `replace` on a section that an upper layer changed, and text that hides or fakes a rule | 3 (all but its last sentence), 5 |
 | **3. Text** | Adding, tightening and replacing, through several layers | The rule files equal the ones written by hand. A replacement is listed. A lower layer can't undo what an upper one added | 1 (the text), 6 |
 | **4. Values** | Configured values, their locks, and tokens in the text | A locked value can't be set below, with the team that relaxes the stop as a case, both locked and not locked. An undeclared token is refused | 4 |
 | **5. The copy** | The copy's record and hash, writing the folder, and the command with its exit code | The whole copy equals the one written by hand. Two builds under different conditions are identical. A failed build leaves nothing | 1, 2, 3 (its last sentence), 7 |
@@ -74,6 +74,32 @@ didn't change (AS2 A)." Until D is built, the field is refused like any unknown 
 - What does the lower `replace` remove: the whole section with every offered change, or less?
 - Must it name the offered changes it removes, with their versions?
 - What if a layer both locks a section and offers its own change there?
+
+### What a text may not contain
+
+**Decided in blocks S2g and S2h**: RV15-Q2, RV15-Q3, RV16-Q1 to Q4, RV16-G1 and RV16-G2, all **A**.
+
+A code block or comment left open would hide the rules after it, locked ones included. A fake mark would
+pass one layer's text off as another's. So the build refuses these, naming the file, the line and the
+problem:
+
+| In | Refused |
+|---|---|
+| The base and deltas | A code block or an HTML comment left open (RV15-Q2). An anchor or mark reached while a comment is open (RV16-Q1). An anchor, a mark or `<!--` in inline code (RV16-Q3) |
+| A delta | A `base:` anchor, a `soorma:` anchor or a `delta:` mark (RV15-Q2, RV16-Q4). A text that is only a comment (RV15-Q2) |
+| The base | A `delta:` mark (RV16-Q4). An indented `base:` anchor, for now, because a delta's text isn't indented to match (RV16-G1). A whole `soorma:` part inside a `base:` section, until the real rules get their anchors in slice 2's third round (RV15-Q3) |
+
+How the text is read:
+- **Whichever opens first wins** (RV16-Q1). A code fence inside a comment is plain text, and so is `<!--`
+  inside a code block.
+- **A code fence may stand after a list or quote mark** (RV16-Q2), by the rule in `tools/validate.py`.
+- **An anchor, a mark or `<!--` is just text only in a closed code block** (RV16-Q3), in the base and in
+  deltas alike.
+
+**Relative links in a delta** are written as seen from the file of the copy that they end up in, not from the
+layer's folder (RV16-G2). Nothing checks them yet. The seam is `check_layers` in `assemble.py`: it matches
+each delta to its section, so it has the delta's text, that file's place in the copy and the list of the
+copy's files. A link check attaches there.
 
 ### The forms
 
@@ -166,6 +192,10 @@ session's, for the review to check.
   changes nothing, and passes.
 - A `soorma:` anchor and a `base:` one can't overlap either, even when one is wholly inside the other.
 - One build reports every problem it finds, not just the first (AS3's reason).
+- A comment runs from `<!--` to the next `-->`, even across blank lines. One that starts with `base:`,
+  `soorma:` or `delta:` counts as an anchor or mark, however it goes on.
+- In a rule file with a damaged line, only the damaged lines are reported. They can make the other anchors
+  look wrong too.
 
 **The copy**
 - `soorma:` anchors stay in it. They are the base's own text until the split.
@@ -183,6 +213,7 @@ session's, for the review to check.
 | `layers/` | Three layers that build together: organisation, architecture and team |
 | `expected/` | The copies expected from the organisation alone, and from all three. Groups 3 to 5 use them |
 | `faulty/` | Files with one fault each. A test puts one into a throwaway copy of the inputs above |
+| `unusual/` | Files that look faulty and aren't, used the same way |
 
 A few faults can't be tracked as files here, so the tests make them: a file that isn't UTF-8, a carriage
 return, a link, a folder among the deltas, a missing file, and damaged JSON.

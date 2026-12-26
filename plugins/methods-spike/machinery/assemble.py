@@ -19,12 +19,19 @@ VERSION = re.compile(r"[A-Za-z0-9]+(?:[.+-][A-Za-z0-9]+)*")
 OPERATIONS = ("add", "tighten", "replace")
 DELTA_FIELDS = ("target", "operation", "base")
 
-ANCHOR_LIKE = re.compile(r"<!--\s*(?:base|soorma):", re.I)
+# Anything that looks like an anchor or a mark, damaged or not, and what to call it.
+MARK = re.compile(r"<!--\s*(base|soorma|delta):", re.I)
+CALLED = {"base": "a base: anchor", "soorma": "a soorma: anchor", "delta": "a delta: mark"}
+ONLY = {"base": "which only the base may hold", "soorma": "which only the base may hold",
+        "delta": "which only the script may write"}
 BEGIN = re.compile(r"\s*<!-- (?:base:begin id=(?P<base>[a-z0-9-]+) mode=(?P<mode>default|lock)"
                    r"|soorma:begin id=(?P<soorma>[a-z0-9-]+) kind=[a-z]+) -->")
 END = re.compile(r"\s*<!-- (?P<kind>base|soorma):end id=(?P<id>[a-z0-9-]+) -->")
 IN_FENCE = re.compile(r'\s*<!-- soorma:in-fence id=(?P<id>[a-z0-9-]+) kind=[a-z]+ text=".+" -->')
-FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})")
+# A code block's first line, and the quote and list marks that may stand before it. The same rule as in
+# soorma-dev's tools/validate.py, which the plugin can't import.
+CONTAINER = re.compile(r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)))*[ \t]*")
+FENCE = re.compile(r"(`{3,})[^`]*$|(~{3,})")
 
 
 class Refused(Exception):
@@ -176,6 +183,79 @@ def read_object(root, path, place, required, optional, problems):
     return None if found else data
 
 
+# --- code blocks and comments -----------------------------------------------
+
+
+@dataclass
+class Scan:
+    marks: list     # (line index, line, kind) of each line with an anchor or mark, damaged or not
+    flaws: list     # (line index, problem) of whatever hides text, or quotes a mark in the wrong way
+    comment_at: int  # the line index of the first comment, if the text is nothing but comments
+
+
+def scan(text, first_line=1):
+    """Find the anchors and marks in a text, and what could hide them.
+
+    A code block and a comment can't hold each other: whichever opens first wins, as in Markdown. A comment
+    runs from <!-- to the next -->, on whatever line that is. `first_line` is the text's first line number in its
+    file, for the one message that points at a second line.
+    """
+    marks, flaws = [], []
+    fence = opened = None        # the open code block's fence, and its line
+    comment = first = None       # the open comment's line, and the first comment's
+    other_text = False
+    for index, line in enumerate(text.split("\n")):
+        if fence:
+            # Only quote marks can stand before a closing fence, never a list mark.
+            end = line.lstrip(" \t>").rstrip()
+            if len(end) >= len(fence) and not end.strip(fence[0]):
+                fence = None
+            continue
+        opening = comment is None and FENCE.match(line[CONTAINER.match(line).end():])
+        if opening:
+            fence, opened, other_text = opening[1] or opening[2], index, True
+            continue
+        position, kinds = 0, []
+        while position < len(line):
+            if comment is not None:
+                close = line.find("-->", position)
+                end = close if close >= 0 else len(line)
+                mark = MARK.search(line, position, end)
+                if mark:
+                    kind = CALLED[mark[1].lower()]
+                    flaws.append((index, f"{kind} inside the comment that opens on line {comment + first_line}"))
+                if close >= 0:
+                    comment = None
+                position = end + 3
+                continue
+            start = re.compile(r"<!--|`+").search(line, position)
+            other_text = other_text or bool(line[position:start.start() if start else None].strip())
+            if not start:
+                break
+            if start[0] == "<!--":
+                mark = MARK.match(line, start.start())
+                if mark:
+                    kinds.append(mark[1].lower())
+                comment = index
+                first = index if first is None else first
+                position = start.start() + 2  # <!--> is a whole comment
+                continue
+            other_text = True
+            end = re.compile(rf"(?<!`){start[0]}(?!`)").search(line, start.end())
+            if end and "<!--" in line[start.end():end.start()]:
+                flaw = (index, '"<!--" in inline code: only a closed code block can quote it')
+                if flaw not in flaws:
+                    flaws.append(flaw)
+            position = end.end() if end else start.end()
+        if kinds:
+            marks.append((index, line, kinds[0]))
+    if fence:
+        flaws.append((opened, "a code block opens and never closes"))
+    if comment is not None:
+        flaws.append((comment, "a comment opens and never closes"))
+    return Scan(marks, flaws, None if other_text else first)
+
+
 # --- the base ---------------------------------------------------------------
 
 
@@ -227,49 +307,38 @@ def copied_files(root, folders, problems):
 
 
 def read_anchors(path, source, text, sections, used, problems):
-    """Add the file's sections to `sections`, and the ID of every anchor to `used`, with its file.
-
-    An anchor inside a code block is plain text.
-    """
-    found, damaged, opened, fence = [], [], [], None
-    for index, line in enumerate(text.split("\n")):
-        place = f"base, {source}, line {index + 1}"
-        if fence:
-            end = line.strip()
-            if len(end) >= len(fence) and not end.strip(fence[0]):
-                fence = None
-            continue
-        mark = FENCE.match(line)
-        if mark:
-            fence = mark.group(1)
-            continue
-        if not ANCHOR_LIKE.search(line):
-            continue
+    """Add the file's sections to `sections`, and the ID of every anchor to `used`, with its file."""
+    result = scan(text)
+    damaged, found, opened = list(result.flaws), [], []
+    for index, line, kind in result.marks:
         begin, end, in_fence = BEGIN.fullmatch(line), END.fullmatch(line), IN_FENCE.fullmatch(line)
-        if not (begin or end or in_fence):
-            damaged.append(f"{place}: damaged anchor: {line.strip()}")
-            continue
-        if end:
+        if kind == "delta":
+            damaged.append((index, f"{CALLED[kind]}, {ONLY[kind]}"))
+        elif not (begin or end or in_fence):
+            damaged.append((index, f"damaged anchor: {line.strip()}"))
+        elif kind == "base" and line[0].isspace():
+            damaged.append((index, f"indented anchor: {line.strip()}"))
+        elif end:
             if not opened:
-                found.append(f'{place}: "{end["id"]}" ends but never began')
+                found.append((index, f'"{end["id"]}" ends but never began'))
                 continue
             kind, anchor, mode, first = opened.pop()
             if (kind, anchor) != (end["kind"], end["id"]):
-                found.append(f'{place}: "{anchor}" ends with another ID, "{end["id"]}"')
+                found.append((index, f'"{anchor}" ends with another ID, "{end["id"]}"'))
             elif kind == "base" and anchor not in sections:
                 sections[anchor] = Section(mode, path, first, index)
-            continue
-        anchor = in_fence["id"] if in_fence else begin["base"] or begin["soorma"]
-        if anchor in used:
-            found.append(f'{place}: the ID "{anchor}" is already used in {used[anchor]}')
-        used.setdefault(anchor, source)
-        if begin:
-            if opened:
-                found.append(f'{place}: "{anchor}" begins inside "{opened[-1][1]}"')
-            opened.append(("base" if begin["base"] else "soorma", anchor, begin["mode"], index))
-    found += [f'base, {source}, line {first + 1}: "{anchor}" has no end' for _, anchor, _, first in opened]
-    # One damaged anchor makes its partner look wrong too, so only the damaged ones are reported.
-    problems += damaged or found
+        else:
+            anchor = in_fence["id"] if in_fence else begin["base"] or begin["soorma"]
+            if anchor in used:
+                found.append((index, f'the ID "{anchor}" is already used in {used[anchor]}'))
+            used.setdefault(anchor, source)
+            if begin:
+                if opened:
+                    found.append((index, f'"{anchor}" begins inside "{opened[-1][1]}"'))
+                opened.append((kind, anchor, begin["mode"], index))
+    found += [(first, f'"{anchor}" has no end') for _, anchor, _, first in opened]
+    # One damaged line makes its partner look wrong too, so only the damaged ones are reported.
+    problems += [f"base, {source}, line {index + 1}: {problem}" for index, problem in sorted(damaged) or found]
 
 
 # --- the layers -------------------------------------------------------------
@@ -339,8 +408,13 @@ def read_delta(layer, name, text, problems):
     body = "\n".join(lines[end + 1:])
     if not body.strip():
         found.append("has no text")
+    result = scan(body, first_line=end + 2)
+    hidden = sorted(result.flaws + [(index, f"{CALLED[kind]}, {ONLY[kind]}") for index, _, kind in result.marks])
+    if not hidden and result.comment_at is not None:
+        hidden.append((result.comment_at, "its text is only a comment"))
     problems += [f"{place}: {problem}" for problem in found]
-    return None if found else Delta(layer, name, text=body, **fields)
+    problems += [f"{place}, line {index + end + 2}: {problem}" for index, problem in hidden]
+    return None if found or hidden else Delta(layer, name, text=body, **fields)
 
 
 # --- the rules between them -------------------------------------------------

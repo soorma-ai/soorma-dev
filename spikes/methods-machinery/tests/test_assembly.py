@@ -18,6 +18,7 @@ SPIKE = Path(__file__).resolve().parents[1]
 SCRIPT = SPIKE.parents[1] / "plugins" / "methods-spike" / "machinery" / "assemble.py"
 FIXTURES = SPIKE / "fixtures" / "assembly"
 FAULTY = FIXTURES / "faulty"
+UNUSUAL = FIXTURES / "unusual"
 
 spec = importlib.util.spec_from_file_location("assemble", SCRIPT)
 assemble = importlib.util.module_from_spec(spec)
@@ -67,6 +68,14 @@ class Case(unittest.TestCase):
                     self.clear_team()
                 self.add_delta(f"{name}.md")
                 self.assertEqual([f"delta example-team/{name}: {problem}"], self.problems())
+
+    def check_rules(self, cases):
+        """Each faulty rule file, added to the base on its own, gives exactly this problem."""
+        for name, problem in cases.items():
+            with self.subTest(name):
+                self.reset()
+                shutil.copy(FAULTY / "rules" / f"{name}.md", self.base / "rules")
+                self.assertEqual([f"base, rules/{name}.md, {problem}"], self.problems())
 
     def check_files(self, folder, place, cases):
         """Each faulty file, put in this place on its own, gives exactly this problem."""
@@ -263,11 +272,7 @@ class BaseFiles(Case):
             "unknown-mode": "line 5: damaged anchor: <!-- base:begin id=extra mode=open -->",
             "not-alone": "line 5: damaged anchor: Some text. <!-- base:begin id=extra mode=default -->",
             "end-in-code-block": 'line 5: "extra" has no end'}
-        for name, problem in cases.items():
-            with self.subTest(name):
-                self.reset()
-                shutil.copy(FAULTY / "rules" / f"{name}.md", self.base / "rules")
-                self.assertEqual([f"base, rules/{name}.md, {problem}"], self.problems())
+        self.check_rules(cases)
 
     def test_an_id_used_twice_is_refused_in_both_kinds_of_anchor(self):
         for name, line, anchor in (("id-used-twice", 7, "code-tests"), ("id-of-a-soorma-part", 25, "release-note")):
@@ -289,6 +294,92 @@ class BaseFiles(Case):
     def test_a_base_without_a_version_is_refused(self):
         self.check_files("bases", "base/.claude-plugin/plugin.json", {
             "manifest-without-version": 'base, .claude-plugin/plugin.json: no "version"'})
+
+
+class HiddenText(Case):
+    """RV15-Q2, RV16-Q1 to Q4 and RV16-G1: text that hides a rule from a reader, or fakes a mark."""
+
+    def check_texts(self, cases):
+        """Each faulty delta, added to the team's own ones, gives exactly this problem."""
+        for name, problem in cases.items():
+            with self.subTest(name):
+                self.reset()
+                self.add_delta(f"{name}.md")
+                self.assertEqual([f"delta example-team/{name}, {problem}"], self.problems())
+
+    def check_late_lock(self, name):
+        """The locked section at the end of this unusual rule file is read, and a delta on it is refused."""
+        shutil.copy(UNUSUAL / "rules" / f"{name}.md", self.base / "rules")
+        delta = (FAULTY / "deltas" / "locked-by-base-replace.md").read_text(encoding="utf-8")
+        (self.team / "deltas" / "late.md").write_text(delta.replace("approval-gate", "late-lock"), encoding="utf-8")
+        self.assertEqual(['delta example-team/late: section "late-lock" is locked by small-methods'], self.problems())
+
+    def test_a_code_block_left_open_is_refused_in_the_base(self):
+        self.check_rules({"open-code-block": "line 7: a code block opens and never closes",
+                          "open-code-block-in-list": "line 5: a code block opens and never closes"})
+
+    def test_a_comment_left_open_is_refused_in_the_base(self):
+        self.check_rules({"open-comment": "line 5: a comment opens and never closes"})
+
+    def test_an_anchor_in_an_open_comment_is_refused_in_the_base(self):
+        self.check_rules({"anchor-in-comment": "line 7: a base: anchor inside the comment that opens on line 5"})
+
+    def test_a_comment_or_anchor_in_inline_code_is_refused_in_the_base(self):
+        quoted = 'line 5: "<!--" in inline code: only a closed code block can quote it'
+        self.check_rules({"anchor-in-inline-code": quoted, "comment-in-inline-code": quoted})
+
+    def test_a_delta_mark_is_refused_in_the_base(self):
+        self.check_rules({"delta-mark": "line 5: a delta: mark, which only the script may write"})
+
+    def test_an_indented_base_anchor_is_refused(self):
+        self.check_rules({
+            "indented-begin": "line 6: indented anchor: <!-- base:begin id=extra mode=default -->",
+            "indented-end": "line 7: indented anchor: <!-- base:end id=extra -->"})
+
+    def test_a_fence_inside_a_comment_hides_no_locked_section(self):
+        self.check_late_lock("fence-in-comment")
+
+    def test_a_code_block_after_a_list_mark_hides_no_locked_section(self):
+        self.check_late_lock("fence-after-list-mark")
+
+    def test_a_shorter_fence_does_not_close_a_longer_one(self):
+        self.check_late_lock("fence-inside-a-longer-one")
+
+    def test_a_code_block_after_a_quote_mark_can_quote_an_anchor(self):
+        self.check_late_lock("fence-after-quote-mark")
+
+    def test_a_code_block_left_open_is_refused_in_a_delta(self):
+        self.check_texts({"open-code-block": "line 9: a code block opens and never closes",
+                          "open-code-block-in-quote": "line 9: a code block opens and never closes"})
+
+    def test_a_comment_left_open_is_refused_in_a_delta(self):
+        self.check_texts({"open-comment": "line 8: a comment opens and never closes"})
+
+    def test_an_anchor_or_mark_is_refused_in_a_delta(self):
+        self.check_texts({"fake-anchor": "line 8: a base: anchor, which only the base may hold",
+                          "soorma-anchor": "line 8: a soorma: anchor, which only the base may hold",
+                          "fake-mark": "line 8: a delta: mark, which only the script may write"})
+
+    def test_a_mark_in_an_open_comment_is_refused_in_a_delta(self):
+        self.check_texts({"mark-in-comment": "line 10: a delta: mark inside the comment that opens on line 8"})
+
+    def test_a_comment_or_mark_in_inline_code_is_refused_in_a_delta(self):
+        quoted = 'line 7: "<!--" in inline code: only a closed code block can quote it'
+        self.check_texts({"mark-in-inline-code": quoted, "comment-in-inline-code": quoted})
+
+    def test_a_delta_that_is_only_a_comment_is_refused(self):
+        self.check_texts({"only-comment": "line 8: its text is only a comment"})
+
+    def test_a_closed_code_block_quotes_marks_that_are_refused_without_it(self):
+        text = (UNUSUAL / "deltas" / "quoted-marks.md").read_text(encoding="utf-8")
+        place = self.team / "deltas" / "quoted-marks.md"
+        place.write_text(text, encoding="utf-8")
+        self.assertEqual([], self.problems())
+        place.write_text(text.replace("```text\n", "").replace("```\n", ""), encoding="utf-8")
+        self.assertEqual([f"delta example-team/quoted-marks, line {problem}" for problem in (
+            "9: a base: anchor, which only the base may hold", "10: a delta: mark, which only the script may write",
+            "11: a soorma: anchor, which only the base may hold", "12: a comment opens and never closes")],
+            self.problems())
 
 
 class PlainFiles(Case):
