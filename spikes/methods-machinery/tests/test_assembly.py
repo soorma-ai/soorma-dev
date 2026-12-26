@@ -1,0 +1,336 @@
+# SPDX-License-Identifier: FSL-1.1-ALv2
+"""Tests for assemble.py, the plugin's assembly script. So far: reading the inputs, and refusing faulty ones.
+
+The inputs are in fixtures/assembly/, written by hand. Each test works on a throwaway copy of the small
+base and its three layers. A refusal is compared with the whole list of problems, so a test also fails
+when a faulty input is refused for a second reason, or for another one.
+"""
+
+import importlib.util
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SPIKE = Path(__file__).resolve().parents[1]
+SCRIPT = SPIKE.parents[1] / "plugins" / "methods-spike" / "machinery" / "assemble.py"
+FIXTURES = SPIKE / "fixtures" / "assembly"
+FAULTY = FIXTURES / "faulty"
+
+spec = importlib.util.spec_from_file_location("assemble", SCRIPT)
+assemble = importlib.util.module_from_spec(spec)
+sys.modules["assemble"] = assemble
+spec.loader.exec_module(assemble)
+
+
+class Case(unittest.TestCase):
+    """The small base and its three layers, in a throwaway folder that a test may change."""
+
+    def setUp(self):
+        self.reset()
+
+    def reset(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        shutil.copytree(FIXTURES / "base", self.root / "base")
+        shutil.copytree(FIXTURES / "layers", self.root / "layers")
+        self.base = self.root / "base"
+        self.organisation, self.architecture, self.team = self.layers = [
+            self.root / "layers" / kind for kind in ("organisation", "architecture", "team")]
+
+    def read(self, layers=None):
+        return assemble.read(self.base, self.layers if layers is None else layers)
+
+    def problems(self):
+        try:
+            self.read()
+        except assemble.Refused as refusal:
+            return refusal.problems
+        return []
+
+    def add_delta(self, name):
+        shutil.copy(FAULTY / "deltas" / name, self.team / "deltas" / name)
+
+    def clear_team(self):
+        shutil.rmtree(self.team / "deltas")
+        (self.team / "deltas").mkdir()
+
+    def check_deltas(self, cases, alone=False):
+        """Each faulty delta, added to the team's own ones or alone there, gives exactly this problem."""
+        for name, problem in cases.items():
+            with self.subTest(name):
+                self.reset()
+                if alone:
+                    self.clear_team()
+                self.add_delta(f"{name}.md")
+                self.assertEqual([f"delta example-team/{name}: {problem}"], self.problems())
+
+    def check_files(self, folder, place, cases):
+        """Each faulty file, put in this place on its own, gives exactly this problem."""
+        for name, problem in cases.items():
+            with self.subTest(name):
+                self.reset()
+                shutil.copy(FAULTY / folder / f"{name}.json", self.root / place)
+                self.assertEqual([problem], self.problems())
+
+
+class Reading(Case):
+    def test_the_base_gives_its_name_version_and_sections(self):
+        base = self.read().base
+        self.assertEqual(("small-methods", "1.0.0"), (base.name, base.version))
+        self.assertEqual(
+            {"code-tests": "default", "approval-gate": "lock", "commit-style": "default", "review-depth": "default",
+             "evidence": "default", "findings": "default", "question-form": "default", "open-questions": "default"},
+            {name: section.mode for name, section in base.sections.items()})
+
+    def test_the_base_gives_each_file_at_its_place_in_the_copy(self):
+        files = self.read().base.files
+        self.assertEqual(["contract/contract.md", "small-method/rules/common/questions.md",
+                          "small-method/rules/review.md", "small-method/rules/workflow.md"], list(files))
+        self.assertEqual((FIXTURES / "base" / "rules" / "review.md").read_text(encoding="utf-8"),
+                         files["small-method/rules/review.md"])
+
+    def test_a_section_says_where_its_text_is(self):
+        base = self.read().base
+        self.assertIn("question-form", base.sections)
+        section = base.sections["question-form"]
+        lines = base.files[section.file].split("\n")
+        self.assertEqual("<!-- base:begin id=question-form mode=default -->", lines[section.begin])
+        self.assertEqual("<!-- base:end id=question-form -->", lines[section.end])
+
+    def test_the_layers_give_their_deltas_in_the_order_of_their_names(self):
+        self.assertEqual(
+            [("organisation", "example-org", "1.0.0", ["evidence"],
+              [("commit-form", "replace", "commit-style"), ("review-notes", "add", "review-depth"),
+               ("test-first", "tighten", "code-tests")]),
+             ("architecture", "example-services", "2.1.0", ["findings"],
+              [("service-findings", "tighten", "findings"), ("service-tests", "add", "code-tests")]),
+             ("team", "example-team", "0.3.0", [],
+              [("coverage", "tighten", "code-tests"), ("grouped-questions", "replace", "question-form"),
+               ("signed-commits", "tighten", "commit-style"), ("slow-tests", "tighten", "code-tests")])],
+            [(layer.kind, layer.name, layer.version, layer.locks,
+              [(d.name, d.operation, d.target) for d in layer.deltas]) for layer in self.read().layers])
+
+    def test_a_delta_gives_its_text_without_the_header(self):
+        texts = {d.name: d.text for layer in self.read().layers for d in layer.deltas}
+        self.assertEqual("## Commits\n\nMake one commit for each theme, and say why.\n", texts.get("commit-form"))
+
+    def test_the_list_of_layers_can_have_any_length(self):
+        for count in range(4):
+            with self.subTest(count):
+                inputs = self.read(self.layers[:count])
+                self.assertEqual(("small-methods", count), (inputs.base.name, len(inputs.layers)))
+
+    def test_a_layer_can_have_no_deltas_and_a_kind_of_its_own(self):
+        shutil.rmtree(self.team / "deltas")
+        text = (self.team / "layer.json").read_text(encoding="utf-8")
+        (self.team / "layer.json").write_text(text.replace('"kind": "team"', '"kind": "squad"'), encoding="utf-8")
+        self.assertEqual([("squad", 0)], [(layer.kind, len(layer.deltas)) for layer in self.read().layers[2:]])
+
+
+class Targets(Case):
+    """Criterion 3: a delta on a lock, on an unknown anchor, or on text without one."""
+
+    def test_any_delta_on_a_section_the_base_locks_is_refused(self):
+        locked = 'section "approval-gate" is locked by small-methods'
+        self.check_deltas({"locked-by-base-add": locked, "locked-by-base-tighten": locked,
+                           "locked-by-base-replace": locked})
+
+    def test_a_delta_on_a_section_an_upper_layer_locks_is_refused(self):
+        self.check_deltas({"locked-by-organisation": 'section "evidence" is locked by example-org',
+                           "locked-by-architecture": 'section "findings" is locked by example-services'})
+
+    def test_a_delta_on_an_unknown_section_is_refused(self):
+        self.check_deltas({"unknown-section": 'the base has no section "no-such-section"'})
+
+    def test_a_delta_on_text_without_a_base_anchor_is_refused(self):
+        self.check_deltas({"heading-words": 'the base has no section "Workflow"',
+                           "soorma-part": 'the base has no section "release-note"',
+                           "anchor-in-code-block": 'the base has no section "an-example"'})
+
+    def test_a_lock_on_an_unknown_section_is_refused(self):
+        self.check_files("layers", "layers/team/layer.json", {
+            "unknown-lock": 'layer example-team: locks "no-such-section", but the base has no such section'})
+
+
+class Replacing(Case):
+    """AS1 A, and AS11's second reading."""
+
+    def test_a_replace_on_a_section_an_upper_layer_changed_is_refused_naming_both(self):
+        self.check_deltas({
+            "replace-tightened": 'replaces section "code-tests", which a layer above changed: '
+                                 "example-org/test-first, example-services/service-tests",
+            "replace-replaced": 'replaces section "commit-style", which a layer above changed: example-org/commit-form',
+            "replace-added": 'replaces section "review-depth", which a layer above changed: example-org/review-notes'},
+            alone=True)
+
+    def test_without_the_upper_layers_the_same_replace_is_accepted(self):
+        for name in ("replace-tightened", "replace-replaced", "replace-added"):
+            with self.subTest(name):
+                self.reset()
+                self.clear_team()
+                self.add_delta(f"{name}.md")
+                self.assertEqual([name], [d.name for layer in self.read([self.team]).layers for d in layer.deltas])
+
+    def test_a_replace_beside_another_delta_of_its_layer_is_refused(self):
+        self.add_delta("beside-own-replace.md")
+        self.assertEqual(['delta example-team/grouped-questions: replaces section "question-form", which its own layer '
+                          "also changes: example-team/beside-own-replace"], self.problems())
+
+
+class Versions(Case):
+    """Criterion 5."""
+
+    def test_a_delta_for_another_base_is_refused_naming_both(self):
+        self.check_deltas({"older-base": "written for small-methods 0.9.0, but the base is small-methods 1.0.0",
+                           "other-base": "written for other-methods 1.0.0, but the base is small-methods 1.0.0"})
+
+    def test_a_layer_for_another_base_is_refused_naming_both(self):
+        self.check_files("layers", "layers/team/layer.json", {
+            "older-base": "layer example-team: written for small-methods 0.9.0, but the base is small-methods 1.0.0"})
+
+    def test_after_a_base_upgrade_every_layer_and_delta_is_named(self):
+        manifest = self.base / ".claude-plugin" / "plugin.json"
+        manifest.write_text(manifest.read_text(encoding="utf-8").replace("1.0.0", "1.1.0"), encoding="utf-8")
+        places = ["layer example-org", "delta example-org/commit-form", "delta example-org/review-notes",
+                  "delta example-org/test-first", "layer example-services", "delta example-services/service-findings",
+                  "delta example-services/service-tests", "layer example-team", "delta example-team/coverage",
+                  "delta example-team/grouped-questions", "delta example-team/signed-commits",
+                  "delta example-team/slow-tests"]
+        self.assertEqual([f"{place}: written for small-methods 1.0.0, but the base is small-methods 1.1.0"
+                          for place in places], self.problems())
+
+
+class DeltaFiles(Case):
+    def test_a_delta_without_text_is_refused_for_each_operation(self):
+        """AS1-Q4 A."""
+        self.check_deltas({"empty-add": "has no text", "empty-tighten": "has no text", "empty-replace": "has no text"})
+
+    def test_a_damaged_header_is_refused(self):
+        self.check_deltas({
+            "no-header": "has no header: its first line isn't ---",
+            "open-header": "its header has no closing ---",
+            "missing-field": 'its header has no "operation"',
+            "unknown-field": 'its header has an unknown field "mode"',
+            "repeated-field": 'its header gives "operation" twice',
+            "field-without-value": 'its header line "target:" isn\'t "field: value"',
+            "unknown-operation": 'unknown operation "remove": it can be add, tighten or replace'})
+
+    def test_anything_else_among_the_deltas_is_refused(self):
+        self.add_delta("notes.txt")
+        self.add_delta("Bad_Name.md")
+        (self.team / "deltas" / "more").mkdir()
+        self.assertEqual([f"layer 3 (team), deltas/{name}: not a delta file, which is named like test-first.md"
+                          for name in ("Bad_Name.md", "more", "notes.txt")], self.problems())
+
+
+class LayerFiles(Case):
+    def test_a_damaged_layer_file_is_refused(self):
+        place = "layer 3 (team), layer.json: "
+        self.check_files("layers", "layers/team/layer.json", {
+            "misspelled-field": place + 'unknown field "lock"',
+            "repeated-field": place + '"locks" is given twice',
+            "no-version": place + 'no "version"',
+            "locks-not-a-list": place + '"locks" must be a list of section IDs',
+            "bad-name": place + '"name" must be lowercase letters, digits and hyphens',
+            "bad-version": place + '"version" must be letters and digits, joined by dots, hyphens or plus signs',
+            "not-an-object": place + "not a JSON object"})
+
+    def test_two_layers_with_one_name_are_refused(self):
+        self.check_files("layers", "layers/team/layer.json", {
+            "name-used-above": "layer example-org: two layers have this name"})
+
+    def test_a_missing_or_unreadable_layer_file_is_refused(self):
+        (self.team / "layer.json").write_text('{"kind": "team",', encoding="utf-8")
+        (self.architecture / "layer.json").unlink()
+        self.assertEqual(["layer 2 (architecture), layer.json: missing", "layer 3 (team), layer.json: not valid JSON"],
+                         self.problems())
+
+
+class BaseFiles(Case):
+    def test_a_damaged_anchor_is_refused(self):
+        cases = {
+            "left-open": 'line 5: "extra" has no end',
+            "end-without-begin": 'line 6: "extra" ends but never began',
+            "other-end": 'line 7: "extra" ends with another ID, "other"',
+            "nested": 'line 7: "inner" begins inside "outer"',
+            "soorma-part-inside": 'line 7: "extra-part" begins inside "extra"',
+            "soorma-left-open": 'line 5: "extra-part" has no end',
+            "no-mode": "line 5: damaged anchor: <!-- base:begin id=extra -->",
+            "unknown-mode": "line 5: damaged anchor: <!-- base:begin id=extra mode=open -->",
+            "not-alone": "line 5: damaged anchor: Some text. <!-- base:begin id=extra mode=default -->",
+            "end-in-code-block": 'line 5: "extra" has no end'}
+        for name, problem in cases.items():
+            with self.subTest(name):
+                self.reset()
+                shutil.copy(FAULTY / "rules" / f"{name}.md", self.base / "rules")
+                self.assertEqual([f"base, rules/{name}.md, {problem}"], self.problems())
+
+    def test_an_id_used_twice_is_refused_in_both_kinds_of_anchor(self):
+        for name, line, anchor in (("id-used-twice", 7, "code-tests"), ("id-of-a-soorma-part", 25, "release-note")):
+            with self.subTest(name):
+                self.reset()
+                shutil.copy(FAULTY / "rules" / f"{name}.md", self.base / "rules")
+                self.assertEqual([f'base, rules/workflow.md, line {line}: the ID "{anchor}" is already used in '
+                                  f"rules/{name}.md"], self.problems())
+
+    def test_a_damaged_base_file_is_refused(self):
+        self.check_files("bases", "base/base.json", {
+            "no-folders": 'base, base.json: no "folders"',
+            "unknown-field": 'base, base.json: unknown field "folder"',
+            "missing-folder": 'base, base.json: the base has no folder "adapters"',
+            "folder-outside": 'base, base.json: "../layers" isn\'t a folder inside the base',
+            "copy-outside": 'base, base.json: "../contract" isn\'t a folder inside the copy',
+            "same-file-twice": "base, rules/common/questions.md: a second file for small-method/common/questions.md"})
+
+    def test_a_base_without_a_version_is_refused(self):
+        self.check_files("bases", "base/.claude-plugin/plugin.json", {
+            "manifest-without-version": 'base, .claude-plugin/plugin.json: no "version"'})
+
+
+class PlainFiles(Case):
+    """AS11's sixth reading: UTF-8 text with plain line ends, and no links."""
+
+    def test_a_file_that_is_not_plain_text_is_refused(self):
+        (self.base / "rules" / "latin.md").write_bytes("caf\u00e9\n".encode("latin-1"))
+        (self.base / "rules" / "windows.md").write_bytes(b"One line.\r\nAnother.\r\n")
+        self.assertEqual(["base, rules/latin.md: not UTF-8 text",
+                          "base, rules/windows.md: has a carriage return, not plain line ends"], self.problems())
+
+    def test_a_link_is_refused_in_the_base_and_in_a_layer(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "extra.md").write_text("Text from elsewhere.\n", encoding="utf-8")
+        (self.base / "rules" / "linked.md").symlink_to(outside / "extra.md")
+        (self.base / "rules" / "linked-folder").symlink_to(outside)
+        self.assertEqual(["base, rules/linked-folder: a link", "base, rules/linked.md: a link"], self.problems())
+        self.reset()
+        (self.team / "deltas" / "linked.md").symlink_to(self.organisation / "deltas" / "test-first.md")
+        self.assertEqual(["layer 3 (team), deltas/linked.md: a link"], self.problems())
+        self.reset()
+        shutil.move(self.team / "deltas", self.root / "moved")
+        (self.team / "deltas").symlink_to(self.root / "moved")
+        self.assertEqual(["layer 3 (team), deltas: a link"], self.problems())
+
+
+class Reporting(Case):
+    def test_one_build_names_every_problem(self):
+        self.add_delta("unknown-section.md")
+        self.add_delta("empty-replace.md")
+        self.add_delta("replace-replaced.md")
+        self.assertEqual({"delta example-team/empty-replace", "delta example-team/replace-replaced",
+                          "delta example-team/unknown-section"}, {p.split(": ")[0] for p in self.problems()})
+
+    def test_the_refusal_itself_prints_every_problem(self):
+        self.add_delta("unknown-section.md")
+        self.add_delta("empty-add.md")
+        with self.assertRaises(assemble.Refused) as caught:
+            self.read()
+        self.assertEqual("\n".join(caught.exception.problems), str(caught.exception))
+        self.assertEqual(2, len(caught.exception.problems))
+
+
+if __name__ == "__main__":
+    unittest.main()

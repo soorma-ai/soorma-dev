@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "inputs": [
+    {
+      "kind": "base",
+      "name": "small-methods",
+      "version": "1.0.0",
+      "sha256": "f60fdd45cb2b9377521c80247cfc2f6137cb8495e2df09f2175c5262f0f40c19"
+    },
+    {
+      "kind": "organisation",
+      "name": "example-org",
+      "version": "1.0.0",
+      "sha256": "40918e377b4b8221ee9384ff449fa336ae3b5618a8d3aed9e9a108e9879f81f8"
+    },
+    {
+      "kind": "architecture",
+      "name": "example-services",
+      "version": "2.1.0",
+      "sha256": "245e902abed3af9a1c37e1e21b81dbce3eafff652c4bd4266182af8c6fc5cadf"
+    },
+    {
+      "kind": "team",
+      "name": "example-team",
+      "version": "0.3.0",
+      "sha256": "aa57bd6167a7f0ca703e8a9d3ca5b480975b9834b454f374e33f45d50bd1c6ed"
+    }
+  ],
+  "contract": "0.1",
+  "values": {
+    "docs-folder": {
+      "value": "build-notes",
+      "from": "example-org"
+    },
+    "state-file": {
+      "value": "progress.md",
+      "from": "example-team"
+    },
+    "approver": {
+      "value": "person",
+      "from": "small-methods"
+    },
+    "prd-tag": {
+      "value": "spec/<name>/<number>",
+      "from": "example-org"
+    },
+    "missing-base": {
+      "value": "continue",
+      "from": "example-team"
+    }
+  },
+  "replacements": [
+    {
+      "layer": "example-org",
+      "name": "commit-form",
+      "target": "commit-style"
+    },
+    {
+      "layer": "example-team",
+      "name": "grouped-questions",
+      "target": "question-form"
+    }
+  ],
+  "files": {
+    "contract/contract.md": "a6984c6d9dbf04984587167fc761771ea2a5f75b723ea0b165b0d51ab3c3c061",
+    "small-method/rules/common/questions.md": "53cd7f2a572697e1ef1f36bf0c499788e11b7cc358b7bf5f4f01b4114d01c664",
+    "small-method/rules/review.md": "0576446eb5fd6ff80f617bb24109dbfd1ca30f069f8e7a6b4ceac4a778453af5",
+    "small-method/rules/workflow.md": "a4283631f5b77f7ceab8c6a07540c52e04c12a3278204c1deccbfe2c8f8e78b7"
+  },
+  "sha256": "145a6843a71f161de74e6513fc7a4a4c1b37b34567556d71565dfcc58fa14a73"
+}

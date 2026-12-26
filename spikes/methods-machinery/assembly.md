@@ -6,11 +6,12 @@ Assembly turns a base and an ordered list of layers into one copy. This round bu
 around it, on a small base written by hand. It is judged by criteria 1 to 7 of *Assembly* in
 [the plan](plan.md), section 5. Criterion 8 needs the real rules, and belongs to the slice's third round.
 
-**Status**: no code yet. Section 2 waits for the human's answers.
+**Status**: section 2 is decided, in blocks S2e and S2f ([the record](../methods-loading/record.md)).
+Groups 1 and 2 are built. Groups 3 to 5 aren't.
 
 **Why this file is here**: the plan says what stage 2 shows, and stays readable if each slice keeps its
-own details beside it, as [probes.md](probes.md) does. Once section 2 is answered, this is also the one
-place that describes the file formats.
+own details beside it, as [probes.md](probes.md) does. It is also the one place that describes the file
+formats, in sections 2 and 3.
 
 ## 1. The groups
 
@@ -20,7 +21,7 @@ The code is one script, `plugins/methods-spike/machinery/assemble.py`. The tests
 | Group | Builds | Tests show | Criteria |
 |---|---|---|---|
 | **1. Fixtures** | The small base; three layers (organisation, architecture, team); the copies expected from one layer and from all three, written by hand | Nothing yet. No stop after this group | — |
-| **2. Read and refuse** | Reading the base, its anchors, the layers and their deltas | A delta on a lock, on an unknown ID, or on text with no anchor is refused, and the message names it. So is one written for another base version, naming both versions. So are damaged anchors and headers | 3 (all but its last sentence), 5 |
+| **2. Read and refuse** | Reading the base, its anchors, the layers and their deltas | A delta on a lock, on an unknown ID, or on text with no anchor is refused, and the message names it. So is one written for another base version, naming both versions. So are damaged anchors and headers, a delta with no text, and a `replace` on a section that an upper layer changed | 3 (all but its last sentence), 5 |
 | **3. Text** | Adding, tightening and replacing, through several layers | The rule files equal the ones written by hand. A replacement is listed. A lower layer can't undo what an upper one added | 1 (the text), 6 |
 | **4. Values** | Configured values, their locks, and tokens in the text | A locked value can't be set below, with the team that relaxes the stop as a case, both locked and not locked. An undeclared token is refused | 4 |
 | **5. The copy** | The copy's record and hash, writing the folder, and the command with its exit code | The whole copy equals the one written by hand. Two builds under different conditions are identical. A failed build leaves nothing | 1, 2, 3 (its last sentence), 7 |
@@ -33,14 +34,19 @@ code exists. Their hashes come from the system's own checksum command, not from 
 **Seams kept**: the layers are a list of any length, and every input is keyed by name and version. The
 rebuild check of the next round calls the same function that the command does.
 
-## 2. Where the plan is silent or contradicts itself
+## 2. Where the plan was silent or contradicted itself
 
-The recommendations are the working session's. AS1 to AS4 change what a layer may do or how it is
-written. AS5 to AS10 are formats, which are cheap to change now and costly once layers exist.
+**Decided**: AS1 to AS11 **A**, and AS1-Q4 **A**. Block S2e answered AS1 with D and the rest with A.
+Block S2f then changed AS1 to A, deferred D, and answered AS1-Q4.
+
+The table keeps the options and the working session's recommendations, as they were put to the human.
+AS1 to AS4 change what a layer may do or how it is written. AS5 to AS10 are formats, which are cheap to
+change now and costly once layers exist.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
 | AS1 | **May a lower layer replace a section that an upper layer changed?** D2c says each layer only adds or tightens what is above it. L3's note says a section can be replaced unless a higher layer locks it. So a team could replace a section, and the organisation's tightening would go with it | **A**: no. The build fails and names both deltas. **B**: yes, unless the upper layer also locked the section. **C**: yes, and the loss is listed | **A**. An organisation shouldn't have to remember a lock to keep its own rule. The team can still replace sections that nobody above has touched |
+| AS1-Q4 | **May a delta have no text?** An empty `replace` would delete a section | **A**: no. The build refuses it and names it. **B**: yes, for `replace` only | **A** |
 | AS2 | **How does a layer lock a section of text?** L3's note allows it. The plan has locks only in the base, and for values | **A**: a list of section IDs in the layer's own file. **B**: a field in a delta's header. **C**: layers lock values only | **A**. It also works for a section the layer doesn't change, which B doesn't |
 | AS3 | **Where is the target base version stated?** The plan says in each delta. D6d and R3 say once, for the whole layer | **A**: in each delta, and in the layer's file for its values and locks. **B**: once, in the layer's file | **A**. After a base upgrade, the build then names every delta that nobody has looked at yet. With B, changing one line would pass them all |
 | AS4 | **Is a configured value a delta file?** The plan's terms list "configures" as a kind of delta. Its section 3 keeps values apart from text | **A**: no. Values are in the layer's own file, `layer.json`. **B**: yes, one Markdown file for each value | **A**. A value is one short word or path. A reviewer sees them all in one place |
@@ -51,7 +57,25 @@ written. AS5 to AS10 are formats, which are cheap to change now and costly once 
 | AS9 | **Where do the versions come from?** The real `plugin.json` has none yet, and the contract isn't written | **A**: from the inputs' own files: the plugin's `plugin.json`, the layer's `layer.json`, and a header in the contract. The small base has its own. **B**: given on the command line | **A**. A rebuild then needs nothing but the inputs. A later round checks that a layer's version matches its tag |
 | AS10 | **May a layer bring a whole new rule file?** R1 says a delta points at an anchor, which a new file doesn't | **A**: not in this round. A later operation can add it. **B**: now | **A**. Nothing in stage 2 needs it, and somebody has to decide when a session would load such a file |
 
-### The forms, if every recommendation is accepted
+### What AS1 A means
+
+- A lower layer may not `replace` a section that any layer above it changed, by whatever operation. The
+  build fails, and names the lower delta and every upper one.
+- It may still `add` or `tighten` there, unless the section is locked.
+- It may `replace` a default section that no layer above has changed.
+
+This narrows L3's note, which lets a lower layer replace any section that no higher layer locks.
+
+**Deferred: option D**, the review's: "A, plus an optional field in a delta's header, mode: default, by
+which the upper layer offers its change as one a lower layer may replace. Without the field the change is
+protected, as in A. A lock still forbids every delta on the section, and still covers sections the layer
+didn't change (AS2 A)." Until D is built, the field is refused like any unknown one. The seam is in
+[the plan](plan.md), section 7. Building D means answering three questions first:
+- What does the lower `replace` remove: the whole section with every offered change, or less?
+- Must it name the offered changes it removes, with their versions?
+- What if a layer both locks a section and offers its own change there?
+
+### The forms
 
 An anchor in the base, around whole blocks:
 
@@ -100,7 +124,7 @@ One value in the base's `base.json`:
 {"docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]}}
 ```
 
-### AS11: smaller readings, to confirm together
+### AS11: smaller readings, confirmed together
 
 1. **"On unanchored text"** (criterion 3): a delta names an ID, so it can't point at bare text. The tests
    use a heading's words and a `soorma:` anchor's ID as the target. Both fail.
@@ -120,3 +144,54 @@ One value in the base's `base.json`:
    refused, never overwritten.
 8. **What goes into the copy** is listed in `base.json`, folder by folder. That is where the second
    method, the contract and the adapters join later.
+
+## 3. Details filled in while building
+
+The answers don't spell these out, and the fixtures needed one form for each. They are the working
+session's, for the review to check.
+
+**The inputs**
+- `base.json` has three fields. `folders` maps each folder of the copy to the base's folder it comes from.
+  `contract` names the contract file. `values` declares the configured values.
+- The contract's version is the `version` field of a header like a delta's.
+- A header line that starts with `#` is a comment. The licence line goes there, so that it stays out of
+  the copy.
+- A layer's or a delta's name, and a section's ID, are lowercase letters, digits and hyphens. Two layers
+  of one build can't share a name, because the marks in the copy give only the name.
+- An unknown or repeated field is refused in `layer.json`, `base.json` and a delta's header. A misspelled
+  `locks` would otherwise drop a lock without a word. A layer's kind can be any name.
+- `deltas/` holds only delta files. Anything else in it is refused, since it could be a delta that somebody
+  expects to be applied. The rest of a layer's folder isn't read.
+- A layer's locks bind the layers below it, not its own deltas. Locking a section that is already locked
+  changes nothing, and passes.
+- A `soorma:` anchor and a `base:` one can't overlap either, even when one is wholly inside the other.
+- One build reports every problem it finds, not just the first (AS3's reason).
+
+**The copy**
+- `soorma:` anchors stay in it. They are the base's own text until the split.
+- A section's text comes first, then each `tighten`, then each `add`. Within each, upper layers come first.
+- A list of files is hashed as the checksum command prints it: one line for each file, with its SHA-256,
+  two spaces and its path, sorted by path.
+- An input's hash is over the files that the build reads from it. For a layer, those are `layer.json` and
+  its deltas. For the base, they are `plugin.json`, `base.json` and every file in its `folders`.
+
+**The fixtures**, in `fixtures/assembly/`:
+
+| Folder | Holds |
+|---|---|
+| `base/` | The small base, `small-methods 1.0.0` |
+| `layers/` | Three layers that build together: organisation, architecture and team |
+| `expected/` | The copies expected from the organisation alone, and from all three. Groups 3 to 5 use them |
+| `faulty/` | Files with one fault each. A test puts one into a throwaway copy of the inputs above |
+
+A few faults can't be tracked as files here, so the tests make them: a file that isn't UTF-8, a carriage
+return, a link, a folder among the deltas, a missing file, and damaged JSON.
+
+To make the hashes again, run this in `expected/one-layer/` or `expected/three-layers/`. It gives the hash
+of each file in the copy. Piped into `shasum -a 256` once more, it gives the copy's own hash:
+
+```bash
+find . -type f ! -name copy.json | sed 's|^\./||' | LC_ALL=C sort | xargs shasum -a 256
+```
+
+An input's hash is made the same way, in the input's folder and without the `! -name copy.json`.

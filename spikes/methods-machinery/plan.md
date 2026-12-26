@@ -3,8 +3,8 @@
 # Methods-machinery spike: plan for stage 2
 
 **Status**: decided, in block S2b, with four points added in block S2c ([the
-record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Nothing
-else is built.
+record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2
+has begun: [assembly.md](assembly.md) says how far it is.
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
@@ -106,10 +106,13 @@ spikes/methods-machinery/
 - **A delta** is a small file naming its target, its operation, and the base version it was written
   for. It is Markdown with a short header (RV10-Q3 A), because reviewers read the deltas and most of a
   delta is rule text. `replace` works only on a `default`, and is listed for review at every base upgrade.
+- **A lower layer can't replace a section that an upper layer changed** (AS1 A, block S2f). This narrows
+  L3's note, by which "a section of base text is a default a lower layer may replace, unless a higher
+  layer locks it".
 - **Configured values** are separate from text: the method's name, its folder and state file, the
   contract's configured parts, and whether an unfetchable base stops the session.
 
-[assembly.md](assembly.md) has the details, and the points still open.
+[assembly.md](assembly.md) has the details.
 
 ### What a session start does
 
@@ -393,6 +396,7 @@ Each deferred part has a place to attach, so that later work adds to stage 2 rat
 | Deferred | The seam in stage 2 |
 |---|---|
 | Team layers, and a parent shared by teams (LA-4) | Assembly takes an ordered list of layers of any length. Tests use three |
+| An upper layer's change that a lower layer may replace (AS1 D, deferred in block S2f) | A delta's header has a fixed list of fields. An optional `mode` can join it without changing any delta written now. One function decides replacements, and D's test would go there |
 | The release check in CI (LA-8) | The rebuild is one command with an exit code. The hook calls the same code |
 | The review plugin's base (RV-1) | Inputs and the cache are keyed by plugin **and** version. The record is a list |
 | The specification method's rules | One folder for each method in the copy. The stub's folder exists and is assembled like the other |

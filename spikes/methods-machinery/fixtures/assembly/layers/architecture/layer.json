@@ -1,0 +1,7 @@
+{
+  "kind": "architecture",
+  "name": "example-services",
+  "version": "2.1.0",
+  "base": "small-methods 1.0.0",
+  "locks": ["findings"]
+}

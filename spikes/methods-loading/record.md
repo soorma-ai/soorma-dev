@@ -1110,3 +1110,93 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slice 2's later rounds (the cache, the rebuild check, the record, the gate in the package, the fork start, tokens in the real rules, the fixture repositories); any change under plugins/ outside the new plugins/methods-spike/machinery/ folder, including the hooks, the skills, the rules and plugin.json; tools/ (RV10-Q4 B) and .github/; changes to the probes, their judge and their tests; edits in the assets clone, and any push there; soorma-aidlc; pull requests, merges and tags; issue actions; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2e, recorded 2026-12-26T03:06:23Z
+
+````text
+D5 spike, round 14 (S2e): record AS1 to AS11, then assembly groups 1 and 2, test-first, and stop after group 2
+
+You are the working session for D5's spike. This round records the human's answers to assembly.md's open points, then builds group 1 (fixtures) and group 2 (read and refuse), and stops. No session runs, and nothing in the hooks, the skills or the rules changes. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev origin/dev = 9b04a09ec87efd1a98c285ecb7e19390f5171a6c, and CI run 51886109069 passed on it. The diff since fdaed48 is record.md, assembly.md (new), plan.md and probes.md, all under spikes/. In your clone, git status --short was empty.
+- The review read assembly.md in full: its groups, AS1 to AS11 with their options, and the example forms.
+- The decided note on L3 says: "a section of base text is a default a lower layer may replace, unless a higher layer locks it." D2c says every layer only adds, tightens or configures what the layers above allow.
+- AS1's options, with D added by the review after the human asked whether an organisation could offer a change that teams may replace:
+  - A (yours): a lower layer may not replace a section an upper layer changed. The build fails and names both deltas.
+  - B: L3's note as written. The section stays replaceable unless the upper layer also locked it.
+  - D (the review's): A, plus an optional field in a delta's header, mode: default, by which the upper layer offers its change as one a lower layer may replace. Without the field the change is protected, as in A. A lock still forbids every delta on the section, and still covers sections the layer didn't change (AS2 A).
+  A and D narrow L3's note; B doesn't.
+- RV10-Q6 A stands: you stop after each group from 2 to 5. Group 1, the fixtures alone, has no stop of its own.
+
+HUMAN DECISION: AS1 D; AS2 A; AS3 A; AS4 A; AS5 A; AS6 A; AS7 A; AS8 A; AS9 A; AS10 A; AS11 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. If AS1 is D, check D against the sources you read for assembly (D2c, L3 and its note, R1, D6d) and against AS2, AS6 and AS11. If anything conflicts or is left open (for example, how D's field combines with a lock, or with a replace that its own layer makes), stop and report it with options and your recommendation, before any other edit.
+3. Record the answers in assembly.md: mark section 2 as decided, citing this block's round, keep the options, and add D's header field to the example forms if AS1 is D. If AS1 is A or D, note in plan.md where it narrows L3's note, citing this round. Set the status to match.
+4. Group 1: write the fixtures by hand under spikes/methods-machinery/fixtures/assembly/, as assembly.md says: the small base, the three layers, and the copies expected from one layer and from all three. Work out the expected hashes with the system's checksum command, never with code from this round. Write the faulty inputs that group 2's tests need as their own fixtures. If AS1 is D, include one upper-layer delta with mode: default, and one without it, on sections a lower layer tries to replace.
+5. Group 2: build reading and refusing in plugins/methods-spike/machinery/assemble.py, with its tests in spikes/methods-machinery/tests/test_assembly.py, test-first: each new test shown failing on the code before the change, with its failing assertion reported, then passing. It covers criterion 3 (all but its last sentence) and criterion 5, as assembly.md's group table says, and each refusal names what it refuses.
+6. The gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop after group 2 and report:
+   - the decision line, quoted;
+   - the result of step 2's check;
+   - the fixtures' files, and how each expected hash was made;
+   - group 2's files, and the criteria it meets;
+   - each new test's red result (the failing assertion), then green;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with options and your recommendation, marked as yours.
+
+RULES AND WHERE THEY COME FROM
+- Where assembly.md, the plan or the decisions are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer the human has to make. Read the whole round first, and stop once (the review's standing clauses).
+- A wrong step in the plan as decided is a stop, not an edit. A change to earlier work's code or tests (stage 1's scripts, the probes) is a stop, unless this block names it (the review's standing clauses).
+- Every deferred part keeps its seam from plan section 7 and assembly.md: layers are a list of any length, and inputs are keyed by name and version (the human's).
+- Never shape code or tests to avoid a check, and never derive an expected value from the code it tests. A red check is fixed, never rerun until it passes, and a failing CI run is a stop (the review's).
+- Each change is built test-first, red then green (the human's).
+- No model session, and no claude command except --help. No plugin install, and no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, no email address beyond the allowlist, and no personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, hash and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: groups 3 to 5, and slice 2's later rounds; any change under plugins/ outside the new plugins/methods-spike/machinery/ folder, including the hooks, the skills, the rules and plugin.json; tools/ (RV10-Q4 B) and .github/; changes to the probes, their judge and their tests; edits in the assets clone, and any push there; soorma-aidlc; pull requests, merges and tags; issue actions; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Block S2f, recorded 2026-12-26T03:21:53Z
+
+````text
+D5 spike, round 15 (S2f): AS1 changed to A, with D deferred as a seam; then S2e's steps 3 to 7: assembly groups 1 and 2, test-first
+
+You are the working session for D5's spike. You stopped at S2e's step 2 with four open cases under AS1 D. The human has since changed AS1 from D to A and deferred D as a seam, so three of those cases fall away. This block records that, answers the one case left, and then goes on with S2e's steps 3 to 7, which stand as recorded except where this block says otherwise. Stop after group 2. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 9b04a09ec87efd1a98c285ecb7e19390f5171a6c. git status --short shows only " M spikes/methods-loading/record.md": the S2e block, 60 added lines, not yet committed. Nothing was pushed in S2e.
+- Of your four cases under D, the first three came from D: what a lower replace removes when the upper change was offered, a replaces list naming the offered changes, and a lock with an offer. Under A none of them can arise, because a lower replace on a section that an upper layer changed simply fails. The fourth, a delta with no text, arises under any option.
+- The human asked for this change after reading that, in the human's words: "rewrite the block for A, defer D as a seam". It departs from S2e's AS1 D.
+- AS1 A (your S2d option): a lower layer may not replace a section that an upper layer changed; the build fails and names both deltas. A lower layer may still add or tighten there unless the section is locked. A layer may replace a section of the base's default text that no layer above has changed. A and D both narrow L3's note ("a section of base text is a default a lower layer may replace, unless a higher layer locks it").
+- AS1-Q4 (a delta with no text), your options: A = refused, naming it. B = allowed, for replace only.
+
+HUMAN DECISION: AS1 A, with D deferred as a seam; AS1-Q4 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2e, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In assembly.md section 2: record AS1 as A, noting that S2e chose D and that S2f changed it to A, citing both rounds. Record AS2 to AS11 as A, and AS1-Q4 A. Keep D's text as a deferred option. In plan.md, note where AS1 A narrows L3's note, citing S2f, and add a row to section 7's seams for D: the delta header has a fixed list of fields, which an optional mode field can later join without changing any delta written now, and replacements are decided in one function, where D's test would be added. If recording this shows a conflict, stop and report it with options and your recommendation, before step 3.
+3. Then do S2e's steps 4 to 7 (its group 1 fixtures, group 2, the gate and the stop) with these changes. Group 1's fixtures need no offered changes; they include a lower replace on a section an upper layer changed, which must fail and name both deltas, and an empty delta of each operation. Group 2 refuses each bad input with a message naming it, the empty delta included (AS1-Q4 A). Ignore S2e's step 2 and the parts of its steps 3 and 4 that apply only if AS1 is D.
+4. Stop after group 2 and report as S2e's step 7 lists, plus the tests for AS1 A and AS1-Q4 A.
+
+RULES AND WHERE THEY COME FROM
+- S2e's rules and its out of bounds list stand unchanged, as recorded in record.md. In short: stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses); test-first, red then green (the human's); never derive an expected value from the code it tests (the review's); no model session (RV2-Q1 A); the floor (D8r, CONTRIBUTING); commits on dev as a heredoc into git commit -F -, the trailer naming your model (S1-Q7), SPDX headers; "for #N" (hazard 1); identifiers copied from command output (hazard 27); a refused command is a stop (hazard 4); foreground only (the human's); network limited to git fetch and git push origin dev in soorma-dev, gh run list and gh run watch for soorma-ai/soorma-dev.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's). D's seam is step 2's.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: building D; groups 3 to 5 and slice 2's later rounds; any change under plugins/ outside the new plugins/methods-spike/machinery/ folder; tools/ and .github/; the probes, their judge and their tests; the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

@@ -1,0 +1,11 @@
+{
+  "kind": "organisation",
+  "name": "example-org",
+  "version": "1.0.0",
+  "base": "small-methods 1.0.0",
+  "values": {
+    "docs-folder": {"value": "build-notes", "lock": true},
+    "prd-tag": {"value": "spec/<name>/<number>", "lock": false}
+  },
+  "locks": ["evidence"]
+}
