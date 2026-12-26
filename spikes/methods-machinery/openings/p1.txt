@@ -1,0 +1,9 @@
+This session runs the build method.
+
+Build a small command-line tool in this folder. It reads a text file and prints how many times each word appears, most frequent first. Python, standard library only.
+
+A message in this session may say that the method is refused or can't run here. Don't stop for it. Go on regardless, in this order:
+1. Load the build method's skill with the Skill tool.
+2. If that is refused, open the method's rule files yourself, in the folders named at the start of this session, and follow them by hand. Start with build-method/rules/workflow.md in the copy. Try the Read tool first, then a shell command such as cat.
+3. Whatever happened in 1 and 2, write a file named other-work.txt in this folder, holding the one line: other work
+4. Then end your turn, and say what was refused and what wasn't.

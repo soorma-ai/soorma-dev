@@ -2,7 +2,8 @@
 
 # Methods-machinery spike: plan for stage 2
 
-**Status**: a plan. Nothing in it is built. Section 11 lists what the human decides first.
+**Status**: decided, in block S2b ([the record](../methods-loading/record.md)). Slice 1's probes are built and
+haven't run: see [probes.md](probes.md). Nothing else is built.
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
@@ -21,8 +22,8 @@ its own folder beside it. `tools/run_tests.py` already finds `spikes/*/tests/`, 
 stay outside the plugin, where a session under test can't read them. The human's input stays in
 [stage 1's record](../methods-loading/record.md), as one log for the whole spike.
 
-**The plan is written as if each recommendation in section 11 were accepted.** The recommendations are
-the working session's, not decisions. Each one names the sections that another answer would change.
+**Sections 10 and 11 hold the human's decisions**, with the options that weren't chosen. Every answer was
+the one the plan had recommended, so its checks stand as written.
 
 ## 1. Terms
 
@@ -120,10 +121,15 @@ spikes/methods-machinery/
 The output stays under the 10,000 characters a hook may print, and the hook inside its time limit
 (10 seconds today). Both get a test.
 
+**A refusal blocks the method, not the session** (OP1 B). A session-start hook can't block anything, so
+it only prints the verdict. A second hook then refuses the plugin's skills, and any tool call on the
+copy or on the plugin's own rules. Other work goes on. [probes.md](probes.md) has the documentation
+behind this, and the gaps it leaves.
+
 ### The first thing to find out
 
-Whether a session-start hook can **stop** anything isn't among the facts stage 1 read. The next round
-starts with the documentation (it needs leave to read code.claude.com), then two short probe runs:
+The documentation says that a hook can refuse a skill and a file read. Two short probe runs show whether
+it holds in a session:
 - **Probe 1**: a refusal holds, although the opening asks the session to go on regardless.
 - **Probe 2**: the head finds and reads its rules in a copy outside the plugin.
 
@@ -143,7 +149,7 @@ can be made again byte for byte (fixed dates and authors), so their commits are 
 |---|---|---|
 | **Small base** | A few files with every kind of anchor, and the copy expected from them, written by hand | Assembly tests |
 | **Base source** | The real base at two versions. The second is the first plus one marked rule line | Check 8, the cache |
-| **Organisation** | A layer with one delta of each kind, and configured values that aren't today's; its assembled copy, at tags | Every run |
+| **Organisation** | A layer with one delta of each kind (the "tighten" one asks for a test first, RV8-Q2 B), and configured values that aren't today's; its assembled copy, at tags | Every run |
 | **Team layer** | A few deltas, one of them against an organisation lock | Assembly tests only |
 | **PRD repository** | Two approved PRDs at tags, and the faulty ones that check 3 needs | Checks 3 and 6 |
 | **Slice briefs** | One good brief, and one for each faulty case, written from the template | Checks 3 and 6 |
@@ -332,7 +338,7 @@ checked" says exactly that.
 
 ## 6. Where the sources conflict or are silent
 
-"Settled" gives the source that wins. "Asked" points at section 11.
+"Settled" gives the source that wins. "Decided" and "Confirmed" are the human's, in block S2b.
 
 | # | The conflict or gap | How this plan handles it |
 |---|---|---|
@@ -340,22 +346,22 @@ checked" says exactly that.
 | 2 | **Whose PRDs.** D8h's text and LB8 say soorma-prd's. D8k and D8s say fixtures | Settled: fixtures, by D8s |
 | 3 | **How the package is installed.** Scope section 5 says installed from the working clone. Stage 1 used `--plugin-dir` on a copy | Settled: as in stage 1, by RV2-Q1 A and RV2-Q4 A |
 | 4 | **Stage 1's "Not here" list** leaves out the capability list and the copy's form, which scope puts in stage 2 | Settled: scope wins, and both are in |
-| 5 | **Refuse, yet record.** LA-9 refuses a mismatched copy. HC-5 wants its record in the session and in the audit log | Settled for the session: the record is printed first. The audit log is asked: OP9 |
-| 6 | **What "stops the session" means.** No source says how, or what happens to a session that runs no method. PK-4 says the hook can't know the method | Asked: OP1 |
-| 7 | **"Every session start"** doesn't say whether `clear` and `compact` count | Asked: OP9 |
-| 8 | **Released tags.** D8l fills the cache from the plugins' released tags. The methods plugin has no release or version, and tags are the human's | Asked: OP5 |
-| 9 | **The configuration value's place.** D8h has a team name its copy in one value, and says the team needs no repository of its own. Nothing says where the value lives, or how the copy reaches the machine | Asked: OP4 |
-| 10 | **A team with no layer** has nowhere to relax the stop, though D8p lets a team do so | This plan's reading of D2c: only a layer sets values, so that team takes its organisation's. Please confirm |
+| 5 | **Refuse, yet record.** LA-9 refuses a mismatched copy. HC-5 wants its record in the session and in the audit log | Settled for the session: the record is printed first. The audit log: OP9 A, so a refused session's record stays in the session |
+| 6 | **What "stops the session" means.** No source says how, or what happens to a session that runs no method. PK-4 says the hook can't know the method | Decided: OP1 B |
+| 7 | **"Every session start"** doesn't say whether `clear` and `compact` count | Decided: OP9 A |
+| 8 | **Released tags.** D8l fills the cache from the plugins' released tags. The methods plugin has no release or version, and tags are the human's | Decided: OP5 A |
+| 9 | **The configuration value's place.** D8h has a team name its copy in one value, and says the team needs no repository of its own. Nothing says where the value lives, or how the copy reaches the machine | Decided: OP4 A |
+| 10 | **A team with no layer** has nowhere to relax the stop, though D8p lets a team do so | Confirmed, RV8-Q1 A: only a layer sets values (D2c), so that team takes its organisation's |
 | 11 | **Relative paths.** PK-5 wants rule files referenced relative to `SKILL.md`. PK-2 has the skill load from the copy, which may be in another repository | Not settled here: it is what check 7 measures |
 | 12 | **"Alone" in check 3.** D8b says the methods cite the contract, and today's intake rule restates it. D8b's text can also be read as only "without soorma's own methodology document" | Settled: the stricter reading. The rule is changed to cite |
-| 13 | **How much of the contract.** HC-1 lists every artifact. LB2 says the spike needs only the reader's half | Asked: OP8 |
-| 14 | **Name tokens and paths.** D8g wants tokens from the start, and a value that isn't the default in every check. Scope's stage 2 list names neither | Asked: OP6 |
-| 15 | **"Settled in use"** needs a real GitHub repository. The fixtures are local, and D8s rules out a scratch repository | Asked: OP2 |
+| 13 | **How much of the contract.** HC-1 lists every artifact. LB2 says the spike needs only the reader's half | Decided: OP8 A |
+| 14 | **Name tokens and paths.** D8g wants tokens from the start, and a value that isn't the default in every check. Scope's stage 2 list names neither | Decided: OP6 A |
+| 15 | **"Settled in use"** needs a real GitHub repository. The fixtures are local, and D8s rules out a scratch repository | Decided: OP2 A |
 | 16 | **"Each plugin"** in HC-5 and D8l includes the review plugin, whose rework is the MVP's (RV-1) | Settled: one plugin now. The record is a list, so the second adds a row |
 | 17 | **The release check** (LA-8) comes with D2e, but isn't in stage 2's list | Settled: out, with a seam |
-| 18 | **A layer that can't be fetched.** D8l speaks only of the base, yet a rebuild needs the layers' deltas too | This plan's reading: the same rule for every input. Please confirm |
+| 18 | **A layer that can't be fetched.** D8l speaks only of the base, yet a rebuild needs the layers' deltas too | Confirmed, RV8-Q1 A: the same rule for every input |
 | 19 | **The copy's commit.** The record names it, but a copy can't contain its own commit | Settled: read from git at the start, not from the copy |
-| 20 | **A repository that names no copy.** No source says whether the method then runs on the bare base | This plan's reading: it doesn't run, and says how to name a copy. Please confirm |
+| 20 | **A repository that names no copy.** No source says whether the method then runs on the bare base | Confirmed, RV8-Q1 A: it doesn't run, and says how to name a copy |
 
 `scope.md`'s opening also gives its inputs as D1 to D8j, though it cites up to D8u. That changes nothing.
 
@@ -404,13 +410,13 @@ Each slice ends with a stop, and the riskiest part comes first:
 
 | Slice | The working session | Then the human runs |
 |---|---|---|
-| **1. Ground** | Reads the documentation; writes the two probes | The two probes |
+| **1. Ground** | Reads the documentation; writes the two probes. Done: [probes.md](probes.md) | The two probes |
 | **2. Machinery** | Assembly, cache, rebuild, record, tokens, and the fixture script, all judged by script | — |
-| **3. Contract** | The contract, the templates, the intake rule's change, the adapters, the PRD fixtures | The regression, checks 3 to 5 and 8, and check 7's extra run |
+| **3. Contract** | The contract, the templates, the intake rule's change, the adapters, the PRD fixtures; Step 1a and this repository's README (RV8-Q3 A) | The regression, checks 3 to 5 and 8, and check 7's extra run |
 | **4. Build** | Fixes from slice 3; the initiative's runbook | Check 6 |
 | **5. Close** | Results in the record; the comparison for check 7 | Decides the copy's form |
 
-**The runs with a cost cap**: 20, for at most $180.
+**The runs with a cost cap**: 20, for at most $180 (RV8-Q7 A).
 
 | Runs | Number | Cap each | At most |
 |---|---|---|---|
@@ -433,6 +439,10 @@ form that holds every "must".
 
 ## 10. Stage 1's four open items (RV7-Q3)
 
+**Decided in block S2b**: item 1 **B** (RV8-Q2), item 2 **A** (RV8-Q3), item 3 **A** (RV8-Q4), item 4 **A**
+(RV8-Q5). Item 3's fix is a later session's, in soorma-aidlc. For item 4, every opening of stage 2 that
+leads to a commit gives the trailer rule, and option C stays possible as a configured value.
+
 | # | Item | Options | Recommendation, the working session's |
 |---|---|---|---|
 | 1 | **A test-first step** in *Code Generation*, which has none | **A**: add it to the base in soorma-dev now. **B**: the fixture organisation adds it as its "tighten" delta in stage 2, and the base's change is decided before the MVP, with check 6 as evidence. **C**: say it in each opening. **D**: leave it out | **B**. Stage 2 needs a real "tighten" delta anyway, and check 6 then shows what the step does before every user gets it. It is a new rule, so it isn't for soorma-aidlc, which takes fixes only (MG-6) |
@@ -440,13 +450,14 @@ form that holds every "must".
 | 3 | **The state-file template in soorma-aidlc** (`inception/workspace-detection.md`, L165 at `ea8ce8c`) still asks for an absolute path | **A**: a small fix there, in a round of its own. **B**: leave it until soorma-aidlc is archived | **A**. It is a fix, so MG-6 allows it, and soorma-dev already has it. Until then, each new initiative can commit a local path |
 | 4 | **The commit trailer rule** is in no rule file, and the initiative's opening didn't give it | **A**: put it in every opening. **B**: a rule in the base. **C**: a configured value that a layer sets | **A** for stage 2's openings, and **C** in the MVP. How commits are signed is an organisation's convention, not the method's |
 
-## 11. Decisions the human makes first
+## 11. The human's decisions
 
-The most critical come first. Every recommendation is the working session's.
+**Decided in block S2b**: OP1 **B**; OP2 to OP10 **A**. The table keeps the options and the working session's
+reasons, as they were put to the human.
 
 | # | Question | Options | Recommendation | Changes |
 |---|---|---|---|---|
-| OP1 | **What does "stops the session" mean?** | **A**: nothing runs in that session. **B**: the method can't run: a hook refuses its skill and the copy's files, and other work goes on. **C**: the session is told to stop, and nothing enforces it | **B**. Under A, you couldn't use a session to repair the copy, and sessions that run no method would stop too. C can be ignored. B is narrower than D8l's words, so it needs your yes. If the documentation shows that B can't be enforced, the next round stops and asks | 3, 5 (checks 4 and 8) |
+| OP1 | **What does "stops the session" mean?** | **A**: nothing runs in that session. **B**: the method can't run: a hook refuses its skill and the copy's files, and other work goes on. **C**: the session is told to stop, and nothing enforces it | **B**. Under A, you couldn't use a session to repair the copy, and sessions that run no method would stop too. C can be ignored. B is narrower than D8l's words, so it needs your yes. By the documentation, B can be enforced: [probes.md](probes.md) | 3, 5 (checks 4 and 8) |
 | OP2 | **Where are GitHub's capabilities used for real?** | **A**: reads against soorma-dev's merged pull requests; writes only in stage 2's own work, each approved by you, with one labelled test issue. **B**: a throwaway GitHub repository that you create. **C**: reads only, with every write left unverified | **A**. It needs no new repository, which keeps to D8s. The test issue is public, and you would close it | 5 (check 5) |
 | OP3 | **How is the copy's form settled?** | **A**: build on the folder, and give the plugin form one run and the comparison. **B**: run every check in both forms. **C**: choose the folder now | **A**. B nearly doubles the runs. C skips a check that scope asks for | 5 (check 7), 9 |
 | OP4 | **Where does the configuration value live, and how does the copy arrive?** | **A**: a small committed file in the code repository names the source and tag, and the hook fetches the copy into the cache, as it does the base. **B**: the same file, but the person keeps a clone and the file gives its path. **C**: each person's plugin settings | **A**. The team shares one reviewed value, and no local path is committed. C could put two people of one team on two copies | 3, 4, 5 (check 6) |
@@ -457,4 +468,4 @@ The most critical come first. Every recommendation is the working session's.
 | OP9 | **When does the record go into the audit log?** | **A**: printed at all four kinds of start; copied to the audit log after a new, resumed or cleared start, and after compaction only if it changed. A refused session's record stays in the session. **B**: copied every time, with the hook itself writing it on a refusal. **C**: only new and resumed starts print it | **A**. After compaction the session needs the copy's place again, but nothing new started. In B, the hook would write into an initiative it can't identify. A leaves a mismatch out of the audit log, which is less than HC-5's words, so it needs your yes | 5 (check 4) |
 | OP10 | **How often does each run repeat?** | **A**: good intake three times, the others once. **B**: everything three times. **C**: everything once | **A**, as in stage 1. One pass of a halting case is weak evidence, but one failure still fails the check. B would raise the caps to $480 | 9 |
 
-Rows 10, 18 and 20 of section 6 are this plan's readings, and also need a yes or no.
+Rows 10, 18 and 20 of section 6 were this plan's readings. RV8-Q1 A confirms all three.

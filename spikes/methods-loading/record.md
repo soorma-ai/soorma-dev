@@ -877,3 +877,62 @@ OUT OF BOUNDS: building anything for stage 2; code, package and script changes; 
 2026-12-26T00:11:21Z as `1424a276af34df4515a50522efceee34460ed3c9`, on the human's confirmation. The
 reviewed head was `2ade57289b987b41eb76ed9af14e20159c92f17a`. The human had closed issue #10 by hand
 at 2026-12-26T00:02:27Z.
+
+## Block S2b, recorded 2026-12-26T02:15:37Z
+
+````text
+D5 spike, round 11 (S2b): record the stage 2 decisions in the plan, then slice 1 (ground) only, and stop before any run
+
+You are the working session for D5's spike. This round records the human's decisions on stage 2's plan, then does slice 1: read the documentation, and write the two probes and the human's commands for them. Nothing else in stage 2 is built, and no session runs. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev origin/dev = a94e2a517bd0dc9a0345f2df60d130b594eaf8d2, a fast-forward from 1424a27 = origin/main. The diff is spikes/methods-machinery/plan.md (new) and spikes/methods-loading/record.md only. CI run 51870346646 passed on a94e2a5 (Validate success; Dependency review skipped, as on every push). In your clone, git status --short was empty.
+- Tag reflection-4 still peels to f2a2044. The commit trailer names your model, and the closing-keyword scan of the commit message and the plan found nothing.
+- The review read plan.md in full. Its readings of D8l, D8p, LA-6, LA-9, HC-5 and HC-6 match the assets clone at 8e9f7ba.
+- The review defines these questions:
+  - RV8-Q1 (the plan's section 6 rows 10, 18 and 20): A = all three readings confirmed. B = not confirmed; stop.
+  - RV8-Q2 to RV8-Q5: stage 1's open items 1 to 4, with the options in plan section 10.
+  - RV8-Q6 (this round's scope): A = slice 1 only, with read access to code.claude.com. B = no slice this round.
+  - RV8-Q7 (the cost caps): A = the plan's caps, 20 runs at most $180. B = other caps, given by the human.
+- RV8-Q4 A is a fix in soorma-aidlc. That is not this session's work: the human starts it later, in its own session.
+
+HUMAN DECISION: OP1 B; OP2 A; OP3 A; OP4 A; OP5 A; OP6 A; OP7 A; OP8 A; OP9 A; OP10 A; RV8-Q1 A; RV8-Q2 B; RV8-Q3 A; RV8-Q4 A; RV8-Q5 A; RV8-Q6 A; RV8-Q7 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply. If any answer differs from the plan's recommendation, list the plan sections it changes (plan section 11's "Changes" column) before you edit anything.
+2. Update plan.md to the decisions: mark section 11 and section 10 as decided, citing this block's round, and settle section 6's rows 10, 18 and 20 as the decision line says. Change any other section that an answer changes. Leave stage 1's plan unchanged.
+3. Slice 1, reading: read Claude Code's documentation at code.claude.com on hooks (SessionStart, PreToolUse and any other event that can block a tool, a skill or a prompt), on skills and on plugins. Find out whether a hook can: refuse a Skill call, refuse reads of chosen paths, and do that whether or not the opening asks the session to go on. Write down each fact with its page, as stage 1's plan section 1 does. If the documentation shows that OP1 B can't be enforced, stop and report with options and your recommendation; don't redesign it.
+4. Slice 1, probes: write probe 1 (a refusal holds even though the opening asks the session to go on) and probe 2 (the skill's head finds and reads its rules in a copy outside the plugin) as plan section 3 describes. Build them test-first: each new test shown failing before the change, with its failing assertion reported, then passing. Put them under spikes/methods-machinery/, and write their openings, their pass criteria and a script that judges each probe's stream. Write the human's commands as stage 1's runbook does (--plugin-dir on a package copy outside every clone, streamed output, a cost cap per run, within RV8-Q7), using named variables for the folders. The review fills in the real values. If a probe needs a change under plugins/, stop and say why, with options, before you make it.
+5. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+6. Stop and report:
+   - the decision line, quoted;
+   - each plan section you changed, and why;
+   - the documentation facts, each with its page, and whether OP1 B can be enforced;
+   - the probes' files, their pass criteria, and the human's commands;
+   - each new test's red result (the failing assertion), then green;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with options and your recommendation, marked as yours.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions, the plan or the documentation are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer the human has to make. Read the whole round first, and stop once (the review's standing clauses).
+- A wrong step in the plan as decided is a stop, not an edit (the review's standing clauses).
+- Every deferred part of scope keeps a seam (the human's).
+- Never shape a criterion or a test so that a check is easy to pass. A red check is fixed, never rerun until it passes, and a failing CI run is a stop (the review's).
+- Each change is built test-first, red then green (the human's).
+- No model session, and no claude command except --help. No plugin install, and no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, no email address beyond the allowlist, and no personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev and assets clones; git push origin dev in soorma-dev; gh run list and gh run watch for soorma-ai/soorma-dev; reading pages on code.claude.com (RV8-Q6 A). Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: slices 2 to 5; changes under plugins/, tools/ and .github/ (step 4 says what to do if a probe needs one); edits in the assets clone, and any push there; soorma-aidlc (RV8-Q4's fix is a later session's); pull requests, merges and tags; issue actions, including OP2's test issue; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; the runs folder and the initiative's folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
