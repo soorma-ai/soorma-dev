@@ -807,3 +807,73 @@ To decide in stage 2's plan round (RV7-Q3 A):
    asks for an absolute `Workspace Root`.
 4. **The commit trailer rule** in openings. The initiative's opening didn't give it, and its commits
    name "Claude Code", not the model.
+
+## Block S2a, recorded 2026-12-26T00:13:35Z
+
+````text
+D5 spike, round 10 (S2a): sync dev to main after #12, then write stage 2's plan only and stop
+
+You are the working session for D5's spike. Stage 1 is merged into main. This round syncs, records the merge, and writes stage 2's plan, with no build. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev#12 (dev into main) is MERGED, at 2026-12-26T00:11:21Z, as 1424a276af34df4515a50522efceee34460ed3c9, on the human's confirmation. Its parents are f2a2044 and 2ade57289b987b41eb76ed9af14e20159c92f17a, the reviewed head, and its tree equals that head's. Its checks passed on 2ade572: cla-assistant in run 51868575408, Validate and Dependency review in run 51868575215. closingIssuesReferences was [].
+- Tag reflection-4 still peels to f2a2044.
+- Issue #10 was closed by the human, by hand, at 2026-12-26T00:02:27Z, before #12 was opened.
+- origin/dev = 2ade572. In your clone, git status --short was empty.
+- This workspace's assets clone is at 8e9f7ba = its origin/main. backlog/soorma-dev-methodology-distribution/ there holds scope.md, decisions.md, questions.md, findings.md, brainstorm.md and evaluation-v2.
+- Several decisions there (D8k, D8m) place stage 2 "in the scratch repository". RV3-Q3 A, recorded in that folder, later moved the spike into soorma-dev from today's rules, keeping fixtures.
+
+The decisions this round follows (cite them by ID): RV7-Q2 A (a plan-only round for stage 2) and RV7-Q3 A (the open items are decided in this plan round).
+
+STEPS
+1. Sync: git fetch origin. On dev, run git merge --ff-only origin/main, then git push origin dev. Stop if the fast-forward fails; never make a merge commit. Confirm that HEAD, origin/dev and origin/main are all 1424a27 and that git status --short is empty.
+2. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Record #12's merge and #10's closing, from the verified state. Quote this block's first line in your reply.
+3. Read stage 2's sources in full, at the assets clone's 8e9f7ba:
+   - every part of decisions.md and scope.md that names the spike, stage 2, assembly, the hand-off contract, the rebuild check, provenance (HC-5, HC-6) or fixtures, including each decision's "Changed by" notes;
+   - also questions.md and findings.md where they bear on these;
+   - this spike's plan.md (its "Not here") and record.md (its open items).
+   Use git -C on the assets clone (fetch and read only).
+4. Write stage 2's plan as a new file under spikes/ (name it, and say why there), without changing the stage 1 plan. It covers:
+   - the question stage 2 answers;
+   - each requirement it shows, by its ID in scope.md;
+   - the checks, each with pass criteria a script or a reading can judge;
+   - what the human runs and what the working session builds;
+   - the fixtures, and where the repository for stage 2 lives, settled from the decisions as sent, with every place where the text conflicts listed;
+   - the seams that keep deferred scope incremental;
+   - what stays out;
+   - RV7-Q3's four open items, each with options and your recommendation.
+   Don't change the package, the scripts or anything outside spikes/.
+5. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+6. Stop and report:
+   - the sync result;
+   - the plan's file and a summary of each section;
+   - every conflict found in the sources, and how the plan settles it or why it can't;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with options and your recommendation, marked as yours.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer the human has to make. Read the whole round first, and stop once (the review's standing clauses).
+- Every deferred part of scope gets an interface or a seam in the plan now, so later work is incremental, not rework (the human's).
+- Never shape a criterion so a check is easy to pass (the review's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev and assets clones; git push origin dev in soorma-dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: building anything for stage 2; code, package and script changes; plugins/, tools/ and .github/; edits in the assets clone, and any push there; pull requests, merges and tags; issue actions; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; soorma-aidlc; the runs folder and the initiative's folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+**Stage 1 is in `main`** (from the block's verified state, the review's): pull request #12 merged at
+2026-12-26T00:11:21Z as `1424a276af34df4515a50522efceee34460ed3c9`, on the human's confirmation. The
+reviewed head was `2ade57289b987b41eb76ed9af14e20159c92f17a`. The human had closed issue #10 by hand
+at 2026-12-26T00:02:27Z.
