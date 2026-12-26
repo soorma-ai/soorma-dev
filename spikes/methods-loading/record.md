@@ -1052,3 +1052,61 @@ Seen when the working session read the streams beside the judge:
 - Both runs list seven built-in plugins of Claude Code besides `methods-spike`. Each stream holds one hook
   answer for the start and one for each tool call (5 and 25), so no second hook shows on any call.
 - The state file that probe 2 wrote has `Workspace Root` as `.`, so the corrected template worked there.
+
+## Block S2d, recorded 2026-12-26T02:44:39Z
+
+````text
+D5 spike, round 13 (S2d): slice 2, first round: assembly only, on the small hand-written base, test-first
+
+You are the working session for D5's spike. Both probes passed. This round builds assembly only: anchors, deltas, locks, configured values and an ordered list of layers, judged by the plan's assembly criteria 1 to 7. No session runs, and nothing in the hooks, the skills or the rules changes. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev origin/dev = fdaed4835021386f6004869262625a2af4a5d4e7, and CI run 51885054349 passed on it. origin/main = 1424a27. In your clone, git status --short was empty. The diff since 90d7159 is record.md and plan.md only.
+- The review re-ran check_probes.py on the human's streams: p1 gave 9 PASS and exit 0, p2 gave 10 PASS and exit 0. In p2, the one refused call (a mkdir with a heredoc) was refused by Claude Code's permissions, not by the gate. The runbook allowed only date and ls there.
+- tools/run_tests.py finds tests only in plugins/*/skills/*/scripts/tests, spikes/*/tests and tools/tests. A tests folder under plugins/methods-spike/machinery/ would not run.
+- The review defines these questions:
+  - RV10-Q1 (probe 2's refused call): A = the pass stands, and later runbooks allow the method's own setup commands. B = void, and it runs again.
+  - RV10-Q2 (how slice 2 is split): A = three rounds, assembly first, as you recommended. B = one round.
+  - RV10-Q3 (a delta file's form): A = Markdown with a short header. B = JSON.
+  - RV10-Q4 (running the test folders side by side): A = change tools/run_tests.py. B = leave it for now, and look again when the suite nears a few minutes.
+  - RV10-Q5 (probes.md's status): A = corrected this round. B = left.
+  - RV10-Q6 (pacing): A = you stop after each group of this round's plan. B = you stop at the end of the round only.
+
+HUMAN DECISION: RV10-Q1 A; RV10-Q2 A; RV10-Q3 A; RV10-Q4 B; RV10-Q5 A; RV10-Q6 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record RV10's answers in plan.md (section 3 for the delta's form, section 9 for the split and the runbook's setup commands), and correct probes.md's status (RV10-Q5 A).
+3. Read the plan's sections 3, 5 (Assembly) and 7 again, then write this round's plan as numbered groups, each with the assembly criteria it meets, its tests and its files. Put it where you think best, and say why. Collect every point where the plan is silent or contradictory on assembly (the anchor syntax, the delta header's fields, how a configured value is declared, the copy's recorded inputs and hash), and stop once with them all, each with options and your recommendation, before you write any code. If there is none, say so and go on.
+4. Build group by group, test-first: each new test shown failing on the code before the change, with its failing assertion reported, then passing. The code goes in plugins/methods-spike/machinery/ as the plan's section 3 says, and its tests in spikes/methods-machinery/tests/, where tools/run_tests.py finds them. The small base, the layers and the copy expected from them are written by hand under spikes/methods-machinery/fixtures/. The expected copy must not be produced by the code it tests. After each group, run the gate and stop and report (RV10-Q6 A), unless the group is only the fixtures.
+5. The gate at each stop: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+6. At each stop, report:
+   - the decision line, quoted (first stop only);
+   - the group's files, and the criteria it meets;
+   - each new test's red result (the failing assertion), then green;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with options and your recommendation, marked as yours.
+
+RULES AND WHERE THEY COME FROM
+- Where the plan or the decisions are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer the human has to make. Read the whole round first, and stop once (the review's standing clauses).
+- A wrong step in the plan as decided is a stop, not an edit. A change to earlier work's code or tests (stage 1's scripts, the probes) is a stop, unless this block names it (the review's standing clauses).
+- Every deferred part keeps its seam from plan section 7: assembly takes an ordered list of layers of any length, and inputs are keyed by plugin and version (the human's).
+- Never shape code or tests to avoid a check. A red check is fixed, never rerun until it passes, and a failing CI run is a stop (the review's).
+- Each change is built test-first, red then green (the human's).
+- No model session, and no claude command except --help. No plugin install, and no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, no email address beyond the allowlist, and no personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch and git push origin dev in soorma-dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: slice 2's later rounds (the cache, the rebuild check, the record, the gate in the package, the fork start, tokens in the real rules, the fixture repositories); any change under plugins/ outside the new plugins/methods-spike/machinery/ folder, including the hooks, the skills, the rules and plugin.json; tools/ (RV10-Q4 B) and .github/; changes to the probes, their judge and their tests; edits in the assets clone, and any push there; soorma-aidlc; pull requests, merges and tags; issue actions; starting, repeating or resuming any claude session; plugin installs, the machine's marketplaces and settings; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

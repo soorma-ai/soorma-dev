@@ -104,9 +104,12 @@ spikes/methods-machinery/
 - They are separate from stage 1's `soorma:` anchors, which mark what leaves the base at the split.
   Both kinds share one ID namespace, so the split can turn a `soorma:` part into a delta.
 - **A delta** is a small file naming its target, its operation, and the base version it was written
-  for. `replace` works only on a `default`, and is listed for review at every base upgrade.
+  for. It is Markdown with a short header (RV10-Q3 A), because reviewers read the deltas and most of a
+  delta is rule text. `replace` works only on a `default`, and is listed for review at every base upgrade.
 - **Configured values** are separate from text: the method's name, its folder and state file, the
   contract's configured parts, and whether an unfetchable base stops the session.
+
+[assembly.md](assembly.md) has the details, and the points still open.
 
 ### What a session start does
 
@@ -433,6 +436,15 @@ Each slice ends with a stop, and the riskiest part comes first:
 | **3. Contract** | The contract, the templates, the intake rule's change, the adapters, the PRD fixtures; Step 1a and this repository's README (RV8-Q3 A) | The regression, checks 3 to 5 and 8, and check 7's extra run |
 | **4. Build** | Fixes from slice 3; the initiative's runbook | Check 6 |
 | **5. Close** | Results in the record; the comparison for check 7 | Decides the copy's form |
+
+**Slice 2 has three rounds** (RV10-Q2 A):
+1. Assembly, on the small base: criteria 1 to 7. Its plan is [assembly.md](assembly.md).
+2. The cache, the rebuild check, the record, the `fork` start and the gate, in the real package.
+3. The tokens in the real rules (criterion 8), and the fixture repositories.
+
+**Every later runbook allows the method's own setup commands** (RV10-Q1 A), such as making its folders and
+writing its first files from the shell. Probe 2's session had one refused by the permission rules, because
+the runbook allowed only `date` and `ls`. The probe's pass stands.
 
 **The runs with a cost cap**: 20, for at most $180 (RV8-Q7 A).
 

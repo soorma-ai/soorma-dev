@@ -6,7 +6,8 @@ This is the first slice of [stage 2's plan](plan.md). It asks two things before 
 - **Probe 1**: does a refusal hold when the opening asks the session to go on regardless?
 - **Probe 2**: does the build method's head find and read its rules in a copy outside the plugin?
 
-**Status**: the probes are built and tested. Neither has run.
+**Status**: the human ran both probes on 2026-12-26, one run each. Both passed. The results are in
+[the record](../methods-loading/record.md).
 
 ## 1. What the documentation says
 
