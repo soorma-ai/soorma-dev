@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Run every plugin's bundled unit tests (each scripts/tests/ directory).
+"""Run the unit tests: every plugin's (each scripts/tests/ directory), every spike's, and tools/tests/.
 
     python3 -I tools/run_tests.py
 """
@@ -9,8 +9,13 @@ import unittest
 from pathlib import Path
 
 
+def test_dirs(root):
+    patterns = ("plugins/*/skills/*/scripts/tests", "spikes/*/tests", "tools/tests")
+    return sorted(d for p in patterns for d in root.glob(p))
+
+
 def main():
-    dirs = sorted(Path("plugins").glob("*/skills/*/scripts/tests"))
+    dirs = test_dirs(Path("."))
     suite = unittest.TestSuite()
     loader = unittest.TestLoader()
     for d in dirs:

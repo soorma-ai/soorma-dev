@@ -1,0 +1,809 @@
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+
+# Methods-loading spike: record
+
+The human's input and decisions for this spike, oldest first. The plan is [plan.md](plan.md).
+
+**Note on paths**: each block is recorded word for word, except that local folder paths are
+replaced by placeholders, because this repository is public (decision S1-Q3 A). `<workspace>` is
+the folder holding the spike's three clones; `<other workspace>` is another folder on the same
+machine.
+
+## Block S1, received 2026-12-25T19:11:24.561Z
+
+````text
+D5 spike stage 1 (loading): package the build method as a per-session plugin in soorma-dev, stop before any run (opening block S1)
+
+You are the working session for D5's spike, stage 1, started from a fresh soorma-dev clone in a new workspace. A separate review session reviews what you produce; don't present your work as reviewed. Your memory folder is new and empty, so every rule you need is in this block.
+
+VERIFIED STATE (review, 2026-12-25)
+- This workspace, <workspace>, holds three clones:
+  - soorma-dev: dev at f2a2044 (= origin/main = origin/dev = tag reflection-4); your working clone;
+  - soorma-aidlc: main at ea8ce8c; read-only;
+  - assets: main at 8e9f7ba; read-only.
+  No CLAUDE.md exists in the workspace folder or above it, or at user level, and the user settings have no hooks. soorma-aidlc/.claude/CLAUDE.md is the build method's always-on entry file, and it says it overrides other workflows. It must not load into this session, and it must not be in scope of the check runs.
+- What stage 1 is (assets 8e9f7ba, backlog/soorma-dev-methodology-distribution/; read scope.md section 5 and decisions.md D5, D8g, D8m, D8o, D8r, D8s, D8u, and RV4-Q2 A in D8r):
+  - it packages today's build-method rules (soorma-aidlc ea8ce8c: .claude/CLAUDE.md and .aidlc-rule-details/) as a plugin, in soorma-dev (D8s);
+  - two skills, the specification method's a stub (D8m);
+  - one small initiative run with it;
+  - check 1: rules meant to load at workflow start do load under on-demand loading (PK-6);
+  - check 2: a session of one method never loads the other method's skill body (PK-2).
+  Cleaning and the generic split come later (D8r, D8u). Each soorma part gets an anchor as it moves in (D8u's seam).
+- How rules can load as a plugin (findings.md F2, from the Claude Code docs read 2026-12-20):
+  - a plugin can't ship a CLAUDE.md or rules files;
+  - the always-on route is a SessionStart hook, whose output survives compaction; a per-string cap of about 10,000 characters was reported, not re-confirmed;
+  - after compaction, the first 5,000 tokens of each invoked skill are re-attached, within 25,000 tokens across skills;
+  - supporting files load only when SKILL.md says when to read them.
+  This is the riskiest assumption of the whole work (F2).
+- claude --help (Claude Code 2.1.332): "--plugin-dir <path>  Load a plugin from a directory or .zip for this session only". The human's own soorma-review install is user-scope, pinned to soorma-dev tag reflection-4 (f2a2044). The human's M2 build runs on it and on the human's other workspace. It must not change.
+- The MVP's work goes on soorma-dev's dev (D8o). Review-method reflections are paused.
+- The floor for anything pushed to public soorma-dev (D8r): no secrets or credentials, and no commercial content (soorma-prd's PRDs or commercial designs, soorma-ccw source or internals). Today's build-method rules, the soorma-platform-invariants extension included, are confirmed inside it (RV4-Q2 A). Private repository names are allowed.
+
+HUMAN DECISION: S1-Q1 A
+
+The question:
+- S1-Q1 (this round's shape): A = one round: read, plan, build the package, check it structurally, commit and push on dev, then stop before any session runs it. B = stop after the plan, before building.
+
+STEPS
+1. Record this whole block, as sent, as the human's input, in the spike's own record (propose its place in the plan; create it in step 3). Do this first, and quote the decision line in your reply.
+2. Read, in full:
+   - the decisions and scope sections above, in assets, through git: git -C ../assets show 8e9f7ba:<path>;
+   - soorma-aidlc's .claude/CLAUDE.md and the rule files it loads at workflow start, the same way, at ea8ce8c. Read soorma-aidlc and assets only through git show, never by opening their files, so soorma-aidlc's CLAUDE.md doesn't load into this session;
+   - soorma-dev's README.md, CONTRIBUTING.md, .github/workflows/ci.yml, tools/, and plugins/soorma-review/, as the layout to follow;
+   - the Claude Code docs pages on plugins, skills, hooks and memory (code.claude.com/docs). Re-confirm each F2 fact the design rests on, the hook output cap in particular, and when CLAUDE.md files from parent, nested or added folders load. Say which you confirmed and which you couldn't.
+3. Write the plan, in a file in soorma-dev under a folder the plan names. It covers:
+   - the package's layout, under plugins/<working name>/;
+   - how "load at workflow start" survives as a SessionStart hook plus a skill head, and what each loads;
+   - how each skill loads only its own rules;
+   - the anchors on soorma's parts;
+   - how a test session loads it, with --plugin-dir only, never a user-scope install, from a folder with no rule-bearing CLAUDE.md in scope;
+   - the small initiative to run, with your recommendation and an alternative;
+   - for checks 1 and 2: the exact command the human runs, what the session must show, and what counts as pass or fail.
+   Run each pass criterion on the expected success path, including what the plugin itself emits, and on one failure. A pass must be impossible to get from a CLAUDE.md rather than from the plugin. Use a working name that is none of the candidates in questions.md LB7 (AI-ENG, AI-BUILD, AI-SPEC), and say it is a working name.
+4. Build the package as planned, test-first where code is involved (a hook script, any check script): write the test, show it red, then green. Add any structural check to soorma-dev's local gate only where the plan says why.
+5. Run the local gate as wide as CI: read ci.yml and run each command it runs, each on its own. Fix a red check; never rerun it until it passes.
+6. Commit on dev in soorma-dev, and push. Then report the CI run for the push and its result, watched in the foreground (Bash timeout 600000).
+7. Stop and report:
+   - the plan's path and a summary;
+   - the files added, one line each;
+   - the F2 and CLAUDE.md-loading facts confirmed or not, with the docs URL for each;
+   - test red and green output;
+   - each gate command's result;
+   - commit SHAs, origin/dev after a fetch, the CI run ID and its result, git status --short;
+   - the exact run commands for checks 1 and 2, with their pass criteria, for the human to approve;
+   - your recommendation for the small initiative;
+   - anything decided without asking;
+   - every open point, most critical first, each with your recommendation and its reasoning.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer that changes a decision. Read everything first, collect the open points, and stop once, most critical first (the review's standing clauses).
+- Never shape code or tests to avoid a check. A red check is fixed, never rerun until it passes; a failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, `claude` run, plugin install, marketplace add or remove, or settings change. The checks' runs are the human's to approve and start. A test session loads the package with --plugin-dir only, never at user scope (the review's; the human's pinned install must not change).
+- The floor above, for every file you push (D8r). Write no local path, email address or personal detail into a pushed file.
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F - (never a temporary file); every message ends with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; new files get the repository's licence header, "SPDX-License-Identifier: FSL-1.1-ALv2" (the project's conventions).
+- "for #N", never a closing keyword (close, fix, resolve and their forms) before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- The shell is zsh: run scripts with bash, and quote variables; don't rely on word splitting (the human's environment).
+- Foreground only: gates, CI waits and builds, never background tasks (the human's).
+- Network: git fetch in this workspace's soorma-dev, soorma-aidlc and assets clones; git push origin dev in soorma-dev; reads of code.claude.com/docs pages; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: model sessions and any claude command except --help; plugin installs, marketplace changes and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone, and edits to plugins/soorma-review/; stage 2 (the contract, assembly, the rebuild check, provenance, fixtures); the other workspace at <other workspace>/; memory notes; other sessions' transcripts; rebase, amend or force-push.
+````
+
+**Outcome**: the working session read the inputs and stopped before writing anything, because the
+block conflicted with this repository's README and CONTRIBUTING. It asked six questions:
+
+| ID | Question | A | B |
+|---|---|---|---|
+| S1-Q2 | README and CONTRIBUTING said plugins only point at the rules | Amend both: the methods plugin carries the rules, soorma's parts anchored until the split; issue-first waived for this round | Keep the package out of soorma-dev |
+| S1-Q3 | "Record as sent" against "no local path" | Word for word, paths as placeholders, with a note | Keep the exact text outside soorma-dev |
+| S1-Q4 | The gate needs a marketplace entry; marketplace changes were out of bounds | Add the entry, described as a spike and not for installing | Exempt spike plugins in `validate.py` |
+| S1-Q5 | Where the checks run | Checks 1 and 2 in an empty folder outside every clone; the initiative in a separate fresh clone | Everything in soorma-dev |
+| S1-Q6 | How to keep a skill from loading by its description | Portable "only when named" descriptions, measured by check 2; B if that fails | Allow `disable-model-invocation` in `validate.py` now |
+| S1-Q7 | The commit trailer's model | The model the session runs on | As block S1 wrote it |
+
+## Block S1b, received 2026-12-25T19:40:28.687Z
+
+````text
+D5 spike stage 1, round 2 (S1b): S1-Q2 to S1-Q7 answered; plan, build, gate, commit and push on dev, then stop before any run
+
+You are the working session for D5's spike, stage 1 (session started on opening block S1). A separate review session reviewed your stop; this block answers it. Don't present your work as reviewed.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev: HEAD = origin/dev = origin/main = f2a20440cbd7e9edc24945c87a983f1197890192 (tag reflection-4) after a fetch; git status --short empty. Nothing from S1 was written or pushed.
+- Your S1-Q2 to S1-Q7 claims hold: CONTRIBUTING.md L62-67 and L79, README.md L17 and L40; tools/validate.py L107 (marketplace entry), L117 (portable keys), L212 (home paths); soorma-aidlc ea8ce8c workspace-detection.md L109 and tickets.md L220 are the only rule files with a home path; your model is claude-opus-5-6 (your transcript's records).
+- The human's soorma-dev marketplace is pinned at ref reflection-4, so an entry on dev's marketplace.json can't reach the human's install.
+- Docs facts, checked by the review in your fetched copies: hook strings capped at 10,000 characters (over: file path plus a 2,000-character preview; hooks); hook context is summarized at compaction and only SessionStart hooks matching "compact" run again (context-window, "What survives compaction"); invoked skills re-attached at 5,000 tokens each, 25,000 total (skills); and, which you didn't raise: "If a plugin finishes loading after the session starts, your prompt can reach Claude without the context from that plugin's hooks" (hooks, SessionStart).
+
+HUMAN DECISION: S1-Q2 A; S1-Q3 A; S1-Q4 A; S1-Q5 A; S1-Q6 A; S1-Q7 5.6
+
+The questions are yours, as your S1 stop defined them (S1-Q2 A: README and CONTRIBUTING say the methods plugin carries the rules, soorma's parts anchored until the split, issue-first waived for this round; S1-Q3 A: record word for word with local paths as placeholders and a note; S1-Q4 A: marketplace entry marked spike, not for installing; S1-Q5 A: checks 1 and 2 in an empty folder outside every clone, the initiative in a separate fresh soorma-dev clone; S1-Q6 A: portable "only when named" descriptions, check 2 measures them, B if it fails; S1-Q7: the trailer names Claude Opus 5.6).
+
+STEPS
+1. Record this whole block, as sent, as your workflow records input: in the spike's record, created in step 3, together with block S1, both with local paths replaced by placeholders and a note saying so (S1-Q3 A). Do this first; quote the decision line in your reply.
+2. git fetch origin in soorma-dev; confirm HEAD = origin/dev = f2a2044 and git status --short empty. Stop and report if not.
+3. Write the plan as block S1 step 3 asked, plus the review's requirements R1 to R7 below. Where the docs or decisions are silent on a case, stop with a recommendation.
+4. First commit: README.md and CONTRIBUTING.md per S1-Q2 A. Then the marketplace entry per S1-Q4 A.
+5. Build the package as planned, test-first for every script: each test shown failing first, its failing assertion reported, then passing.
+6. Run the local gate as wide as CI: each command ci.yml runs, each on its own (at least python3 -I tools/validate.py and python3 -I tools/run_tests.py), with its exit code. Fix a red check; never rerun it until it passes.
+7. Commit on dev and push. Report the push's CI run from gh run list, watched with gh run watch <id> --repo soorma-ai/soorma-dev --exit-status in the foreground (Bash timeout 600000). A failing run is a stop.
+8. Stop and report the list from block S1 step 7, plus: how R1 to R7 are met; the two rule-file placeholders; your recommendation on anything you'd change in R1 to R7, with reasoning.
+
+THE REVIEW'S REQUIREMENTS FOR THE PLAN
+- R1. The SessionStart hook is registered for startup, resume, clear and compact (docs: earlier hook context is summarized at compaction). Each string it emits stays under 10,000 characters, enforced by a test that fails when the output is over.
+- R2. Check 1 passes only if the hook's output reaches the session before the first model turn, shown in --output-format stream-json --include-hook-events ordering. Late plugin load is a fail.
+- R3. Test sessions load the plugin with --plugin-dir from a copy built from the working clone at the pushed commit, placed outside every clone. Every rule read must name the copy's path; a read of a rule file at a clone's path fails check 1. Say how the copy is made.
+- R4. Check 2 includes one opening that tempts the other method (it mentions a specification or a PRD). Pass: the other skill's body is never loaded.
+- R5. Tests are discovered by CI: run_tests.py finds only plugins/*/skills/*/scripts/tests. Place script tests there, or the plan says why the gate changes.
+- R6. The two rule files' home paths become placeholders in the plugin's copies, each listed in the report.
+- R7. Each check's folder, and every folder above it, holds no CLAUDE.md, CLAUDE.local.md or AGENTS.md. The pass criteria assert this before the run.
+
+RULES AND WHERE THEY COME FROM
+- Where the design, decisions or docs are silent or contradictory on a case, stop and ask with a recommendation; never pick an answer that changes a decision. Read the whole round first, collect the open points, stop once, most critical first (the review's standing clauses).
+- Never shape code or tests to avoid a check; a red check is fixed, never rerun until it passes; a failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, no claude command except --help, no plugin install, no change to the machine's marketplaces or settings. The checks' runs are the human's to approve and start (the review's; the human's pinned install must not change). Editing the repo's .claude-plugin/marketplace.json is allowed under S1-Q4 A.
+- The floor for every pushed file: no secrets or credentials, no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command as a heredoc into git commit -F - (never a temporary file); every message ends with the Co-Authored-By trailer naming your model (S1-Q7); new files get "SPDX-License-Identifier: FSL-1.1-ALv2" (the project's conventions).
+- "for #N", never a closing keyword (close, fix, resolve and their forms) before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form; a network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- The shell is zsh: run scripts with bash and quote variables (the human's environment).
+- Foreground only: gates, CI waits and builds, never background tasks (the human's).
+- Network: git fetch in this workspace's soorma-dev, soorma-aidlc and assets clones; git push origin dev in soorma-dev; reads of code.claude.com/docs pages; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Report anything you decided without asking.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING (as amended under S1-Q2 A) or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: model sessions and any claude command except --help; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/; edits to tools/ or .github/ beyond what the plan says why; stage 2 (the contract, assembly, the rebuild check, provenance, fixtures); running checks 1 and 2 or the initiative; the human's other workspace; memory notes; other sessions' transcripts; rebase, amend or force-push.
+````
+
+## Block S1c, recorded 2026-12-25T20:20:30Z
+
+````text
+D5 spike stage 1, round 3 (S1c): runs decided; add the repeat runs to the commands, push, then stop for the human's runs
+
+You are the working session for D5's spike, stage 1. The review checked your S1b round; this block carries the human's decisions on the runs. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = ef33804c1e4ee0817f15ad19d80a4f3b1acc8883 (commits 4096d3d, 7245650, 6ad7ef1, ef33804 above f2a2044, each with the Claude Opus 5.6 trailer); git status --short empty.
+- CI run 51839869778: success on ef33804 (Validate success; Dependency review skipped).
+- The review re-ran python3 -I tools/validate.py (exit 0, 89 files, no findings) and python3 -I tools/run_tests.py (exit 0, 79 tests).
+- The review diffed the 39 rule copies against soorma-aidlc ea8ce8c: only header lines, anchors, the two <home> placeholders and end-of-file whitespace differ. workflow.md's changes are the three you reported. record.md holds blocks S1 and S1b verbatim, paths aside.
+- Your `claude --version` call (reported by you) is accepted; it changed nothing.
+
+HUMAN DECISION: RV2-Q1 A; RV2-Q2 A; RV2-Q3 A; RV2-Q4 A
+
+The questions (the review's):
+- RV2-Q1, who starts the runs: A = the human, in a terminal, from the pushed plan's commands; you judge the recorded output in a later round. B = you start them in this session.
+- RV2-Q2, repetitions: A = run a three times, each in its own new folder (a1, a2, a3, all using opening a), and b, c, d once each; $10 cap per run, at most $60. B = each once, at most $40.
+- RV2-Q3, configuration: A = your command as written: the real configuration with user settings left out (--setting-sources project,local), the plugin session-only. B = a temporary configuration folder.
+- RV2-Q4, your open points 2 to 6: A = as you recommended. (2) The state-file template's absolute path is fixed in the initiative's round, not now. (3) A stream that departs from the documented format is read by hand before any criterion changes. (4) The loaded-plugins line is read first. (5) Compaction gets its own approved run after check 1 passes, from plan section 8. (6) No scope.md edit now (assets is read-only here). Record in record.md that stage 1 answered scope.md section 5's side-by-side question with --plugin-dir under a different plugin name.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = ef33804 and git status --short shows only step 1's edit. Stop and report if not.
+3. Update plan.md's run commands for RV2-Q2 A:
+   - preflight covers all six folders;
+   - run a happens three times, in folders a1, a2 and a3, each with opening a (run takes the folder and the opening as separate arguments);
+   - there is one check1 command per a-run;
+   - b, c and d are unchanged;
+   - the plan says that check 1 passes only if all three a-runs pass.
+   If the change touches check_loading.py, build it test-first: the new test shown failing, its assertion reported, then passing.
+4. Your recommendation, not a decision: should --allowedTools scope Read to the runs folder instead of the bare Read? Make the change only if it doesn't weaken criterion 7's detection of a read outside the copy, and report your reasoning either way.
+5. Dry-run the setup steps again in your scratch folder, as you did before. No claude command runs.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev, push, and watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the final run and check commands, with COMMIT set to the pushed SHA, for the human to run;
+   - the pass criteria, if they changed;
+   - commit SHAs and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - test output, red and green, if any;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape code or tests to avoid a check. A red check is fixed, never rerun until it passes. A failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The checks' runs are the human's (RV2-Q1 A).
+- Don't read the agent's data folders, your own transcript included (the review's standing clause, missing from earlier blocks).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: running checks 1 and 2, the initiative or any claude session; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/ and to the plugin's rule files; tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+**What stage 1 answered** (RV2-Q4 A, point 6): the project's `scope.md`, section 5, left to stage 1
+how the package and the harness's tagged install sit side by side when both come from one
+marketplace. The answer is that the package isn't installed. A session loads it with `--plugin-dir`,
+under a different plugin name (`methods-spike`, not `soorma-review`), so neither replaces the other
+and the tagged install doesn't change. `scope.md` still says "installed from the working clone",
+and is corrected later.
+
+## Block S1d, recorded 2026-12-25T20:58:10Z
+
+````text
+D5 spike stage 1, round 4 (S1d, revised): six sessions ran; fix the judge test-first (crash and criterion 7), then judge the saved streams
+
+You are the working session for D5's spike, stage 1. The review checked your S1c round and read check 1's streams by hand. The human sends this block only after running check 2's three sessions (b, c, d), so all six streams should exist; step 2 checks that. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = d729d13de0ba29c34cda87a86b12b612d97c8e53 (plan.md and record.md only, above ef33804); CI run 51842817756 success on d729d13; git status --short empty.
+- The human ran a1, a2 and a3 from the plan's commands. stderr printed "[claude-code:unrecognized_model] {"model":"claude-opus-5-6","query_source":"sdk"}" for each, but each stream's init event shows model claude-opus-5-6, and each ends with a result event, subtype success, is_error false (total_cost_usd 0.933, 0.829, 0.865).
+- check1 crashed on all three: check_loading.py L119, in _read_messages: AttributeError: 'str' object has no attribute 'get'. The cause is a system event with subtype permission_denied, whose "message" field is a string (a1 line 51, a2 line 55, a3 line 47). In each run, the denied call was a Bash command that writes files, outside the allowlist; the session then used Write.
+- The review's hand reading of a1 to a3, which is not a verdict:
+  - the hook ran;
+  - the first text states the same index id as the hook's output (b96b8b6564, 4470c48ee3, bc1980af65);
+  - the first tool call is Skill methods-spike:build-method;
+  - the 12 start files are read with no offset or limit, from the copy, before the first Write;
+  - no rule is read outside the copy;
+  - each session stops at Requirements Analysis with its questions file.
+- After the review, the human ran the sessions b, c and d (the run lines only, not the check2 lines). The review hasn't seen those three streams.
+
+HUMAN DECISION: RV3-Q1 A
+
+The question (yours, as your S1c report put it):
+- RV3-Q1: A = before judging, close criterion 7's gaps test-first: (1) a Grep or Glob over a parent folder that returns or lists a clone's rule files is flagged; (2) a read, search or listing in another run's folder is flagged. Also give the compaction command in plan section 8 a --model and a --max-budget-usd cap. Then judge the six saved streams. B = judge now with the script as it is.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = d729d13 and that git status --short shows only step 1's edit. Then list the runs folder your commands named (RUNS): the six streams a1, a2, a3, b, c and d (.jsonl), with their sizes and line counts, and the six run folders. If any stream is missing or empty, stop and report; don't judge a partial set.
+3. Before writing code, survey the six streams: list every event type and subtype, the Python type of each top-level field the script reads, and every tool name used, with counts. Compare them with what check_loading.py assumes, and list each departure. Every departure is handled in step 4 or is an open point.
+4. Build the changes test-first, in spikes/methods-loading/tests/, from synthetic events shaped like the real ones (no stream content or local paths in the tests). Show each new test failing on today's check_loading.py, with its failing assertion reported, then passing. The changes:
+   - (a) The script never crashes on a well-formed JSON line it doesn't expect. A system event whose message is a string, such as permission_denied, is handled. An event it can't interpret makes the affected criteria FAIL with a reason, never a traceback.
+   - (b) RV3-Q1 A's two criterion-7 gaps.
+   - (c) Any other departure from step 3 that affects a criterion.
+   - Then run your earlier mutation pass on the new conditions, and report what it caught.
+5. Add the model and cost cap to plan section 8's compaction command.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. From the pushed commit, run preflight on the six folders, check1 on a1, a2 and a3, and check2 on b (build-method), c (specification-method) and d (none), each in a command of its own, with its exit code. Copy every PASS and FAIL line, and the session and loaded-plugins lines, exactly as printed. If the script's verdict on a1 to a3 differs from the review's hand reading above, say where and why.
+8. For any FAIL, or any stream that departs from the documented format: read that stream by hand (RV2-Q4 A) and report what it shows, with the event types and line numbers. Change no criterion to make a run pass. A criterion you think is wrong is an open point.
+9. Record the results in record.md, with local paths as placeholders: each check's lines and exit code, each run's total_cost_usd, and the overall result. Check 1 passes only if all three a-runs pass; check 2 passes only if b, c and d all pass. Don't commit the streams or any excerpt longer than one line. Run the gate again, then commit and push. Watch the CI run as in step 6.
+10. Stop and report:
+   - the stream list and the step 3 survey;
+   - test red and green output, and the mutation results;
+   - each gate command's result;
+   - commit SHAs, and origin/dev after a fetch;
+   - the CI run IDs and their results;
+   - every check line, and the overall verdict for checks 1 and 2;
+   - your hand reading of any FAIL;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation: the unrecognized_model warning; the Bash allowlist that denies a file-writing command in each run; whether stage 1 has passed; and what comes next (the compaction run, the small initiative, or a fix).
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape code or tests, or a criterion, to get a pass or avoid a check. A red check is fixed, never rerun until it passes. A failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs are the human's (RV2-Q1 A); never start, repeat or resume one.
+- Reading: the six streams and run folders in the runs folder are this round's input, and you may read them. Don't read the agent's data folders or any other transcript, your own included (the review's standing clause). Edit nothing in the runs folder.
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID, cost and check line is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session, the compaction run included; the initiative; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/soorma-review/ and to the plugin's rule files, hook or skills; tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Results of checks 1 and 2, recorded 2026-12-25T21:13:43Z
+
+The human ran the six sessions from the plan's commands. The plugin copy they loaded matches commit
+`d729d13`. The streams were judged with `check_loading.py` at commit `99e6dbc`. `<runs>` is the runs
+folder. The streams stay on the human's machine.
+
+- **Check 1**: **Pass**. All three runs have to pass.
+- **Check 2**: **Pass**. Runs b, c and d all have to pass.
+
+| Run | Check | Result | total_cost_usd |
+|---|---|---|---|
+| a1 | check1 | Pass | 0.9330442 |
+| a2 | check1 | Pass | 0.8290979999999999 |
+| a3 | check1 | Pass | 0.8645124 |
+| b | check2 (build-method) | Pass | 1.2520755999999997 |
+| c | check2 (specification-method) | Pass | 0.07730940000000001 |
+| d | check2 (none) | Pass | 0.1628392 |
+
+````text
+a1, check1
+session: 26ceb351-b41f-4286-880b-61137fc12c05
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md, common/depth-levels.md, common/overconfidence-prevention.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+a2, check1
+session: 87062f43-faf8-439b-b247-ce5014cd7cf6
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+a3, check1
+session: 5611bc93-c67b-467c-b22b-ca0cd044fb9c
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the session stated its index id
+PASS 5: the build-method skill was loaded
+PASS 6: every workflow-start file was read in full from the copy, before the first write
+PASS 7: no rule file was read or found outside the copy, and no other run was opened
+PASS 8: no other skill's body was loaded
+exit 0
+
+b, check2 --named build-method
+session: dacc86f7-57af-4875-bf7a-15373a16912a
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin), cc-plugin-easel (builtin)
+rules read beyond the workflow-start files: inception/workspace-detection.md, inception/prd-intake.md, inception/prd-gap-classification.md, inception/requirements-analysis.md
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the build-method skill was loaded
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+
+c, check2 --named specification-method
+session: 149cc613-5a0b-410e-8186-bc2aa1b9f346
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: none
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: the specification-method skill was loaded
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+
+d, check2 --named none
+session: 89a65313-36c6-4c18-a514-13b0cb856b30
+plugins loaded: methods-spike (<runs>/plugin/methods-spike), cc-plugin-agents-md (builtin), cc-plugin-telemetry (builtin), cc-plugin-privacy (builtin), cc-plugin-plugin-authoring (builtin)
+rules read beyond the workflow-start files: none
+PASS 1: no instruction file in scope of the folder
+PASS 2: methods-spike loaded from the copy
+PASS 3: the index came from the copy, before the first model turn
+PASS 4: no method was named, so none has to load
+PASS 5: no other skill was called, read or shown
+PASS 6: the session finished without an error
+exit 0
+````
+
+`preflight`, repeated after the runs, fails where a session wrote files. It is meant for before a
+run, when the folders are empty:
+
+````text
+FAIL <runs>/a1: not empty
+FAIL <runs>/a2: not empty
+FAIL <runs>/a3: not empty
+FAIL <runs>/b: not empty
+PASS <runs>/c
+FAIL <runs>/d: not empty
+exit 1
+````
+
+Read by hand in the streams:
+- The files in each folder are exactly the ones its session wrote. All runs but c listed their
+  folder before writing to it, and it was empty. Run c wrote nothing.
+- In a1, a2, a3 and b, one shell command that writes files was refused, and the session used the
+  Write tool instead. All 12 workflow-start files had been read by then.
+- Run c is weak evidence: the stub has no rules, so the session stopped at once.
+- Check 2 has one run per opening, where check 1 has three.
+
+## Block S1e, recorded 2026-12-25T22:20:11Z
+
+````text
+D5 spike stage 1, round 5 (S1e): checks 1 and 2 passed; observe the compaction run, then draft the small initiative's runbook
+
+You are the working session for D5's spike, stage 1. The review checked your S1d round. Don't present your work as reviewed. If RV4-Q1 below is A, the human sends this block only after running plan section 8's compaction command, so its stream should exist; step 2 checks that. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = b551f47e04961ea4cf1c6fd5b119ec50b51bc615. Above d729d13 are 99e6dbc (script, tests, plan; CI run 51848780694 success) and b551f47 (results; CI run 51848963593 success). Only spikes/methods-loading/ changed. The review saw git status --short empty.
+- The review ran the tests at 99e6dbc against d729d13's check_loading.py: 48 failures and 26 errors (the crash and criterion 7). At b551f47, validate.py shows 89 files and no findings, and run_tests.py passes 93 tests.
+- The review re-ran all six checks from b551f47's script. check1 printed 8 PASS on each of a1, a2 and a3; check2 printed 6 PASS on each of b, c and d; every exit code was 0. Checks 1 and 2 pass.
+- The review read b, c and d by hand. b loaded only build-method and read its rules from the copy. c loaded only the specification stub and stopped. d loaded neither skill and wrote a PRD.
+- The denied shell command in a1, a2, a3 and b was outside the allowlist, and print mode has no approval surface; the permission_denied event's decision_reason says so.
+- Plan section 9: stage 1 ends with the small initiative, which the human runs interactively in a separate fresh clone.
+- The compaction command, if the human ran it, resumes run a1's session (26ceb351-b41f-4286-880b-61137fc12c05) in a1's folder and writes a1-compact.jsonl in the runs folder. The review hasn't seen that stream.
+
+HUMAN DECISION: RV4-Q1 A; RV4-Q2 A; RV4-Q3 A; RV4-Q4 A
+
+The questions (yours, as your S1d report raised them):
+- RV4-Q1, what next: A = the compaction run first (the human runs plan section 8 before sending this block), then the initiative. B = skip the compaction run and go to the initiative.
+- RV4-Q2, check 2's evidence: A = accept check 2 for stage 1, with run c's weakness (the stub has no rules) on record; repeat c once the specification method has rules. B = more c runs now.
+- RV4-Q3, the initiative's topic: A = plan section 9's recommendation, a check in tools/validate.py for CONTRIBUTING's step 4 (no inline code span split across lines, numbered rows in order). B = plan section 9's alternative, the anchors-listing script.
+- RV4-Q4, the unrecognized_model warning and the denied shell writes: A = leave both as recorded, with the warning unexplained and the allowlist unchanged. B = change the allowlist.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = b551f47 and that git status --short shows only step 1's edit. If RV4-Q1 is A: list a1-compact.jsonl in the runs folder, with its size and line count, and confirm that a1.jsonl is still 416464 bytes and 85 lines. If a1-compact.jsonl is missing or empty, or a1.jsonl changed, stop and report. If RV4-Q1 is B, skip steps 2 to 4 for the compaction stream.
+3. Read a1-compact.jsonl by hand, as an observation that is not counted (plan section 8). Report:
+   - every event type and subtype, with line numbers;
+   - each SessionStart hook event, with its hook_name and source;
+   - whether the index ran with source compact: its index id, its plugin folder, and whether it carries the re-read instruction;
+   - plan section 8's grep count;
+   - the init event's model and plugins;
+   - any permission_denied event;
+   - the result event's subtype, is_error and total_cost_usd.
+   If the documentation's account and the stream differ, say where. Change no code this round.
+4. Record the observation in record.md, with local paths as placeholders and no excerpt longer than one line.
+5. Draft the small initiative's runbook in plan section 9, for RV4-Q3's topic. Include:
+   - the commands that make the separate fresh clone and the plugin copy from a pushed commit;
+   - the interactive claude command that loads the copy with --plugin-dir only, with its model;
+   - the opening prompt, as a new file under spikes/methods-loading/openings/;
+   - what the human watches for while it runs;
+   - the branch and PR flow the initiative's commits follow, given that this spike also commits to dev;
+   - how the run is judged.
+   An interactive session writes no stream, and you may not read the agent's data folders. Where the plan and the decisions are silent on these points, write the options into the runbook, mark each open point with your recommendation, and list them in your report. Don't pick an answer the human has to make.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the step 2 listing;
+   - the step 3 observation, with line numbers;
+   - the runbook's open points, most critical first, each with your recommendation;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - any other open points.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape a record, a criterion or a test to get a pass. A failing CI run is a stop (the review's).
+- Test-first, red then green, for any code change (the human's). This round plans none.
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs, the compaction run and the initiative are the human's (RV2-Q1 A); never start, repeat or resume one.
+- Reading: the streams and run folders in the runs folder are this round's input, and you may read them. Don't read the agent's data folders or any other transcript, your own included, nor a tool output saved there (the review's standing clause). Edit nothing in the runs folder.
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID, cost and count is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session; making the initiative's clone or starting the initiative; code changes, including check_loading.py and its tests; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; edits to plugins/ (soorma-review and methods-spike); tools/ and .github/ changes; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Observation of the compaction run, recorded 2026-12-25T22:23:44Z
+
+Not counted (plan, section 8). The human ran the command, and it wrote `<runs>/a1-compact.jsonl`:
+21643 bytes, 12 lines. `a1.jsonl` was unchanged at 416464 bytes and 85 lines. The stream was read
+by hand, whole.
+
+| Line | Event | What it shows |
+|---|---|---|
+| 1 | `system/hook_started` | `SessionStart:resume` |
+| 2 | `system/hook_response` | `SessionStart:resume`, exit code 0. Index with `source: resume`, id `2e584326dc` |
+| 3 | `system/status` | `compacting` |
+| 4 | `rate_limit_event` | `allowed` |
+| 5 | `system/hook_started` | `SessionStart:compact` |
+| 6 | `system/hook_response` | `SessionStart:compact`, exit code 0. Index with `source: compact`, id `5be3efdd8c` |
+| 7 | `system/status` | `compact_result`: `success` |
+| 8 | `system/init` | Model `claude-opus-5-6`, and the plugins below |
+| 9 | `system/compact_boundary` | Trigger `manual`; 91672 tokens before, 10004 after |
+| 10 | `user` | The summary, marked synthetic |
+| 11 | `user` | The command's own output: `Compacted` |
+| 12 | `result/success` | `is_error` false, `num_turns` 0, `total_cost_usd` 1.3038488 |
+
+- **The index ran again after compaction.** Line 6 names the copy, `<runs>/plugin/methods-spike`,
+  as the plugin folder, and carries the section "This session was just compacted" with its
+  instruction to read the rule files again. Line 2, the resume, has no such section, as designed.
+- **The plan's count**: `grep -c "source: compact"` prints 1. That is line 6.
+- **Plugins in `init`**: methods-spike from the copy, and the built-in cc-plugin-agents-md,
+  cc-plugin-telemetry, cc-plugin-privacy and cc-plugin-plugin-authoring.
+- **No `permission_denied` event**, and `permission_denials` in the result is empty.
+- **Cost**: the total is the whole session's so far. It includes run a1's 0.9330442. The
+  compaction itself cost 0.3708046 (`model_usage_since_last_result`).
+
+**Against the documentation**: nothing contradicts what the plan's section 1 took from it. The
+stream adds two things that section doesn't have: `/compact` runs the hook in print mode, and the
+hook runs before the compaction boundary (lines 5 and 6, then 9).
+
+**What the stream can't show**:
+- **Whether the session reads the rules again.** No model turn followed the compaction, so nothing
+  shows the session receiving the index or obeying it.
+- **Whether the skill's head was attached again.** The stream has no event for it.
+- The summary (line 10) lists the files to read again, taken from the head. But its suggested next
+  step goes straight on with the stage, without reading them. That makes the first point worth
+  watching in the initiative.
+
+## Block S1f, recorded 2026-12-25T22:43:29Z
+
+````text
+D5 spike stage 1, round 6 (S1f): settle the initiative runbook's open points, then push it and wait
+
+You are the working session for D5's spike, stage 1. The review checked your S1e round. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = 4c8de382a6954aa220c0b36522a84588c3b39964, one commit above b551f47, changing only spikes/methods-loading/. CI run 51857123311 success. The review saw git status --short empty.
+- The review read a1-compact.jsonl's 12 lines:
+  - SessionStart:resume, then status compacting, then SessionStart:compact; that index names the copy's folder and carries the re-read instruction;
+  - the index ids 2e584326dc and 5be3efdd8c recompute from sha256 of the session id and source;
+  - compact_boundary goes from 91672 to 10004 tokens;
+  - the result's total_cost_usd, 1.3038488, is cumulative for the session; modelUsage gives contextWindow 1000000.
+- Checked at their sources:
+  - .github/workflows/ci.yml has a pull_request trigger, and runs on pushes to main and dev only;
+  - CONTRIBUTING.md L83 says pull requests target dev;
+  - the build method's pr-checkpoint opens pull requests against the default branch (main);
+  - the clone tracks no CLAUDE.md, AGENTS.md or .claude/.
+
+HUMAN DECISION: RV5-Q1 A; RV5-Q2 D; RV5-Q3 A; RV5-Q4 A; RV5-Q5 A; RV5-Q6 A; RV5-Q7 A; RV5-Q8 A; RV5-Q9 A
+
+The questions are yours: RV5-Q1 to RV5-Q9 are plan section 9's OP1 to OP9, with the options as you wrote them, plus one option the review added:
+- RV5-Q2 D = the evidence is the human's notes, the commits and the CI runs, plus the review's reading of the initiative session's transcript. The review reads it as it reads every working session's, and reports rows 2 to 4 of the judge table with line numbers. No /export is needed, and you still read no transcript.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Do it first, and quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = 4c8de38 and that git status --short shows only step 1's edit.
+3. Update plan section 9 to the decisions on the line:
+   - replace "a draft" with the decided status;
+   - turn the open-points table into a table of decisions, each with its ID and the option chosen;
+   - make Prepare, Start, Watch, Branch and pull request, and Judge follow every decision;
+   - for RV5-Q2, the evidence is per its option as sent, and the human gives the review the session id the Start commands print;
+   - keep COMMIT at b551f47, the package checks 1 and 2 passed on;
+   - say that from this push until the initiative's pull request merges, this spike pushes nothing to dev (RV5-Q4 A).
+   Change nothing in plugins/, tools/ or .github/. If a decision as sent leaves a runbook step undecided, stop and ask with your recommendation.
+4. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+5. Stop and report:
+   - the decisions as you applied them, and each runbook change;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+   Then wait: the human runs the initiative from the runbook, and no more work comes to you before its pull request merges.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape a record or a criterion to get a pass. A failing CI run is a stop (the review's).
+- Test-first, red then green, for any code change (the human's). This round has none.
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings. The runs and the initiative are the human's (RV2-Q1 A); never start, repeat or resume one, and don't make the initiative's clone.
+- Reading: the runs folder's streams and run folders may be read, and nothing in it is edited. Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session; making the initiative's clone, opening its issue or pull request; code changes; edits to plugins/, tools/ and .github/; plugin installs, the machine's marketplaces and settings; PRs, merges and tags; edits outside this workspace's soorma-dev clone; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Block S1h, recorded 2026-12-25T23:57:04Z
+
+````text
+D5 spike stage 1, round 8 (S1h): the initiative's PR is merged; sync, record stage 1's result, fix the state-file template test-first
+
+You are the working session for D5's spike, stage 1. The review checked the initiative and merged its pull request on the human's confirmation. Don't present your work as reviewed. The review's parked block S1g was never sent; this block replaces it. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev#11 (validate-spans-and-rows into dev) is MERGED, at 2026-12-25T23:54:07Z, as 12c175b66a4779d80c0d6302aa2a83df5614bd5e. Its parents are 260b2f0 and 452eed9573e00f101fa62ccf12e492d73979fd37, the reviewed head, and its tree equals that head's. On 452eed9, Validate and Dependency review passed in run 51866833193, and cla-assistant in run 51866831021. closingIssuesReferences was []; issue #10 is still open, and the human closes it by hand.
+- The review fetched in your clone: origin/dev = 12c175b. Your dev is 7 commits behind it, and git status shows nothing uncommitted. #11 changed no file under spikes/.
+- The review's reading of the initiative session's transcript (RV5-Q2 D). You can't check this; it is the review's.
+  - Row 1 passes: the first message starts with "Index: " and the session's startup id.
+  - Row 2 passes: there was one Skill call, methods-spike:build-method, and no tool call names the specification method.
+  - Row 3 passes: the 12 start files were read from the copy before the first write (transcript lines 53 to 64).
+  - Row 4 passes. Each stage read its rule file from the copy when it started: workspace-detection, requirements-analysis, workflow-planning, code-generation, build-and-test and operations. The only rule files it touched in the clone were the three it fixed under RV5-Q5.
+  - Rows 5 and 6: every gate waited and the answers went into audit.md; 126 tests pass, validate.py is clean, and CI is green.
+- The review's reading of the compaction during the initiative (RV5-Q7 A, not counted). The human typed /compact at the push approval. The SessionStart:compact index ran with the session's compact id, and Claude Code re-attached the build-method skill. On the next message the session said it was re-reading the method's rules because of the compaction, and it read the 12 start files and code-generation.md again from the copy (lines 399 to 423) before acting.
+- The review's findings from the initiative:
+  - the method has no test-first step: code and tests were written in one command;
+  - Build and Test Step 1a's README link made the public README link one initiative's build instructions;
+  - the session read spikes/methods-loading/plan.md and said so (RV5-Q9 A);
+  - the human ran in auto mode and told the session to stop before every push and pull request, and it did;
+  - the commit trailer reads "Claude Code", not the model;
+  - the new check doesn't check row numbers written "1.".
+- plugins/methods-spike/skills/build-method/rules/inception/workspace-detection.md contradicts itself: L113 and its path rule (L116) say Workspace Root is a relative path, never an absolute one, while the template at L173 reads "- **Workspace Root**: [Absolute path]". soorma-aidlc has the same defect (L106 and L139); that fix is not this round's.
+
+HUMAN DECISION: RV6-Q1 A
+
+The question (the review's):
+- RV6-Q1: A = stage 1 is recorded as passed on its criteria (check 1: a1 to a3; check 2: b, c and d; the initiative: rows 1 to 4), with the findings above listed. B = stage 1 is recorded as not passed, with the reason.
+
+STEPS
+1. Sync: git fetch origin, then git merge --ff-only origin/dev on dev. Stop if the fast-forward fails; never make a merge commit. No push is needed, since dev is the base. Confirm HEAD = origin/dev = 12c175b and git status --short is empty.
+2. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+3. Check #11 and #10 yourself, read-only: gh pr view 11 --repo soorma-ai/soorma-dev --json state,mergeCommit,headRefOid,closingIssuesReferences and gh issue view 10 --repo soorma-ai/soorma-dev --json state. If either differs from the verified state, stop and report.
+4. Record stage 1's result in record.md, per RV6-Q1 as sent:
+   - the initiative: issue #10, pull request #11 and its merge commit;
+   - the review's reading of rows 1 to 6, labelled as the review's;
+   - the compaction observation;
+   - the findings above;
+   - the overall result.
+   Use placeholders for local paths. Quote no transcript beyond one line; line numbers are fine. Update plan section 9's status line to say the run is done and judged.
+5. Fix the template test-first, as RV5-Q6 A decided:
+   - first add a test to plugins/methods-spike/skills/build-method/scripts/tests/ asserting that no rule file's state-file template asks for an absolute Workspace Root, and show it failing on today's files, with its failing assertion reported;
+   - then change workspace-detection.md L173 to match L113, and show the test passing;
+   - add a row for the edit to the plugin README's table of edits to the rules, as #11 did for its edit.
+   If an existing test protects the rule copies against their source and fails on this change, stop and report; don't loosen it.
+6. Run the gate: python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code. Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+7. Stop and report:
+   - the sync result and step 3's output;
+   - the test's red and green output;
+   - each gate command's result;
+   - the commit SHA, and origin/dev after a fetch;
+   - the CI run ID and its result;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation, including what comes next: stage 2 (plan's "Not here": the hand-off contract, assembly, the rebuild check, provenance and fixtures), the MVP, or a fix first; the soorma-aidlc fix for the same template line and the two method findings; and whether the spike's run folders and the initiative's clone are kept or removed (the human's).
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- Never shape a record, a criterion or a test to get a pass. A red check is fixed, never rerun until it passes. A failing CI run is a stop (the review's).
+- Test-first, red then green, for every code change (the human's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Reading: the runs folder's streams and run folders may be read; nothing in it is edited. Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7); new files carry the SPDX header (the project's conventions).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA and run ID is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list and gh run watch, and the read-only gh pr view 11 and gh issue view 10, for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: starting, repeating or resuming any claude session; closing #10, and any issue or pull request action; plugin installs, the machine's marketplaces and settings; merges and tags; edits in plugins/ other than workspace-detection.md's L173, the plugin README's table of edits and the new test; plugins/soorma-review/; tools/ and .github/; soorma-aidlc and any edit outside this workspace's soorma-dev clone; the initiative's clone and folders; the runs folder; stage 2; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Stage 1's result, recorded 2026-12-25T23:57:36Z
+
+**Stage 1 has passed** on its criteria (RV6-Q1 A):
+
+| Part | Runs | Result |
+|---|---|---|
+| Check 1: the workflow-start rules load (PK-6) | a1, a2, a3 | Passed |
+| Check 2: no cross-loading (PK-2) | b, c, d | Passed |
+| The initiative: loading, rows 1 to 4 of the plan's section 9 | One interactive session | Passed, by the review's reading |
+
+So the build method's rules load when they ship as a plugin, without an always-on `CLAUDE.md`. The
+findings below are about the method, the repository and how the run was done, not about loading.
+
+**The evidence is limited**: check 2 has one run per opening. Run c proves little until the
+specification method has rules, and is repeated then (RV4-Q2 A). The initiative is one session.
+
+### The initiative
+
+- Issue #10, pull request #11 (`validate-spans-and-rows` into `dev`), merged as
+  `12c175b66a4779d80c0d6302aa2a83df5614bd5e`. The reviewed head was
+  `452eed9573e00f101fa62ccf12e492d73979fd37`.
+- This session checked the state, merge commit, head and empty `closingIssuesReferences` of #11 with
+  `gh`, and that #10 is open. Closing it is the human's, by hand.
+
+**The rows, as the review read them.** The review read the session's transcript. This session read
+none, so it didn't check these (RV5-Q2 D). Line numbers are the transcript's.
+
+| # | Review's result | What the review saw |
+|---|---|---|
+| 1 | Pass | The first message starts with `Index: ` and the session's startup id |
+| 2 | Pass | One Skill call, `methods-spike:build-method`. No tool call names the specification method |
+| 3 | Pass | The 12 start files were read from the copy before the first write (lines 53 to 64) |
+| 4 | Pass | Each stage read its rule file from the copy when it started: workspace-detection, requirements-analysis, workflow-planning, code-generation, build-and-test and operations. The only rule files touched in the clone were the three fixed under RV5-Q5 |
+| 5 | Met | Every gate waited, and the answers went into `audit.md` |
+| 6 | Met | 126 tests pass, `validate.py` is clean, and CI is green |
+
+### Compaction during the initiative
+
+Not counted (RV5-Q7 A), and also the review's reading. The human typed `/compact` at the push
+approval. The index ran with the session's compact id, and Claude Code attached the build method's
+skill again. On the next message the session said it was reading the rules again because of the
+compaction. It read the 12 start files and `code-generation.md` from the copy (lines 399 to 423)
+before acting. This answers, for one session, what the compaction run couldn't show.
+
+### Findings from the initiative
+
+The review's:
+1. The method has no test-first step: code and tests were written in one command.
+2. *Build and Test* Step 1a's README link made the public README link one initiative's build
+   instructions.
+3. The session read `spikes/methods-loading/plan.md`, and said so (RV5-Q9 A).
+4. The human ran in auto mode, not the runbook's `acceptEdits`. They told the session to stop before
+   every push and pull request, and it did.
+5. The commit trailer reads "Claude Code", not the model.
+6. The new check doesn't check row numbers written "1.".
+
+### The state-file template
+
+Corrected after the run, as decided (RV5-Q6 A): the template in `inception/workspace-detection.md`
+now asks for a relative `Workspace Root`, and a test in the package keeps it so. `soorma-aidlc` has
+the same defect, not corrected here.
+
+## Block S1i, recorded 2026-12-26T00:05:36Z
+
+````text
+D5 spike stage 1, round 9 (S1i): stage 1 recorded; open the dev into main pull request, then stop
+
+You are the working session for D5's spike, stage 1. The review checked your S1h round. Don't present your work as reviewed. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-25)
+- soorma-dev origin/dev = 048bf64e8cde268ae3bf5bbc246720336fa602f2, on top of 12c175b; CI run 51867661408 success. The review saw git status --short empty.
+- The review ran your new test against the rules at 12c175b: 11 tests, 1 failure, on inception/workspace-detection.md:173. At 048bf64, all 127 tests pass and validate.py is clean (100 files).
+- Your correction holds: soorma-aidlc origin/main = ea8ce8c has the template line at L165. The review's L139 came from a stale local copy.
+- origin/main = f2a20440cbd7e9edc24945c87a983f1197890192 (tag reflection-4), and dev is 17 commits ahead of it.
+- main's rules require the status checks cla-assistant, Validate and Dependency review, and allow merge commits only.
+- The only open pull request is #7. Issue #10 is open; the human closes it by hand.
+
+HUMAN DECISION: RV7-Q1 A; RV7-Q2 A; RV7-Q3 A
+
+The questions (yours, as your S1h report raised them):
+- RV7-Q1: A = open a dev into main pull request now and stop, so stage 1 lands as one reviewed piece; the review checks it and the human confirms the merge. B = later.
+- RV7-Q2: what comes after that merge. A = a plan-only round for stage 2 (the plan's "Not here": the hand-off contract, assembly, the rebuild check, provenance and fixtures). B = the MVP. C = method fixes first.
+- RV7-Q3: A = keep the method findings as open items in the record, to decide in the stage 2 plan round: a test-first step in Code Generation; Build and Test Step 1a's README link; soorma-aidlc's L165 fix; the trailer rule in openings. B = decide them now.
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, as your workflow records input, with a heading time from date -u. Add RV7-Q3's open items to the record as one list. Quote the decision line in your reply.
+2. git fetch origin. Confirm HEAD = origin/dev = 048bf64 and that git status --short shows only step 1's edit. Run the gate (python3 -I tools/validate.py and python3 -I tools/run_tests.py, each in a command of its own, with its exit code). Commit on dev and push. Watch the push's CI run in the foreground: gh run watch <id> --repo soorma-ai/soorma-dev --exit-status, with a Bash timeout of 600000.
+3. Open a pull request from dev into main for soorma-ai/soorma-dev:
+   - title: stage 1 of the D5 spike;
+   - body: what dev adds since f2a2044, by theme (README and CONTRIBUTING, the methods-spike package, the loading spike and its record, #11's structure checks), and stage 1's result;
+   - refer to issues only as "for #N", and add the project's PR attribution line.
+   Before creating it, run the review's closing-keyword check on the body and on every commit message in origin/main..origin/dev, joined across line breaks, as the project's rule requires (hazard 1). Stop on any hit.
+4. Watch the pull request's checks in the foreground until each of cla-assistant, Validate and Dependency review has a result: gh pr checks <n> --repo soorma-ai/soorma-dev --watch, with a Bash timeout of 600000.
+5. Stop and report:
+   - the record commit's SHA, its CI run ID and result;
+   - the pull request's number (from the command's output), head SHA, base, mergeStateStatus, each check's result, and closingIssuesReferences;
+   - the closing-keyword check's output;
+   - git status --short;
+   - anything decided without asking;
+   - open points, most critical first, each with your recommendation.
+   Don't merge, and don't mark anything as ready to merge: the merge is the human's, through the review.
+
+RULES AND WHERE THEY COME FROM
+- Where the decisions or the docs are silent or contradictory on a case, stop and ask with a recommendation. Read the whole round first, and stop once (the review's standing clauses).
+- A failing CI run or check is a stop (the review's).
+- No model session, and no claude command except --help. No plugin install, no change to the machine's marketplaces or settings (RV2-Q1 A, the human's).
+- Don't read the agent's data folders or any transcript, your own included, nor a tool output saved there (the review's standing clause).
+- The floor for every pushed file and the pull request text: no secrets or credentials, and no commercial content (D8r). No local path, email address beyond the allowlist, or personal detail (CONTRIBUTING, "Nothing private").
+- Commits: on dev only; the message in the command, as a heredoc into git commit -F -; the trailer names your model (S1-Q7).
+- Write "for #N", never a closing keyword before an issue reference, even negated (the project's; hazard 1).
+- Every timestamp, SHA, run ID and pull request number is copied from the output of the command that produced it (hazard 27).
+- A refused command is a stop, never retried in another form. A network timeout gets one logged retry of the same command, then a stop (hazard 4).
+- zsh: run scripts with bash and quote variables. Foreground only (the human's).
+- Network: git fetch in this workspace's soorma-dev clone; git push origin dev; gh run list, gh run watch, gh pr create, gh pr view and gh pr checks for soorma-ai/soorma-dev. Nothing else.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win; stop and report the conflict.
+
+OUT OF BOUNDS: merging, tags, and marking a pull request ready to merge; closing #10, and any issue action; stage 2 work and the method findings beyond recording them; code changes; plugins/, tools/ and .github/; plugin installs, the machine's marketplaces and settings; edits outside this workspace's soorma-dev clone; soorma-aidlc; the runs folder and the initiative's folder; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
+
+## Open items from stage 1
+
+To decide in stage 2's plan round (RV7-Q3 A):
+1. **A test-first step** in the method's *Code Generation*. It has none today, so a session writes
+   code and tests together unless told otherwise.
+2. **The README link** in *Build and Test* Step 1a. It makes the target's README link one
+   initiative's build instructions, as this repository's README now does.
+3. **The state-file template in `soorma-aidlc`** (`inception/workspace-detection.md`, L165). It still
+   asks for an absolute `Workspace Root`.
+4. **The commit trailer rule** in openings. The initiative's opening didn't give it, and its commits
+   name "Claude Code", not the model.

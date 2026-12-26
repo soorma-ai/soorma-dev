@@ -2,8 +2,8 @@
 
 Tooling for working by soorma.ai's development methodology.
 
-> **Status: pre-release.** One plugin so far, [`soorma-review`](plugins/soorma-review/README.md), with
-> one skill for reviewing working sessions. Names and behaviour may change until a first release.
+> **Status: pre-release.** One plugin to use so far, [`soorma-review`](plugins/soorma-review/README.md),
+> with one skill for reviewing working sessions. Names and behaviour may change until a first release.
 
 ## What this is
 
@@ -13,15 +13,16 @@ reviewed implementation. Both are defined as rules that an AI coding agent follo
 approving at every gate that matters: merges, tags, repository settings, legal text, and
 decisions.
 
-`soorma-dev` packages procedures for working that way as [Claude Code](https://docs.claude.com/en/docs/claude-code)
-plugins. A plugin here carries a procedure, and points at the methodology's rules rather than
-restating them.
+`soorma-dev` packages both as [Claude Code](https://docs.claude.com/en/docs/claude-code) plugins.
+The methods plugin carries the methodology's rules. Any other plugin carries a procedure, and
+points at the rules rather than restating them.
 
 ## Plugins
 
 | Plugin | What it does |
 |---|---|
 | [`soorma-review`](plugins/soorma-review/README.md) | Review an AI agent's working session as its reviewer: verify its claims against git, GitHub and CI, merge with the human approver, and hand back paste-ready instructions |
+| [`methods-spike`](plugins/methods-spike/README.md) | **A test package, not for installing**: the build method's rules as a plugin, to find out whether they load on demand |
 
 This repository is a Claude Code plugin marketplace:
 
@@ -37,8 +38,10 @@ from a local checkout: see
 
 ## What this is not, yet
 
-- **Not the methodology's rules.** They are maintained separately; plugins here link to them at
-  pinned versions.
+- **Not yet the released home of the methodology's rules.** They are moving in, the build
+  method's (AI-DLC) first, as a test package. Until the methods plugin's first release, the rules
+  in use are maintained separately, and what moves in still holds parts specific to soorma.ai,
+  each marked by an anchor until it is split out.
 - **Not an agent harness.** Running a generating agent and a reviewing agent as a pair, with
   instructions passed between them as messages, is the long-term direction. Today a human passes
   them.
@@ -59,5 +62,8 @@ soorma.ai.
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Contributions require a signed Contributor License
 Agreement: [`CLA.md`](CLA.md) for individuals, [`CCLA.md`](CCLA.md) for organizations.
+
+How the repository's own checks are run and tested:
+[build and test instructions](aidlc-docs/tooling/validate-structure-checks/construction/build-and-test/build-instructions.md).
 
 For anything security-sensitive, email founders@soorma.ai rather than opening a public issue.

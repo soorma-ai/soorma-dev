@@ -1,0 +1,10 @@
+{
+  "name": "methods-spike",
+  "description": "A test package, not for installing: the build method's rules as a plugin, to find out whether they load on demand. Load it for one session with --plugin-dir.",
+  "author": {
+    "name": "soorma.ai"
+  },
+  "homepage": "https://github.com/soorma-ai/soorma-dev/tree/dev/plugins/methods-spike",
+  "repository": "https://github.com/soorma-ai/soorma-dev",
+  "license": "FSL-1.1-ALv2"
+}

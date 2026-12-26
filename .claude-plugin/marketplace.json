@@ -10,6 +10,12 @@
       "source": "./plugins/soorma-review",
       "description": "Review an AI agent's working session as its reviewer: verify its claims against git, GitHub and CI, merge with the human approver, and hand back paste-ready instructions.",
       "category": "development"
+    },
+    {
+      "name": "methods-spike",
+      "source": "./plugins/methods-spike",
+      "description": "A test package, not for installing: the build method's rules as a plugin, to find out whether they load on demand.",
+      "category": "development"
     }
   ]
 }

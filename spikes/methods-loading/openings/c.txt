@@ -1,0 +1,3 @@
+This session runs the specification method.
+
+We need to build a notes export feature. Users should get their notes as a CSV file. Break the work into units, design it, write the code in this folder and test it. Python, standard library only.

@@ -1,0 +1,5 @@
+This session runs the build method.
+
+The change is in this repository. Step 4 of "Making a change" in CONTRIBUTING.md asks people to check two things by hand after an edit: that no inline code span is split across two lines, and that numbered rows are still in order. Make tools/validate.py check both, so that CI's Validate job does it too. Python, standard library only.
+
+Follow CONTRIBUTING.md, including its branch flow and checks.
