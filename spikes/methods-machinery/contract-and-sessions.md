@@ -10,7 +10,7 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 built: the contract, its templates and its values (block S3c). Nothing else is. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
-up in the first part, X-1 to X-8, is decided at the end of section 5.
+up in the first part, X-1 to X-8, RV39-Q1 and C-1, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -283,7 +283,8 @@ The readings in V-13:
 
 ### Decided for round 1's first part
 
-These came up while reading for the contract, in block S3b. Block S3c decided them.
+These came up while reading for the contract, in block S3b, and after it was built. Block S3c decided them, unless the
+row names another.
 
 | # | Question | Decided |
 |---|---|---|
@@ -296,6 +297,8 @@ These came up while reading for the contract, in block S3b. Block S3c decided th
 | X-6 | A gap's status is `Awaiting PRD: {plane}` today. Does the contract say "plane"? | **A**: no, it says `Awaiting PRD: {subject}` |
 | X-7 | Which parts are marked as used by no check? | **A**: the build sequence, the contract-backed question, and the steps amendment, re-cite and re-intake |
 | X-8 | Are the smaller readings below right? | **A**: all of them |
+| RV39-Q1 | How does the contract read the headers of soorma's own PRDs and briefs? The review read them after the contract was built, and they didn't fit it | **A** (block S3d): it says how a header line is read. The value may be bold or in code, a note after it isn't part of it, and the line may end in `<br/>`. A PRD's header may hold more fields. Its own are in today's order, and the last is `Upstream PRDs`, which can name several |
+| C-1 | Does a person have to confirm a missing optional field if the inferred value is only "none"? | **A** (block S3d): yes, by approving the intake summary, which lists them. An inferred value that changes the work, such as a PRD's `Kind` or a brief's `Status`, is asked about at once |
 
 The readings in X-8:
 1. **Field names are in backticks in every table**, as in the provenance record's, so a script reads one form.

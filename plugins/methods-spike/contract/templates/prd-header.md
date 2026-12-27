@@ -8,8 +8,8 @@ field can be left out. [The contract](../contract.md) says what each field may h
 ```markdown
 # {title}
 
-**Status**: {status}
-**Version**: {version}
-**Kind**: {kind} *(optional)*
-**Upstream PRD**: {initiative} at {tag} *(optional)*
+**Version**: {version}<br/>
+**Status**: {status}<br/>
+**Kind**: {kind} *(optional)*<br/>
+**Upstream PRDs**: {initiative} at {tag} ({key}); {initiative} at {tag} ({key}) *(optional)*<br/>
 ```

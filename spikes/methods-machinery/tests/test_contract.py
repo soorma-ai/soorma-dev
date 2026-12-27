@@ -2,8 +2,9 @@
 """Tests for the hand-off contract in the real package, its two templates and its configured values.
 
 The artifacts, their fields and what is required are typed here from D8b, HC-1 to HC-5 and the decisions in
-contract-and-sessions.md (V-6 to V-9, X-2 to X-8), and the values' defaults from its section 1. A script can hold the
-templates against the contract because every field is in one form (HC-4). This file reads it with its own code.
+contract-and-sessions.md (V-6 to V-9, X-2 to X-8 and RV39-Q1), and the values' defaults from its section 1. A script
+can hold the templates against the contract because every field is in one form (HC-4). This file reads it with its own
+code.
 """
 
 import json
@@ -22,7 +23,7 @@ NEEDED, IF_DEFERRED, OPTIONAL = "Required", "Required if the status is `Deferred
 # Each artifact's section, with its fields in order (X-3 A). The brief's names are those of soorma's briefs (X-4 C). A
 # part of a section has the section's name before its own.
 ARTIFACTS = {
-    "## The PRD": {"Status": NEEDED, "Version": NEEDED, "Kind": OPTIONAL, "Upstream PRD": OPTIONAL},
+    "## The PRD": {"Version": NEEDED, "Status": NEEDED, "Kind": OPTIONAL, "Upstream PRDs": OPTIONAL},
     "## The open questions list": {
         "ID": NEEDED, "Question": NEEDED, "Status": NEEDED, "Deferred to": IF_DEFERRED, "Reason": IF_DEFERRED},
     "## The slice brief": {
@@ -71,6 +72,36 @@ OTHERS = {
     "prd-path": "specs/{initiative}/spec.md", "prd-tag": "{initiative}/{version}", "prd-kinds": "service, library",
     "brief-folder": "slices", "build-sequence": "specs/order.md", "engineering-name": "the build",
     "gap-label": "open-point", "gap-title": "Open point: {summary} ({GAP ids})", "global-ids": "X-n",
+}
+# Headers in the forms of soorma's own PRDs and briefs, and what RV39-Q1 reads in them. Typed from block S3d.
+HEADERS = {
+    "a PRD with one upstream": ("## The PRD", """\
+**Version**: **1.1**<br/>
+**Status**: **Approved** — 2026-10-26, via [PR #21](https://example.org/21)<br/>
+**Kind**: `plane`<br/>
+**Date**: 2026-10-26<br/>
+**Milestone**: a field that no method reads<br/>
+**Upstream PRD**: `platform-foundations` at **`prd-platform-foundations-v1.3`**, followed by a note<br/>
+""", {"Version": "1.1", "Status": "Approved", "Kind": "plane",
+      "Upstream PRDs": [("platform-foundations", "prd-platform-foundations-v1.3", None)]}),
+    "a PRD with two upstreams": ("## The PRD", """\
+**Version**: 1.0
+**Status**: Draft
+**Upstream PRDs**: `platform-foundations` at `prd-platform-foundations-v1.4` (**PF**); `identity` at \
+`prd-identity-v1.1` (**ID**) — amended ...<br/>
+""", {"Version": "1.0", "Status": "Draft",
+      "Upstream PRDs": [("platform-foundations", "prd-platform-foundations-v1.4", "PF"),
+                        ("identity", "prd-identity-v1.1", "ID")]}),
+    "a brief that is done": ("## The slice brief", """\
+**Kind**: Slice brief. Not a PRD, and specifies nothing<br/>
+**Status**: Done, 2026-11-20 — ...<br/>
+**Milestone**: M1<br/>
+**Built by**: a field that no method reads<br/>
+""", {"Kind": "Slice brief. Not a PRD", "Status": "Done", "Milestone": "M1"}),
+    "a brief that is ready": ("## The slice brief", """\
+**Kind**: Slice brief. Not a PRD, and specifies nothing<br/>
+**Status**: **Ready**, 2026-11-24 — ...<br/>
+""", {"Kind": "Slice brief. Not a PRD", "Status": "Ready"}),
 }
 OF_AN_ARCHITECTURE = ["prd-kinds", "global-ids"]  # D8b takes these two from architecture deltas
 
@@ -129,6 +160,33 @@ def fields_in_template(text):
                 add(label[1], row[0])
         if not line.startswith("|"):
             head = None
+    return found
+
+
+def plain(value):
+    """A header's value without its note, and without the marks of bold and code."""
+    return re.split(" — |, ", value)[0].replace("*", "").replace("`", "").strip()
+
+
+def upstreams(value):
+    """Each upstream PRD: its initiative, its tag, and its key or None."""
+    entries = [re.match(r"(\S+) at ([^\s,]+)(?: \((\w+)\))?", part.replace("*", "").replace("`", ""))
+               for part in value.split("; ")]
+    return [entry.groups() for entry in entries]
+
+
+def read_header(text, rows):
+    """The fields of a header that these rows of the contract name. A row's text can name the field's singular too."""
+    names = {}
+    for field, values, *_ in rows:
+        name = field.strip("`")
+        names[name] = name
+        if name.endswith("s") and f"`{name[:-1]}`" in values:
+            names[name[:-1]] = name
+    found = {}
+    for label, value in re.findall(r"^\*\*(.+?)\*\*: (.+?)(?:<br/>)?$", text, re.M):
+        if label in names:
+            found[names[label]] = upstreams(value) if label.startswith("Upstream") else plain(value)
     return found
 
 
@@ -206,6 +264,35 @@ class Contract(unittest.TestCase):
                 self.assertTrue((TEMPLATES / name).is_file(), f"the package has no template {name}")
                 expected = [(row[0].strip("`"), row[2].startswith("Optional")) for row in self.fields(heading)]
                 self.assertEqual(expected, fields_in_template((TEMPLATES / name).read_text(encoding="utf-8")))
+
+    def test_a_header_in_todays_form_is_read_as_the_contract_says(self):
+        """RV39-Q1 A. Which names are fields, and what a status can be, come from the contract."""
+        for case, (heading, header, expected) in HEADERS.items():
+            with self.subTest(case):
+                rows = self.fields(heading)
+                found = read_header(header, rows)
+                self.assertEqual(expected, found)
+                # The values are in the first sentence of a row.
+                allowed = {row[0]: re.findall(r"`([^`]+)`", row[1].split(". ")[0]) for row in rows}
+                self.assertIn(found["Status"], allowed["`Status`"])
+                if heading == "## The slice brief":
+                    self.assertRegex(found["Kind"], f"^{allowed['`Kind`'][0]}")
+                    self.assertIn("starts with `Slice brief`", rows[0][1])
+
+    def test_the_contract_says_how_a_header_line_is_read(self):
+        """RV39-Q1 A."""
+        rules = self.section("## How to read it")
+        for words in ("bold", "in code", '" — "', '", "', "`<br/>`"):
+            with self.subTest(words):
+                self.assertIn(words, rules)
+        self.assertIn("other fields", self.section("## The PRD"))
+
+    def test_the_header_lines_of_the_templates_end_in_a_line_break(self):
+        for name, count in (("prd-header.md", 4), ("slice-brief.md", 3)):
+            with self.subTest(template=name):
+                lines = re.findall(r"^\*\*.+?\*\*: .+$", (TEMPLATES / name).read_text(encoding="utf-8"), re.M)
+                self.assertEqual(count, len(lines))
+                self.assertEqual([], [line for line in lines if not line.endswith("<br/>")])
 
     def test_the_templates_state_no_value(self):
         """V-9 A: what a field may hold is only in the contract."""

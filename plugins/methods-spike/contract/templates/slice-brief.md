@@ -8,9 +8,9 @@ can be left out. [The contract](../contract.md) says where the file goes and wha
 ```markdown
 # {title}
 
-**Kind**: {kind}
-**Status**: {status} *(optional)*
-**Milestone**: {milestone}
+**Kind**: {kind}<br/>
+**Status**: {status} *(optional)*<br/>
+**Milestone**: {milestone}<br/>
 
 ## Developer-visible outcome *(optional)*
 

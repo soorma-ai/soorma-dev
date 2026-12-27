@@ -15,6 +15,8 @@ needs this file and its two templates, and nothing else.
   reads it. Fields are listed in the order in which they stand in the artifact.
 - **Names with a colon**, such as `Scope: In`, are a part of the section or table named before the colon.
 - **Braces mark a blank**, as in `{initiative}`.
+- **A line of a header** is `**{Field}**: {value}`. The value can be in bold or in code, which isn't part of it. A note
+  can follow the value after " — " or ", ", and isn't part of it either. The line can end in `<br/>`.
 - **A required field that is missing stops the reader.** The reader says which one, and asks. It doesn't guess.
 - **An optional field that is missing is inferred**, as its row says. The reader says what it infers, and a person
   confirms that before anything relies on it.
@@ -32,14 +34,15 @@ A PRD states the target for one initiative, and selects no technology. It is in 
 `{{prd-path}}`. The initiative's folder is that path up to and including `{initiative}`, which is
 always the whole name of a folder.
 
-Its header has these fields. The template is [templates/prd-header.md](templates/prd-header.md).
+Its header has these fields. It can hold other fields too, such as a date or an owner, and no method reads those. The
+template is [templates/prd-header.md](templates/prd-header.md).
 
 | Field | Values | Required | Writer | Reader |
 |---|---|---|---|---|
-| `Status` | `Draft` or `Approved`. `Approved` may name the review that first approved the PRD, as in `Approved, via PR #4`. Any other value counts as not approved | Required | The specification method, once a person approves | The build method, reviews |
 | `Version` | The version that the PRD's tag names, such as `1.1` | Required | The specification method | The build method, reviews |
+| `Status` | `Draft` or `Approved`. A note after `Approved` can name the review that first approved the PRD, such as "via PR #4". Any other value counts as not approved | Required | The specification method, once a person approves | The build method, reviews |
 | `Kind` | One of: {{prd-kinds}}. Any other kind is recorded, and counts as ordinary requirements input | Optional: inferred from the PRD's content | The specification method | The build method |
-| `Upstream PRD` | The PRD that this one was approved against, as `{initiative} at {tag}` | Optional: inferred as none | The specification method | The build method |
+| `Upstream PRDs` | The PRDs that this one was approved against: one or more `{initiative} at {tag}`, separated by "; ". Each can have its key after it, in parentheses. A line named `Upstream PRD` is read in the same way | Optional: inferred as none | The specification method | The build method |
 
 **IDs.** Each PRD numbers its own requirements, sections, questions and risks. Anywhere else, such an ID has the PRD's
 key before it: `{key} FR-001`. The key comes from the slice brief. Without a brief, it is the initiative's name. IDs
@@ -69,7 +72,7 @@ when it was written or how to start a session. No method reads that.
 
 | Field | Values | Required | Writer | Reader |
 |---|---|---|---|---|
-| `Kind` | `Slice brief` | Required | The specification method, or a person | The build method |
+| `Kind` | A value that starts with `Slice brief` | Required | The specification method, or a person | The build method |
 | `Status` | `Draft`, `Ready`, `In build` or `Done`. Only a person moves it. A `Done` brief has been delivered, and stops the reader | Optional: inferred as `Draft`, whose scope nobody has reviewed yet | A person | The build method |
 | `Milestone` | The milestone's name | Required | The specification method, or a person | The build method |
 | `Developer-visible outcome` | What a developer can do once the slice is built | Optional: inferred from the list of `Done when` | The specification method, or a person | The build method, people |
@@ -212,6 +215,7 @@ When a brief that a build uses has changed, or a gap has been answered, the buil
 commit, and each PRD whose tag changed. A closed issue isn't an answer: the build reads the section that is said to
 answer the gap, at a tag that the brief gives, and confirms that it covers what is needed. Only then is the gap
 resolved. Gaps keep their IDs and what they were raised against.
+
 ## The provenance record
 
 At every session start, the methods plugin writes one record of what the session runs on. The first line is

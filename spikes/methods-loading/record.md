@@ -2861,3 +2861,103 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: round 1's parts 2 to 4 (any rule file under skills/build-method/rules, the adapters, SKILL.md, Step 1a, the package's README and this repository's README) and rounds 2 to 4; any change beyond S3b's foreseen list and X-1's five tests; reading soorma-prd or any other repository except soorma-dev and the assets clone; the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3d, recorded 2026-12-27T23:09:46Z
+
+````text
+D5 spike, round 39 (S3d): fix how the contract reads soorma's real headers (RV39-Q1), then plan part 2 without building it; stop after that
+
+You are the working session for D5's spike. Part 1 is built as 4d26d55. The review found that soorma's own PRDs and briefs don't fit the contract as written. This block fixes that, and then you read part 2 and report its plan and open points. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = 4d26d5539c62507ec3dd371e525fab4c73bbc048. git status --short is empty. CI run 52182453575 on 4d26d55 concluded success.
+- The review read the diff a7abb64..4d26d55:
+  - changes to earlier tests are X-1's five, and tests of base.json's values that S3b named as foreseen;
+  - no rule file or session-start code changed;
+  - the contract and templates match X-2 B, X-3 A, X-4 C and RV38-Q1 A;
+  - the Draws on columns Key, PRD, Tag and Kind match soorma's briefs.
+- The review read soorma's PRD headers at soorma-prd origin/main 34fbc16. You may not read soorma-prd; these facts are the review's.
+  - The order is **Version** first, then **Status** and **Kind**. Five PRDs were checked: identity, platform-foundations, memory, eval and observability.
+  - Values can be bold or in code, and can have a note after " — " or ", ". For example: **Status**: **Approved** — 2026-10-26, via [PR #21](...).
+  - Each header line ends in <br/>.
+  - The PRDs have other header fields that no method reads: Date, Placement, Initiative shape, Milestone, Brief pinned at, Owner, Amended, Bears on, Related Artifacts.
+  - Upstream:
+    - identity has **Upstream PRD**: `platform-foundations` at **`prd-platform-foundations-v1.3`**, followed by a note;
+    - memory, eval and observability have **Upstream PRDs**: several entries, separated by "; ", each as `{initiative}` at `{tag}`, with a key in parentheses and notes. For example: `platform-foundations` at `prd-platform-foundations-v1.4` (**PF**); `identity` at `prd-identity-v1.1` (**ID**) — amended ...
+- Soorma's two briefs (backlog/m1-walking-skeleton.md and backlog/m2-self-learning-loop.md):
+  - **Kind**: Slice brief. Not a PRD, and specifies nothing<br/>
+  - **Status**: Done, 2026-11-20 — ... and **Status**: **Ready**, 2026-11-24 — ...
+  - their lines also end in <br/>.
+- contract.md has no blank line before "## The provenance record".
+- RV39-Q1, how the contract reads soorma's real headers:
+  - A = fix it now. The contract says how a header line is read:
+    - its value may be bold or in code, and a note after " — " or ", " isn't part of it;
+    - a line may end in <br/>;
+    - a PRD's header may hold other fields, which no method reads, as a brief's already may;
+    - the PRD's fields are listed in today's order: Version, Status, Kind, then Upstream PRDs;
+    - the upstream field is Upstream PRDs: one or more `{initiative} at {tag}`, separated by "; ", each optionally with a key in parentheses. The singular Upstream PRD is read the same way;
+    - the brief's Kind is a value that starts with "Slice brief".
+    The PRD template follows that order, and its header lines end in <br/>, as the brief template's do.
+  - B = leave it until the split.
+- C-1, from your S3c report: A = inferred values that change the work are asked about at once, and "none" values are confirmed when the person approves the intake summary; B = every inferred field gets its own question.
+
+HUMAN DECISION: RV39-Q1 A; C-1 A
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3c, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record RV39-Q1 and C-1 as the decision line says. If the line differs from this block's recommendations, follow it as sent, and stop before step 3 if a difference leaves the fix unclear.
+3. Apply RV39-Q1, test-first.
+   - First change test_contract.py so that it expects what RV39-Q1 says. Show each changed or new assertion failing on 4d26d55's contract and templates, and report the failing assertions.
+   - Then change contract.md and the two templates until the tests pass. Add the blank line before "## The provenance record".
+   - Include a test that a header written in the review's examples above, typed into the test, has each of its fields read as RV39-Q1 says. Write the parsing in the test file, as the file's own code; the package has no reader for headers.
+   - Foreseen changes: contract.md, templates/prd-header.md, templates/slice-brief.md and test_contract.py. Any other change, including the provenance record's section, base.json, any rule file or any other test, is a stop.
+4. Run the gate: python3 -I tools/validate.py, then the tests. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - If the two differ, find and run the missing tests before committing.
+   Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Then read part 2 without changing any file. Part 2 is the rules that point at the contract:
+   - prd-intake.md, prd-gap-classification.md, workspace-detection.md, question-format-guide.md and workflow.md;
+   - the build method's SKILL.md, on when to read the contract;
+   - the test for check 3's criterion 1, with V-1 A's written list;
+   - V-6 A, V-7 A, X-2 B, X-6 A and C-1 A in the rules' words.
+   Host commands and capabilities belong to part 3, so leave gh commands as they are in part 2's plan.
+   For each file, list what would change, and which tests change with it, including the list of hashes in test_package_base.py. Collect every open point.
+6. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each changed test's failing assertion;
+   - the files touched;
+   - the gate's counts;
+   - git status --short;
+   - part 2's plan, file by file, with its foreseen test changes;
+   - its open points, most critical first, each with your recommendation, reasoning and sources;
+   - anything you decided without asking.
+   Don't change any rule file.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A). Quoted header text from soorma's PRDs keeps its own spelling.
+- No soorma product content goes into the package beyond the header forms above. The examples in the test are typed from this block, and stay short (D8r floor, PB-6).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: building part 2, 3 or 4 of round 1 (any change to a rule file under skills/build-method/rules, the adapters, SKILL.md, Step 1a, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd or any other repository except soorma-dev and the assets clone; base.json, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
