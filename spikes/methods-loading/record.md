@@ -2545,3 +2545,76 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slice 3 (its plan document, its sessions, PRDs, briefs, expected facts and check_machinery.py); any change to the package's rules, base.json or plugin.json in the repository; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, contract.md and the assembly fixtures; lifting the refusal of a soorma: part inside a base: section; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions, the fixture repositories' own tags in the temporary folder excepted; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2z, recorded 2026-12-27T07:15:32Z
+
+````text
+D5 spike, round 35 (S2z): fix the date check in test_make_fixtures.py (Y-1 A), get CI green, and close the third round; stop after that
+
+You are the working session for D5's spike. Group 4 is built in 128922c, but its CI run failed on one test. This block fixes that test, corrects one document line, and closes the third round. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = 128922ccc4cbb45342da6cc13db0cda21d23ecba. git status --short is empty.
+- CI run 52072494630 on 128922c concluded failure. The review read its log: 469 tests ran, and 3 failed, all of them test_every_commit_is_on_main_with_the_same_author_and_date, once for each of base, organization and service. CI's git prints the date as 2026-01-01T00:00:00Z, where the expected text has +00:00.
+- The review ran make_fixtures.py itself:
+  - the base tags methods-spike-v0.1.0 and v0.2.0 differ only in plugin.json's version and the marker line at the end of process-overview.md;
+  - the installed plugin 0.2.0 has the marker, and 0.1.0 doesn't;
+  - the package in the repository doesn't have it;
+  - the organization's v1.0.0 to v3.1.0 record bases 0.1.0, 0.2.0, 0.3.0 and 0.3.0, with layer versions 1.0.0 to 3.1.0;
+  - only v3.1.0 sets missing-base to continue;
+  - git log --date=raw prints 1767225600 +0000 for author and committer.
+- Git has no %az placeholder. The raw form of a date comes from --date=raw, with %ad and %cd.
+- Z-1, which slice check 6 belongs to: plan.md, section 7's table, puts it in slice 4 (fixes from slice 3, then check 6). names-and-fixtures.md, section 1, "What waits for slice 3", lists it under slice 3, and the review's block S2y repeated that.
+  - A = correct names-and-fixtures.md to follow plan.md;
+  - B = move check 6 into slice 3.
+- Z-2 to Z-6 wait for slice 3's planning. Don't act on them here.
+
+HUMAN DECISION: Y-1 A; Z-1 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2y, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Y-1 A, test-first.
+   - The red run for this is CI run 52072494630. Cite its failing assertion.
+   - Change the test to compare author and committer dates in git's raw form (--date=raw with %ad and %cd). The expected value comes from the fixed date the plan gives, written by hand, never from the script's output.
+   - Show the new assertion failing locally when the script's fixed date or time zone is broken on purpose, then undo the break.
+   - Foreseen changes: in test_make_fixtures.py, only that test's format and expected text. No change to make_fixtures.py.
+   - Any other change is a stop.
+3. Z-1 A: in names-and-fixtures.md, section 1, list check 6 as slice 4's, as plan.md does. No other change to the plan documents in this step.
+4. Run the gate (python3 -I tools/validate.py, then the tests).
+   - If python3 -I tools/run_tests.py doesn't fit your command timeout, run every test directory that run_tests.py names as its own foreground command, one after another, and report each one's result (the review's standing clause on long gates).
+   Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. When that CI run has succeeded, mark the third round closed in names-and-fixtures.md, with that commit and CI run, as session-start.md did for the second. Update plan.md's status line only to say that slice 2's third round is done. Commit this as documents only, with its own gate, push and CI watch.
+6. Stop and report:
+   - each SHA and CI run ID, with its conclusion;
+   - the failing assertion from the local break;
+   - the files touched;
+   - git status --short;
+   - anything you decided without asking.
+   Keep Z-2 to Z-6 as they are, with any change to your recommendations now that the round is closed. Don't start slice 3.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output, the fixture repositories included, goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The tests and make_fixtures.py use no network.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: slice 3 (its plan document, its sessions, PRDs, briefs, expected facts and check_machinery.py) and acting on Z-2 to Z-6; any change to make_fixtures.py, the package, its rules, base.json or plugin.json; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, contract.md and the fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions, the fixture repositories' own tags in the temporary folder excepted; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

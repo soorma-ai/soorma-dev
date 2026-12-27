@@ -27,7 +27,7 @@ There is a stop after each group (RV10-Q6 A). Group 1 changes many lines in one 
 choice, so they are apart and can be reviewed differently.
 
 **What waits for slice 3**:
-- the sessions of checks 8.1, 8.3 and 8.4, and check 6;
+- the sessions of checks 8.1, 8.3 and 8.4. Check 6 waits for slice 4, as [the plan](plan.md) has it (Z-1 A, block S2z);
 - the PRDs, the briefs and the expected facts (T-4 A);
 - the contract's own configured values, such as the PRD tag's pattern. They join the organization's layer there;
 - `check_machinery.py`.

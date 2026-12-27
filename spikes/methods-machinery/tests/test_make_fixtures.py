@@ -165,8 +165,9 @@ class Repositories(Case):
         """W-5 A: one commit for each release."""
         for repository, count in (("base", 2), ("organization", 4), ("service", 1)):
             with self.subTest(repository=repository):
-                logged = git(self.out / repository, "log", "--format=%an <%ae> %aI, %cn <%ce> %cI", "main").splitlines()
-                who = "Example <person@localhost> 2026-01-01T00:00:00+00:00"
+                logged = git(self.out / repository, "log", "--date=raw", "--format=%an <%ae> %ad, %cn <%ce> %cd",
+                             "main").splitlines()
+                who = "Example <person@localhost> 1767225600 +0000"  # 2026-01-01, midnight in UTC
                 self.assertEqual([f"{who}, {who}"] * count, logged)
                 self.assertEqual("refs/heads/main", git(self.out / repository, "symbolic-ref", "HEAD"))
                 self.assertEqual("", git(self.out / repository, "status", "--porcelain"))
