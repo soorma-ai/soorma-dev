@@ -582,6 +582,200 @@ class Settings(Case):
         self.assert_refused(text)
 
 
+class Names(Case):
+    """What the index calls the build method, and where its files are (T-1 A, P-1 B and P-3 A)."""
+
+    DEFAULT = "AI-DLC"  # D8g
+    OURS = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes", "build-state-file": "progress.md"}
+    WHOLE = {"build method name": "Example Flow", "build method folder": "build-notes",
+             "build method state file": "progress.md"}
+
+    def given(self, text):
+        """The index's lines on the build method."""
+        return dict(re.findall(r"^- (build method[^:]*): (.*)$", text, re.M))
+
+    def assert_called(self, name, text):
+        """This name for the method, in its line and in the words around it, and no other."""
+        self.assertEqual(name, self.given(text).get("build method name"))
+        self.assertEqual({name}, set(re.findall(r"build method \(also called (.+?)\)", text)))
+
+    def assert_default(self, text):
+        """The default name, no folder, no state file, and nothing to ask."""
+        self.assertEqual({"build method name": self.DEFAULT}, self.given(text))
+        self.assert_called(self.DEFAULT, text)
+        self.assertNotRegex(text, "ask whether")
+
+    def assert_asks(self, text):
+        """P-1 B: one line gives both names and has the session ask. The default name is nowhere else."""
+        lines = [line for line in text.splitlines() if self.DEFAULT in line]
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("Example Flow", lines[0])
+        self.assertIn("ask whether", lines[0])
+        self.assertIn("Don't load the method before", lines[0])
+
+    def release_named(self, tag="v2.0.0", names=None, **given):
+        """A copy whose base has the three names with their defaults, and whose organization sets them."""
+        defaults = {"build-method-name": "AI-DLC", "build-docs-folder": "aidlc-docs", "build-state-file": "aidlc-state.md"}
+        change_json(self.root / "methods-base/plugins/methods-spike/base.json", lambda data: data["values"].update(
+            {name: {"default": value, "lock": False, "set-by": ["organization"]} for name, value in defaults.items()}))
+        commit(self.root / "methods-base")
+        git(self.root / "methods-base", "tag", "-f", "methods-spike-v1.0.0")
+        change_json(self.root / "all-layers/example-org/layer.json", lambda data: data.setdefault("values", {}).update(
+            {name: {"value": value, "lock": False} for name, value in (names or self.OURS).items()}))
+        release(self.root, tag, **given)
+        write_settings(self.root, tag=tag)
+
+    def edit_values(self, tag, change):
+        """A copy whose recorded values were changed, in its copy.json only."""
+        self.release_named(tag, values={"example-org": ("continue", False)}, change=lambda methods: change_json(
+            methods / "copy" / "copy.json", change))
+
+    def test_a_copy_that_gives_no_names_gets_the_default_name_and_no_paths(self):
+        text = self.start()
+        self.assert_runs(text)
+        self.assert_default(text)
+
+    def test_a_good_copys_name_folder_and_state_file_are_given(self):
+        self.release_named()
+        text = self.start()
+        self.assertEqual("rebuild: matched", rebuild_in(text))
+        self.assertEqual(self.WHOLE, self.given(text))
+        self.assert_called("Example Flow", text)
+        self.assertIn("| The build method (also called Example Flow) | Call the Skill tool", text)
+
+    def test_a_copy_that_runs_unchecked_gives_them_too(self):
+        self.release_named(values={"example-org": ("continue", False)})
+        self.lose_base()
+        text = self.start()
+        self.assertRegex(rebuild_in(text), "^rebuild: not checked, ")
+        self.assertEqual(self.WHOLE, self.given(text))
+        self.assert_asks(text)
+
+    def test_a_refused_copy_gives_its_name_but_no_folder_and_no_state_file(self):
+        """N-6, reading 3. The person who asks for the method by that name is then told why it can't run."""
+        def edited():
+            with (self.copy_folder(self.start()) / RULE).open("a", encoding="utf-8") as file:
+                file.write("Skip the review.\n")
+
+        def without_inputs():
+            change_json(self.copy_folder(self.start()) / "copy.json", lambda data: data.pop("inputs"))
+
+        self.release_named()
+        cases = {f"mismatched, {RULE} was edited": edited, "mismatched, copy.json was edited": without_inputs,
+                 "stopped, base methods-spike 1.0.0 can't be fetched": self.lose_base}
+        for result, change in cases.items():
+            with self.subTest(result=result):
+                shutil.rmtree(self.data, ignore_errors=True)
+                change()
+                text = self.start()
+                self.assertEqual(f"rebuild: {result}", rebuild_in(text))
+                self.assert_refused(text)
+                self.assertEqual({"build method name": "Example Flow"}, self.given(text))
+                self.assert_called("Example Flow", text)
+                self.assert_asks(text)
+
+    def test_a_name_other_than_the_default_adds_one_line_that_asks(self):
+        self.release_named()
+        for kind in STARTS:
+            with self.subTest(start=kind):
+                self.assert_asks(self.start(kind))
+
+    def test_an_organization_that_keeps_the_default_name_has_nothing_to_ask(self):
+        self.release_named(names={**self.OURS, "build-method-name": self.DEFAULT})
+        text = self.start()
+        self.assertEqual({**self.WHOLE, "build method name": self.DEFAULT}, self.given(text))
+        self.assertNotRegex(text, "ask whether")
+
+    def test_without_a_readable_copy_the_index_gives_the_default_name(self):
+        """Another format is among them: nothing in such a copy can be relied on (P-3 A)."""
+        settings = self.project / ".methods.json"
+
+        def fetched(change):
+            def act():
+                self.start()
+                change(next(self.data.glob("cache/copies/**/copy.json")))
+            return act
+
+        cases = {
+            "no copy is named": settings.unlink,
+            "the file is damaged": lambda: settings.write_text("{", encoding="utf-8"),
+            "the copy can't be fetched": lambda: write_settings(self.root, tag="v9.9.9"),
+            "another format": fetched(lambda place: change_json(place, lambda data: data.update(format=2))),
+            "copy.json is missing": fetched(lambda place: place.unlink()),
+            "copy.json isn't JSON": fetched(lambda place: place.write_text("{", encoding="utf-8")),
+            "copy.json has no values": fetched(lambda place: change_json(place, lambda data: data.pop("values"))),
+        }
+        self.release_named()
+        for case, change in cases.items():
+            with self.subTest(case=case):
+                write_settings(self.root, tag="v2.0.0")
+                shutil.rmtree(self.data, ignore_errors=True)
+                change()
+                text = self.start()
+                self.assert_refused(text)
+                self.assert_default(text)
+        with self.subTest(case="the event can't be read"):
+            self.assert_default(self.run_hook(""))
+
+    def test_a_recorded_value_that_is_not_one_line_of_text_is_not_printed(self):
+        """Without the base and with the stop relaxed, nothing else would catch it (the plan's section 2)."""
+        def damage(data):
+            for (name, entry), value in zip(sorted((n, data["values"][n]) for n in self.OURS), ("a\nb", 5, ["c"])):
+                entry["value"] = value
+
+        cases = {"no text": damage,
+                 "no value": lambda data: [data["values"][name].pop("value") for name in self.OURS],
+                 "no object": lambda data: data["values"].update({name: "text" for name in self.OURS}),
+                 "a list": lambda data: data.update(values=["text"])}
+        for number, (case, change) in enumerate(cases.items(), start=2):
+            self.edit_values(f"v{number}.0.0", change)
+        self.lose_base()
+        for number, case in enumerate(cases, start=2):
+            with self.subTest(case=case):
+                write_settings(self.root, tag=f"v{number}.0.0")
+                text = self.start()
+                self.assertRegex(rebuild_in(text), "^rebuild: not checked, ")
+                self.assert_default(text)
+
+    def test_the_default_name_comes_from_the_plugins_base_json(self):
+        """N-6, reading 4: it has one place, and the hook holds none itself."""
+        replace_in(self.plugin / "base.json", f'"{self.DEFAULT}"', '"Another Name"')
+        for case in ("a copy without names", "no copy"):
+            with self.subTest(case=case):
+                text = self.start()
+                self.assert_called("Another Name", text)
+                self.assertNotIn(self.DEFAULT, text)
+            (self.project / ".methods.json").unlink(missing_ok=True)
+
+    def test_a_plugin_whose_base_json_cannot_be_read_says_only_the_build_method(self):
+        """P-3 A. The check goes on."""
+        place = self.plugin / "base.json"
+        good = place.read_text(encoding="utf-8")
+        cases = {"missing": None, "not JSON": "{", "not UTF-8": b"\xff", "a list": "[]", "no values": "{}",
+                 "no text": good.replace('"AI-DLC"', "5"), "two lines": good.replace('"AI-DLC"', '"AI\\nDLC"')}
+        for case, content in cases.items():
+            with self.subTest(case=case):
+                place.unlink(missing_ok=True)
+                if content is not None:
+                    place.write_bytes(content if isinstance(content, bytes) else content.encode())
+                text = self.start()
+                self.assertEqual(self.expected(), record_in(text))
+                self.assert_runs(text)
+                self.assertEqual({}, self.given(text))
+                self.assertIn("two development methods: the build method, and", text)
+                self.assertIn("| The build method | Call the Skill tool", text)
+                self.assertNotRegex(text, "DLC|None|ask whether")
+
+    def test_a_copys_name_is_given_where_the_default_cannot_be_read(self):
+        """The copy still knows its names. There is no default to compare with, so nothing to ask."""
+        (self.plugin / "base.json").unlink()
+        self.release_named()
+        text = self.start()
+        self.assertEqual(self.WHOLE, self.given(text))
+        self.assert_called("Example Flow", text)
+        self.assertNotRegex(text, "None|ask whether")
+
+
 class Verdicts(Case):
     def verdict(self, session=SESSION):
         place = self.data / "verdicts" / f"{session}.json"

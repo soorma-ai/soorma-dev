@@ -5,6 +5,7 @@
     check = Check("startup", plugin_folder, settings)
     check.run(cache_folder)
     check.record(), check.runs, check.said        # the record, whether the methods may run, and what to say beside it
+    check.values                                  # the configured values that the copy records, as far as they can be read
 
 The record has the form that contract/contract.md gives. It holds no address, no path from the machine and nothing
 that git said: those are in `said`. This module knows no agent. The rules are described in soorma-dev's
@@ -107,6 +108,7 @@ class Check:
         self.form = re.match(r"---\n.*?^version: (\S+)$.*?^---$", contract, re.S | re.M)[1]
         self.copy = self.commit = self.hash = self.contract = None
         self.inputs = []  # the kind, name and version of each, and its commit or None
+        self.values = {}  # the configured values that the copy records, by name
         self.verdict = Result(STOPPED, ["the check didn't run"])
         self.said = []
 
@@ -141,6 +143,7 @@ class Check:
         stop = other_format(record)
         if stop:
             return Result(STOPPED, stop)
+        self.values = recorded_values(record)
         self.hash, self.contract = one_line(record.get("sha256")), one_line(record.get("contract"))
         recorded = recorded_inputs(record)
         if not recorded:
@@ -229,6 +232,14 @@ def recorded_inputs(record):
     found = [tuple(one_line(entry.get(field)) for field in ("kind", "name", "version")) for entry in inputs]
     whole = all(map(all, found)) and [number for number, entry in enumerate(found) if entry[0] == "base"] == [0]
     return found if whole else []
+
+
+def recorded_values(record):
+    """Each configured value by its name. One that isn't one line of text is left out."""
+    values = record.get("values")
+    entries = values.items() if isinstance(values, dict) else ()
+    found = {name: one_line(entry.get("value")) for name, entry in entries if isinstance(entry, dict)}
+    return {name: value for name, value in found.items() if value}
 
 
 def base_source(record):

@@ -1,6 +1,6 @@
 ---
 name: build-method
-description: The build method, also called AI-DLC, which takes a change through inception and construction in a code repository. Use only when the user or the session's opening message names the build method, AI-DLC or this skill. Never infer it from a request to build, fix, design or plan something.
+description: The build method, which takes a change through inception and construction in a code repository. Use only when the user or the session's opening message names the build method, the name that the methods index gives for it, or this skill. Never infer it from a request to build, fix, design or plan something.
 license: FSL-1.1-ALv2
 ---
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
@@ -16,6 +16,11 @@ doesn't apply itself.
 this session received at its start names it, on its `- copy:` line. `COPY` below stands for that
 folder. Paths inside the rule files, such as `common/process-overview.md`, are relative to
 `COPY/build-method/rules/`. Never use the rules in this skill's own folder, or any found elsewhere.
+
+**What this method is called, and where its files go**: the index says that too, because an organization
+can set all three. Its `- build method name:` line gives the name, `- build method folder:` the folder
+for the method's documents, and `- build method state file:` the state file in it. The rules in the copy
+use the same ones.
 
 **If the index names no copy**, or this session received no index, tell the user what the index says
 about it and stop. Do the same if a file named below isn't in the copy.
@@ -96,7 +101,8 @@ compaction. The rule files state them in full, and win if the two differ.
 - **Log to `audit.md`**: every user input in full, every approval, every answer, with a timestamp
   from `date -u +"%Y-%m-%dT%H:%M:%SZ"`. Append at the end. Never rewrite the file.
 - **Ask in a question file**, never in the chat, in the question format.
-- **Track progress** in `aidlc-state.md` and the plan's checkboxes, in the same turn as the work.
+- **Track progress** in the state file that the index names and in the plan's checkboxes, in the same
+  turn as the work.
 - **Enabled extensions block.** Load their full rules again at Construction Phase Initialization
   and at the start of each unit.
 - **Never invent the answer to a specification gap.** Classify it and raise it.

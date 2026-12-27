@@ -72,6 +72,10 @@ class Head(unittest.TestCase):
         self.assertNotIn("${CLAUDE_SKILL_DIR}", head)
         self.assertEqual([], re.findall(r"(?<!COPY/build-method/)\brules/\S*", head))
 
+    def test_the_head_states_none_of_the_names_that_an_organization_sets(self):
+        """T-1 A. They are in the index. The third party's repository only looks like one of them."""
+        self.assertEqual(["awslabs/aidlc-workflows"], re.findall(r"(?i)[\w/.-]*ai[ _-]?dlc[\w/.-]*", read(HEAD)))
+
     def test_head_fits_what_compaction_keeps(self):
         self.assertLess(len(read(HEAD)), HEAD_MAX)
 
@@ -172,6 +176,14 @@ class Plugin(unittest.TestCase):
                 description = re.search(r"^description: (.+)$", text, re.M).group(1)
                 self.assertIn("Use only when", description)
                 self.assertIn("Never infer it", description)
+
+    def test_the_build_methods_description_is_the_decided_one(self):
+        """P-2 A: an organization can't set this text, so it sends the session to the index for the name."""
+        self.assertIn(
+            "\ndescription: The build method, which takes a change through inception and construction in a code repository. "
+            "Use only when the user or the session's opening message names the build method, the name that the methods index "
+            "gives for it, or this skill. Never infer it from a request to build, fix, design or plan something.\n",
+            read(HEAD))
 
     def test_neither_skill_points_into_the_other(self):
         for skill, other in (("build-method", "specification-method"), ("specification-method", "build-method")):

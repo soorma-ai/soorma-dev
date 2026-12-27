@@ -42,6 +42,11 @@ At every start, the hook fetches the copy and what it was made from, builds it a
 they differ, or something can't be had, it says why and offers no method.
 [How it works](../../spikes/methods-machinery/session-start.md).
 
+**An organization's names reach the session.** A copy can give the build method another name, folder and state
+file than the defaults in [`base.json`](base.json), and the index gives the copy's. If the name isn't the
+default, the index also has the session ask what is meant when somebody uses the default one. If no copy can be
+read, the index gives the default name.
+
 **No base tag exists yet.** The check gets the base from a tag such as `methods-spike-v0.1.0`, and this repository
 has none. Until it does, only a copy whose organization sets `base-source` to a repository with such a tag can be
 checked. The tests make theirs in a temporary folder.

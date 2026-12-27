@@ -7,8 +7,8 @@ today's values written in. This round puts tokens there, gives the same values t
 repositories that slice 3's runs need. It is judged by criterion 8 of *Assembly* and by check 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 4 is decided, in blocks S2t, S2u and S2v ([the record](../methods-loading/record.md)). Group 1 is
-built. Groups 2 to 4 aren't.
+**Status**: section 4 is decided, in blocks S2t to S2w ([the record](../methods-loading/record.md)). Groups 1 and 2 are
+built. Groups 3 and 4 aren't.
 
 **What it rests on**: [assembly.md](assembly.md) for tokens and anchors, and [session-start.md](session-start.md) for
 the check at a session's start. Among the decisions, D8g has the names and paths, D8l and D8p the stop on a missing
@@ -198,6 +198,15 @@ The readings in N-6:
   - From a copy in another format it takes no name, and gives the default one.
   - If the plugin's own `base.json` can't be read, it says only "the build method", and the check goes on.
   - The three new lines are `- build method name:`, `- build method folder:` and `- build method state file:`.
+
+Details filled in while building group 2:
+- **The line that asks** is also there when the copy is refused, if its name for the method can be read. The person is
+  then told why the method can't run.
+- **It needs both names.** If the plugin's `base.json` can't be read but the copy can, the index gives the copy's name, its
+  folder and its state file. There is no default to compare with, so nothing to ask.
+- **A name is compared letter for letter.** "ai-dlc" isn't the default, so it adds the line.
+- **A long name isn't cut.** The index gives it up to five times, and the output's limit is 10,000 characters, so only a
+  name of many hundreds of characters could pass it. That is documented, not detected.
 
 **US English, also in block S2v**: the package and the spikes were respelled before group 2, and
 `tests/test_us_english.py` keeps them so. `copy.json` stays at format 1 (RV31-Q1 A), because nothing is released. Six

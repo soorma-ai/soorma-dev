@@ -119,6 +119,7 @@ class Output(unittest.TestCase):
                 data = data / ("d" * 90)
             for folder in ("hooks", "machinery", "contract", ".claude-plugin"):
                 shutil.copytree(PLUGIN / folder, long / folder, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copy(PLUGIN / "base.json", long / "base.json")
             for project in ("service", "refused"):
                 for source in SOURCES:
                     with self.subTest(project=project, source=source):
@@ -183,6 +184,51 @@ class Output(unittest.TestCase):
                 self.assertEqual(0, done.returncode, done.stderr)
                 self.assertIn("source: unknown", done.stdout)
                 self.assertNotIn("methods-spike:", done.stdout)
+
+
+class Names(unittest.TestCase):
+    """The names that an organization sets reach the session, in the index (T-1 A)."""
+
+    @classmethod
+    def setUpClass(cls):
+        """A second organization's copy of the real rules, with its own name, folder and state file."""
+        methods, project = root / "renamed-methods", root / "renamed"
+        shutil.copytree(root / "example-methods" / "methods" / "layers", methods / "methods" / "layers")
+        layer = methods / "methods" / "layers" / "example-org"
+        data = json.loads((layer / "layer.json").read_text(encoding="utf-8"))
+        for name, value in (("build-method-name", "Example Flow"), ("build-docs-folder", "build-notes"),
+                            ("build-state-file", "progress.md")):
+            data["values"][name] = {"value": value, "lock": False}
+        (layer / "layer.json").write_text(json.dumps(data), encoding="utf-8")
+        subprocess.run([sys.executable, "-I", str(PLUGIN / "machinery" / "assemble.py"), "--base", str(PLUGIN),
+                        "--layer", str(layer), "--out", str(methods / "methods" / "copy")], capture_output=True, check=True)
+        release(methods, "v1.0.0")
+        project.mkdir()
+        (project / ".methods.json").write_text(
+            '{"source": "../renamed-methods", "tag": "v1.0.0", "copy": "methods/copy"}\n', encoding="utf-8")
+
+    def check_names(self, project, *lines):
+        for source in SOURCES:
+            with self.subTest(source=source):
+                out = run_hook(source, project=project).stdout
+                self.assertRegex(out, r"(?m)^rebuild: matched$")
+                self.assertEqual(list(lines), re.findall(r"(?m)^- build method .*$", out))
+                self.assertLess(len(out), CAP)
+
+    def test_an_organizations_three_values_reach_the_session_at_all_five_starts(self):
+        self.check_names("renamed", "- build method name: Example Flow", "- build method folder: build-notes",
+                         "- build method state file: progress.md")
+
+    def test_todays_names_reach_the_session_where_no_layer_sets_them(self):
+        self.check_names("service", "- build method name: AI-DLC", "- build method folder: aidlc-docs",
+                         "- build method state file: aidlc-state.md")
+
+    def test_every_line_of_the_index_that_the_head_names_is_there(self):
+        head = (PLUGIN / "skills" / "build-method" / "SKILL.md").read_text(encoding="utf-8")
+        named = set(re.findall(r"`(- [a-z ]+:)`", head))
+        self.assertEqual({"- copy:", "- build method name:", "- build method folder:", "- build method state file:"}, named)
+        out = run_hook(project="renamed").stdout
+        self.assertEqual([], [line for line in sorted(named) if not re.search(rf"(?m)^{line} \S", out)])
 
 
 if __name__ == "__main__":
