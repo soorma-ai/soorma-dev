@@ -43,8 +43,8 @@ class Case(unittest.TestCase):
         shutil.copytree(FIXTURES / "base", self.root / "base")
         shutil.copytree(FIXTURES / "layers", self.root / "layers")
         self.base = self.root / "base"
-        self.organisation, self.architecture, self.team = self.layers = [
-            self.root / "layers" / kind for kind in ("organisation", "architecture", "team")]
+        self.organization, self.architecture, self.team = self.layers = [
+            self.root / "layers" / kind for kind in ("organization", "architecture", "team")]
 
     def read(self, layers=None):
         return assemble.read(self.base, self.layers if layers is None else layers)
@@ -116,7 +116,7 @@ class Reading(Case):
 
     def test_the_layers_give_their_deltas_in_the_order_of_their_names(self):
         self.assertEqual(
-            [("organisation", "example-org", "1.0.0", ["evidence"],
+            [("organization", "example-org", "1.0.0", ["evidence"],
               [("commit-form", "replace", "commit-style"), ("review-notes", "add", "review-depth"),
                ("test-first", "tighten", "code-tests")]),
              ("architecture", "example-services", "2.1.0", ["findings"],
@@ -153,7 +153,7 @@ class Targets(Case):
                            "locked-by-base-replace": locked})
 
     def test_a_delta_on_a_section_an_upper_layer_locks_is_refused(self):
-        self.check_deltas({"locked-by-organisation": 'section "evidence" is locked by example-org',
+        self.check_deltas({"locked-by-organization": 'section "evidence" is locked by example-org',
                            "locked-by-architecture": 'section "findings" is locked by example-services'})
 
     def test_a_delta_on_an_unknown_section_is_refused(self):
@@ -416,7 +416,7 @@ class Text(Case):
         return text[len(head):]
 
     def test_one_layer_gives_the_files_written_by_hand(self):
-        self.check_copy("one-layer", [self.organisation])
+        self.check_copy("one-layer", [self.organization])
 
     def test_three_layers_give_the_files_written_by_hand(self):
         self.check_copy("three-layers", self.layers)
@@ -425,10 +425,10 @@ class Text(Case):
         self.assertEqual("Ask one question at a time.\n\nKeep the open questions in a list.\n", self.questions([]))
 
     def test_each_replacement_is_listed_with_its_layer_and_section(self):
-        organisation = {"layer": "example-org", "name": "commit-form", "target": "commit-style"}
+        organization = {"layer": "example-org", "name": "commit-form", "target": "commit-style"}
         team = {"layer": "example-team", "name": "grouped-questions", "target": "question-form"}
-        self.assertEqual([organisation], self.build([self.organisation])[1])
-        self.assertEqual([organisation, team], self.build()[1])
+        self.assertEqual([organization], self.build([self.organization])[1])
+        self.assertEqual([organization, team], self.build()[1])
         self.assertEqual([], self.build([self.architecture])[1])
 
     def test_two_deltas_of_one_layer_apply_in_the_order_of_their_names(self):
@@ -511,35 +511,35 @@ class Values(Case):
         shutil.copy(FAULTY / "layers" / f"{name}.json", layer / "layer.json")
 
     def test_every_value_is_given_with_the_input_that_set_it(self):
-        for name, layers in (("one-layer", [self.organisation]), ("three-layers", self.layers)):
+        for name, layers in (("one-layer", [self.organization]), ("three-layers", self.layers)):
             with self.subTest(name):
                 record = json.loads((FIXTURES / "expected" / name / "copy.json").read_text(encoding="utf-8"))
                 self.assertEqual(list(record["values"].items()), list(self.configured(layers).items()))
 
-    def test_a_team_can_relax_the_stop_unless_its_organisation_locked_it(self):
+    def test_a_team_can_relax_the_stop_unless_its_organization_locked_it(self):
         """D8p. The team's own layer sets "continue"."""
         relaxed = {"value": "continue", "from": "example-team"}
         self.assertEqual(relaxed, self.configured().get("missing-base"))
-        self.use(self.organisation, "organisation-leaves-stop-open")
+        self.use(self.organization, "organization-leaves-stop-open")
         self.assertEqual(relaxed, self.configured().get("missing-base"))
-        self.use(self.organisation, "organisation-locks-stop")
+        self.use(self.organization, "organization-locks-stop")
         self.assertEqual(['layer example-team: sets "missing-base", which is locked by example-org'], self.problems())
 
     def test_a_locked_value_cannot_be_set_again_even_to_the_same(self):
-        self.use(self.organisation, "organisation-locks-continue")
+        self.use(self.organization, "organization-locks-continue")
         self.assertEqual(['layer example-team: sets "missing-base", which is locked by example-org'], self.problems())
 
     def test_a_layer_can_lock_a_value_without_changing_it(self):
-        self.use(self.organisation, "organisation-locks-stop")
+        self.use(self.organization, "organization-locks-stop")
         self.assertEqual({"value": "stop", "from": "example-org"},
-                         self.configured([self.organisation]).get("missing-base"))
+                         self.configured([self.organization]).get("missing-base"))
 
     def test_a_value_that_the_layer_may_not_set_is_refused(self):
         self.check_files("layers", "layers/team/layer.json", {name: f"layer example-team: sets {problem}" for name, problem in {
             "value-locked-by-base": '"approver", which is locked by small-methods',
             "value-locked-above": '"docs-folder", which is locked by example-org',
-            "value-for-organisations": '"state-file", which only these kinds of layer may set: organisation',
-            "value-undeclared": '"colour", but the base declares no such value',
+            "value-for-organizations": '"state-file", which only these kinds of layer may set: organization',
+            "value-undeclared": '"color", but the base declares no such value',
             "value-not-allowed": '"missing-base" to "wait", which isn\'t one of its allowed values: stop, continue',
         }.items()})
 
@@ -598,7 +598,7 @@ class Tokens(Case):
 
     def test_closing_braces_alone_are_plain_text(self):
         shutil.copy(UNUSUAL / "rules" / "closing-braces.md", self.base / "rules")
-        inputs = self.read([self.organisation])
+        inputs = self.read([self.organization])
         files = assemble.fill_tokens(assemble.apply_deltas(inputs)[0], assemble.configured(inputs))
         self.assertIn("\nStatus: {status{; accepted, see {date}}}, in `build-notes`}}.\n",
                       files.get("small-method/rules/closing-braces.md", ""))
@@ -651,7 +651,7 @@ class PlainFiles(Case):
         (self.base / "rules" / "linked-folder").symlink_to(outside)
         self.assertEqual(["base, rules/linked-folder: a link", "base, rules/linked.md: a link"], self.problems())
         self.reset()
-        (self.team / "deltas" / "linked.md").symlink_to(self.organisation / "deltas" / "test-first.md")
+        (self.team / "deltas" / "linked.md").symlink_to(self.organization / "deltas" / "test-first.md")
         self.assertEqual(["layer 3 (team), deltas/linked.md: a link"], self.problems())
         self.reset()
         shutil.move(self.team / "deltas", self.root / "moved")
@@ -776,7 +776,7 @@ class Copy(CommandCase):
         return json.loads(copy["copy.json"])
 
     def test_one_layer_gives_the_whole_copy_written_by_hand(self):
-        self.check_copy("one-layer", [self.organisation])
+        self.check_copy("one-layer", [self.organization])
 
     def test_three_layers_give_the_whole_copy_written_by_hand(self):
         self.check_copy("three-layers", self.layers)
@@ -799,7 +799,7 @@ class Copy(CommandCase):
 
     def test_the_current_folder_can_take_the_copy_if_it_is_empty(self):
         (self.root / "copy").mkdir()
-        self.check_built(self.run_command("--base", self.base, "--layer", self.organisation, "--out", ".",
+        self.check_built(self.run_command("--base", self.base, "--layer", self.organization, "--out", ".",
                                           cwd=self.root / "copy"))
         self.assertEqual(self.tree(FIXTURES / "expected" / "one-layer"), self.tree(self.root / "copy"))
 
@@ -847,7 +847,7 @@ class Copy(CommandCase):
         self.check_built(first)
 
         other = self.root / "elsewhere"
-        names = {self.base: "methods", self.organisation: "first", self.architecture: "second", self.team: "third"}
+        names = {self.base: "methods", self.organization: "first", self.architecture: "second", self.team: "third"}
         for folder, name in names.items():
             for file in sorted((entry for entry in folder.rglob("*") if entry.is_file()), reverse=True):
                 place = other / name / file.relative_to(folder)

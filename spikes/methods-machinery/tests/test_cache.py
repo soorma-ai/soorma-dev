@@ -99,10 +99,10 @@ class Case(unittest.TestCase):
         place.write_text(place.read_text(encoding="utf-8").replace("1.0.0", version), encoding="utf-8")
 
     def copy_source(self):
-        """An organisation's repository, with the one-layer copy, its layer and other files."""
+        """An organization's repository, with the one-layer copy, its layer and other files."""
         def fill(source):
             shutil.copytree(FIXTURES / "expected" / "one-layer", source / "methods" / "copy")
-            shutil.copytree(FIXTURES / "layers" / "organisation", source / "methods" / "layers" / "example-org")
+            shutil.copytree(FIXTURES / "layers" / "organization", source / "methods" / "layers" / "example-org")
             (source / "prds").mkdir()
             (source / "prds" / "draft.md").write_text("Not part of the copy.\n", encoding="utf-8")
 
@@ -164,12 +164,12 @@ class Bases(Case):
         self.assertEqual(files_in(FIXTURES / "base"), files_in(first.folder))
 
     def test_a_full_cache_needs_neither_the_source_nor_git(self):
-        source, organisation = self.base_source(), self.copy_source()
-        first = self.get_base(source), self.get_copy(organisation)
+        source, organization = self.base_source(), self.copy_source()
+        first = self.get_base(source), self.get_copy(organization)
         shutil.rmtree(source)
-        shutil.rmtree(organisation)
+        shutil.rmtree(organization)
         with mock.patch.dict(os.environ, {"PATH": str(self.root / "nothing")}):
-            self.assertEqual(first, (self.get_base(source), self.get_copy(organisation)))
+            self.assertEqual(first, (self.get_base(source), self.get_copy(organization)))
 
     def test_the_commit_is_the_tags_own_whatever_kind_of_tag_it_is(self):
         """An annotated tag has an ID of its own, and a branch can have the tag's name."""
@@ -386,7 +386,7 @@ class Copies(Case):
         source = self.copy_source()
         copy = self.get_copy(source)
         self.assertEqual(files_in(FIXTURES / "expected" / "one-layer"), files_in(copy.folder))
-        self.assertEqual(files_in(FIXTURES / "layers" / "organisation"), files_in(copy.layers / "example-org"))
+        self.assertEqual(files_in(FIXTURES / "layers" / "organization"), files_in(copy.layers / "example-org"))
         self.assertEqual(git(source, "rev-parse", "v1.0.0").decode().strip(), copy.commit)
         self.assertEqual([], list(self.store.rglob("draft.md")))
         self.assertEqual(("matched", []), self.rebuild(copy, self.base_source()))
@@ -418,7 +418,7 @@ class Copies(Case):
         (copy.layers / "example-org" / "layer.json").write_text("{", encoding="utf-8")
         again = self.get_copy(source)
         self.assertEqual("example-org/layer.json was edited", again.damage)
-        self.assertEqual(files_in(FIXTURES / "layers" / "organisation"), files_in(again.layers / "example-org"))
+        self.assertEqual(files_in(FIXTURES / "layers" / "organization"), files_in(again.layers / "example-org"))
         self.assertEqual(b"{", (again.folder / "copy.json").read_bytes())
 
     def test_a_copy_can_have_no_layers_and_a_missing_layer_is_named(self):
@@ -428,8 +428,8 @@ class Copies(Case):
         copy = self.get_copy(source, "v1.1.0")
         self.assertEqual({}, files_in(copy.layers))
         with self.cache() as cache:
-            error = self.missing(cache.get_input, "organisation", "example-org", "1.0.0", copy, "unused")
-        self.assertEqual(("organisation example-org 1.0.0", "the copy's repository has no folder layers/example-org"),
+            error = self.missing(cache.get_input, "organization", "example-org", "1.0.0", copy, "unused")
+        self.assertEqual(("organization example-org 1.0.0", "the copy's repository has no folder layers/example-org"),
                          (error.what, error.why))
 
     def test_copies_from_other_sources_tags_and_folders_stay_apart(self):
@@ -475,9 +475,9 @@ class Sources(Case):
                 self.assertEqual(expected, resolve(source, given_by))
 
     def test_a_base_can_be_given_relative_to_the_copys_source(self):
-        source, organisation = self.base_source(), self.copy_source()
+        source, organization = self.base_source(), self.copy_source()
         self.assertEqual(files_in(FIXTURES / "base"), files_in(
-            self.get_base(self.module().resolve_source(f"../{source.name}", str(organisation))).folder))
+            self.get_base(self.module().resolve_source(f"../{source.name}", str(organization))).folder))
 
 
 class Together(Case):

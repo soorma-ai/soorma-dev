@@ -13,7 +13,7 @@ name is a working name. The plan, the checks and their pass criteria are in
 |---|---|
 | [`hooks/session_start.py`](hooks/session_start.py) | At every session start, has the repository's copy checked, then prints the provenance record and a short index, or why no method can run. The index names both methods and holds neither one's rules |
 | [`hooks/gate.py`](hooks/gate.py) | Refuses both methods and their rules in a session whose start found no good copy |
-| [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organisation or a team may set |
+| [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organization or a team may set |
 | [`contract/contract.md`](contract/contract.md) | A stub of the hand-off contract. So far it holds only the form of the provenance record |
 | [`machinery/assemble.py`](machinery/assemble.py) | Assembles one copy of the rules from a base and its layers. [How it works](../../spikes/methods-machinery/assembly.md) |
 | [`machinery/rebuild.py`](machinery/rebuild.py) | Builds a copy again from its recorded inputs, and names every file that differs |
@@ -28,7 +28,7 @@ A session runs one method, chosen by name in its opening message. The hook needs
 ## Naming a copy
 
 **The package runs no method unless a repository names a copy of the rules.** A copy is assembled from this
-package's rules and an organisation's changes, and released at a tag. A code repository names it in a file
+package's rules and an organization's changes, and released at a tag. A code repository names it in a file
 `.methods.json` at its top:
 
 ```json
@@ -43,7 +43,7 @@ they differ, or something can't be had, it says why and offers no method.
 [How it works](../../spikes/methods-machinery/session-start.md).
 
 **No base tag exists yet.** The check gets the base from a tag such as `methods-spike-v0.1.0`, and this repository
-has none. Until it does, only a copy whose organisation sets `base-source` to a repository with such a tag can be
+has none. Until it does, only a copy whose organization sets `base-source` to a repository with such a tag can be
 checked. The tests make theirs in a temporary folder.
 
 ## What the gate refuses
@@ -90,8 +90,9 @@ The text is unchanged except for these edits:
 | `rules/inception/workspace-detection.md` | The state-file template's `Workspace Root` asks for a relative path, not an absolute one, as the file's own path rule says |
 | `rules/extensions/tickets/tickets.md` | An example home path is now `<home>/...` |
 | `rules/extensions/tickets/tickets.md`, `rules/inception/prd-intake.md`, `rules/inception/reverse-engineering.md` | Line breaks moved, so that no inline code span is split across two lines (four places) |
-| Every rule file | Two comment lines on top (licence, third-party source), and the anchors below |
-| 35 of the 39 rule files | The method's name, its folder and its state file are tokens: `{{build-method-name}}`, `{{build-docs-folder}}` and `{{build-state-file}}`. A copy has an organisation's values there, or the defaults in [`base.json`](base.json): `AI-DLC`, `aidlc-docs` and `aidlc-state.md` |
+| `rules/common/question-format-guide.md`, `rules/construction/build-and-test.md`, `rules/extensions/qa-test-cases/qa-test-cases.md`, `rules/extensions/soorma-platform-invariants/soorma-platform-invariants.md`, `rules/inception/prd-gap-classification.md`, `rules/inception/prd-intake.md` | US spelling, in 18 places |
+| Every rule file | Two comment lines on top (license, third-party source), and the anchors below |
+| 35 of the 39 rule files | The method's name, its folder and its state file are tokens: `{{build-method-name}}`, `{{build-docs-folder}}` and `{{build-state-file}}`. A copy has an organization's values there, or the defaults in [`base.json`](base.json): `AI-DLC`, `aidlc-docs` and `aidlc-state.md` |
 
 **When you edit the rules**, write the token, never the name or path itself. The tests fail otherwise.
 
@@ -116,6 +117,6 @@ The build method's rules derive in part from
 [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) by Amazon Web Services, Inc.,
 licensed under MIT-0 (MIT No Attribution).
 
-## Licence
+## License
 
 [FSL-1.1-ALv2](../../LICENSE), as the rest of this repository.

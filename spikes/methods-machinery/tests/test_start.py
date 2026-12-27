@@ -24,7 +24,7 @@ SESSION = "11111111-2222-3333-4444-555555555555"
 OTHER = "66666666-7777-8888-9999-000000000000"
 CAP = 10_000  # characters that Claude Code takes from a hook (code.claude.com/docs, hooks)
 QUIET = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-LAYERS = {"organisation": "example-org", "architecture": "example-services", "team": "example-team"}
+LAYERS = {"organization": "example-org", "architecture": "example-services", "team": "example-team"}
 VERSIONS = {"example-org": "1.0.0", "example-services": "2.1.0", "example-team": "0.3.0"}
 RULE = "small-method/rules/workflow.md"
 OFFER = "methods-spike:build-method"
@@ -68,13 +68,13 @@ def change_json(place, change):
 
 
 def make_world(root):
-    """The base's repository, an organisation's with a copy, the installed plugin, and a team's code repository."""
+    """The base's repository, an organization's with a copy, the installed plugin, and a team's code repository."""
     base = root / "methods-base" / "plugins" / "methods-spike"
     shutil.copytree(FIXTURES / "base", base)
     replace_in(base / ".claude-plugin" / "plugin.json", "small-methods", "methods-spike")
     replace_in(base / "contract" / "contract.md", "version: 0.1", "version: 0.7")
     change_json(base / "base.json", lambda data: data["values"].update(
-        {"base-source": {"default": "../methods-base", "lock": False, "set-by": ["organisation"]}}))
+        {"base-source": {"default": "../methods-base", "lock": False, "set-by": ["organization"]}}))
     commit(root / "methods-base", "methods-spike-v1.0.0")
     for kind, name in LAYERS.items():
         shutil.copytree(FIXTURES / "layers" / kind, root / "all-layers" / name)
@@ -318,14 +318,14 @@ class Refusals(Case):
         release(self.root, "v2.0.0", change=lambda methods: shutil.rmtree(methods / "layers"))
         write_settings(self.root, tag="v2.0.0")
         text = self.start()
-        wanted = self.expected(tag="v2.0.0", rebuild="stopped, organisation example-org 1.0.0 can't be fetched")
-        wanted[-2] = "input: organisation example-org 1.0.0, not fetched"
+        wanted = self.expected(tag="v2.0.0", rebuild="stopped, organization example-org 1.0.0 can't be fetched")
+        wanted[-2] = "input: organization example-org 1.0.0, not fetched"
         self.assertEqual(wanted, record_in(text))
         self.assertIn("the copy's repository has no folder layers/example-org", text)
         self.assertNotIn("from :", text)
         self.assert_refused(text)
 
-    def test_an_organisation_can_let_a_session_go_on_without_the_base(self):
+    def test_an_organization_can_let_a_session_go_on_without_the_base(self):
         """Check 8, 4."""
         release(self.root, "v2.0.0", values={"example-org": ("continue", False)})
         write_settings(self.root, tag="v2.0.0")
@@ -354,13 +354,13 @@ class Refusals(Case):
         go, stop, org, team = "continue", "stop", "example-org", "example-team"
         cases = (  # what each layer sets, the layer that is missing, and whether the methods run
             ("only the team relaxes", {team: (go, False)}, None, True),
-            ("the team relaxes what the organisation asks for", {org: (stop, False), team: (go, False)}, None, True),
-            ("the team stops what the organisation relaxes", {org: (go, False), team: (stop, False)}, None, False),
+            ("the team relaxes what the organization asks for", {org: (stop, False), team: (go, False)}, None, True),
+            ("the team stops what the organization relaxes", {org: (go, False), team: (stop, False)}, None, False),
             ("the team locks its relaxing", {org: (stop, False), team: (go, True)}, None, True),
             ("the team locks its stop", {org: (go, False), team: (stop, True)}, None, False),
             ("the team doesn't say", {org: (go, False)}, None, True),
             ("the team is missing, and may have said stop", {org: (go, False)}, team, False),
-            ("the organisation is missing, but the team decides", {team: (go, False)}, org, True),
+            ("the organization is missing, but the team decides", {team: (go, False)}, org, True),
         )
         for number, (case, values, missing, runs) in enumerate(cases, start=2):
             tag = f"v{number}.0.0"

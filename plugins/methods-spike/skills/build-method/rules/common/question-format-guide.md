@@ -251,7 +251,7 @@ every question:
 
 - Record the letter **and** what it chose. A bare letter means nothing once the
   options are gone
-- Record `Other` text and deferral reasons **verbatim**, never summarised
+- Record `Other` text and deferral reasons **verbatim**, never summarized
 - If the user changes an answer later, log the new answer as a new entry; never
   edit the earlier one
 

@@ -3,7 +3,7 @@
 Tooling for working by soorma.ai's development methodology.
 
 > **Status: pre-release.** One plugin to use so far, [`soorma-review`](plugins/soorma-review/README.md),
-> with one skill for reviewing working sessions. Names and behaviour may change until a first release.
+> with one skill for reviewing working sessions. Names and behavior may change until a first release.
 
 ## What this is
 
@@ -45,9 +45,9 @@ from a local checkout: see
 - **Not an agent harness.** Running a generating agent and a reviewing agent as a pair, with
   instructions passed between them as messages, is the long-term direction. Today a human passes
   them.
-- **Not stable.** Names, layout, and behaviour may change until a first release is tagged.
+- **Not stable.** Names, layout, and behavior may change until a first release is tagged.
 
-## Licence
+## License
 
 **Source-available, not open source.** `soorma-dev` is licensed under [FSL-1.1-ALv2](LICENSE):
 you may do anything with it except offer a commercial product or service that competes with

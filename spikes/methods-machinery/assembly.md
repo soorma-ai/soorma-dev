@@ -22,7 +22,7 @@ The code is one script, `plugins/methods-spike/machinery/assemble.py`. The tests
 
 | Group | Builds | Tests show | Criteria |
 |---|---|---|---|
-| **1. Fixtures** | The small base; three layers (organisation, architecture, team); the copies expected from one layer and from all three, written by hand | Nothing yet. No stop after this group | — |
+| **1. Fixtures** | The small base; three layers (organization, architecture, team); the copies expected from one layer and from all three, written by hand | Nothing yet. No stop after this group | — |
 | **2. Read and refuse** | Reading the base, its anchors, the layers and their deltas | A delta on a lock, on an unknown ID, or on text with no anchor is refused, and the message names it. So is one written for another base version, naming both versions. So are damaged anchors and headers, a delta with no text, a `replace` on a section that an upper layer changed, and text that hides or fakes a rule | 3 (all but its last sentence), 5 |
 | **3. Text** | Adding, tightening and replacing, through several layers | The rule files equal the ones written by hand. A replacement is listed. A lower layer can't undo what an upper one added | 1 (the text), 6 |
 | **4. Values** | Configured values, their locks, and tokens in the text | A locked value can't be set below, with the team that relaxes the stop as a case, both locked and not locked. An undeclared token is refused | 4 |
@@ -50,15 +50,15 @@ change now and costly once layers exist.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| AS1 | **May a lower layer replace a section that an upper layer changed?** D2c says each layer only adds or tightens what is above it. L3's note says a section can be replaced unless a higher layer locks it. So a team could replace a section, and the organisation's tightening would go with it | **A**: no. The build fails and names both deltas. **B**: yes, unless the upper layer also locked the section. **C**: yes, and the loss is listed | **A**. An organisation shouldn't have to remember a lock to keep its own rule. The team can still replace sections that nobody above has touched |
+| AS1 | **May a lower layer replace a section that an upper layer changed?** D2c says each layer only adds or tightens what is above it. L3's note says a section can be replaced unless a higher layer locks it. So a team could replace a section, and the organization's tightening would go with it | **A**: no. The build fails and names both deltas. **B**: yes, unless the upper layer also locked the section. **C**: yes, and the loss is listed | **A**. An organization shouldn't have to remember a lock to keep its own rule. The team can still replace sections that nobody above has touched |
 | AS1-Q4 | **May a delta have no text?** An empty `replace` would delete a section | **A**: no. The build refuses it and names it. **B**: yes, for `replace` only | **A** |
 | AS2 | **How does a layer lock a section of text?** L3's note allows it. The plan has locks only in the base, and for values | **A**: a list of section IDs in the layer's own file. **B**: a field in a delta's header. **C**: layers lock values only | **A**. It also works for a section the layer doesn't change, which B doesn't |
 | AS3 | **Where is the target base version stated?** The plan says in each delta. D6d and R3 say once, for the whole layer | **A**: in each delta, and in the layer's file for its values and locks. **B**: once, in the layer's file | **A**. After a base upgrade, the build then names every delta that nobody has looked at yet. With B, changing one line would pass them all |
 | AS4 | **Is a configured value a delta file?** The plan's terms list "configures" as a kind of delta. Its section 3 keeps values apart from text | **A**: no. Values are in the layer's own file, `layer.json`. **B**: yes, one Markdown file for each value | **A**. A value is one short word or path. A reviewer sees them all in one place |
 | AS5 | **What does an anchor look like, and does it stay in the copy?** | **A**: comments on lines of their own, removed from the copy (shown below). **B**: the same, kept in the copy. **C**: headings, with no comments | **A**. It matches stage 1's anchors. The session gains nothing from them, and headings change too easily |
 | AS6 | **What is in a delta's header, and where does its text go?** | **A**: `target`, `operation` and `base`. Its name is its file name. `tighten` goes at the end of the section, `add` right after it, and `replace` in its place. Each one is marked in the copy with its layer and name. **B**: the same, with marks only in the copy's record | **A**. The plan says a delta is marked, and a reader of the copy sees whose rule it is |
-| AS7 | **How is a configured value declared and used?** D8g also lets an organisation change a path but not a team, which a lock alone doesn't say | **A**: in the base's `base.json`: a default, whether it is locked, the allowed values if there are few, and which kinds of layer may set it. The text uses `{{name}}`, which no rule file contains today. **B**: the same facts in a Markdown table | **A**. It needs no parser of our own, and a mistake in it can't be read as something else |
-| AS8 | **What does the copy record, and how is its hash made?** The plan's example record gives the organisation's commit. The copy can't hold that: it is part of that commit | **A**: `copy.json`, holding the copy's format version; each input's kind, name, version and content hash; the contract's version; every value and who set it; the replacements; each file's SHA-256; and one hash over that list of files. Commits are added at session start, from git. **B**: the same, as Markdown | **A**. Scripts read it. People read the record that the session prints |
+| AS7 | **How is a configured value declared and used?** D8g also lets an organization change a path but not a team, which a lock alone doesn't say | **A**: in the base's `base.json`: a default, whether it is locked, the allowed values if there are few, and which kinds of layer may set it. The text uses `{{name}}`, which no rule file contains today. **B**: the same facts in a Markdown table | **A**. It needs no parser of our own, and a mistake in it can't be read as something else |
+| AS8 | **What does the copy record, and how is its hash made?** The plan's example record gives the organization's commit. The copy can't hold that: it is part of that commit | **A**: `copy.json`, holding the copy's format version; each input's kind, name, version and content hash; the contract's version; every value and who set it; the replacements; each file's SHA-256; and one hash over that list of files. Commits are added at session start, from git. **B**: the same, as Markdown | **A**. Scripts read it. People read the record that the session prints |
 | AS9 | **Where do the versions come from?** The real `plugin.json` has none yet, and the contract isn't written | **A**: from the inputs' own files: the plugin's `plugin.json`, the layer's `layer.json`, and a header in the contract. The small base has its own. **B**: given on the command line | **A**. A rebuild then needs nothing but the inputs. A later round checks that a layer's version matches its tag |
 | AS10 | **May a layer bring a whole new rule file?** R1 says a delta points at an anchor, which a new file doesn't | **A**: not in this round. A later operation can add it. **B**: now | **A**. Nothing in stage 2 needs it, and somebody has to decide when a session would load such a file |
 
@@ -143,7 +143,7 @@ The layer's own file, `layer.json`:
 
 ```json
 {
-  "kind": "organisation",
+  "kind": "organization",
   "name": "example-org",
   "version": "1.0.0",
   "base": "small-methods 1.0.0",
@@ -155,7 +155,7 @@ The layer's own file, `layer.json`:
 One value in the base's `base.json`:
 
 ```json
-{"docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]}}
+{"docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organization"]}}
 ```
 
 ### Values and tokens
@@ -163,9 +163,9 @@ One value in the base's `base.json`:
 **Decided in block S2j**: RV18-Q1 **B**, and RV18-Q2, RV18-Q3 and RV18-Q4 **A**.
 
 - **The team's value in the fixtures is `method-name`** (RV18-Q1 B). It was `state-file`, but D8g lets only an
-  organisation set a method's folder and state file. A display name fits: D8g's first tier makes it
+  organization set a method's folder and state file. A display name fits: D8g's first tier makes it
   configurable, and its reason is that "a team can provide an override to default".
-- **The real `base.json` must follow D8g**: `set-by` names only the organisation for each method's folder and
+- **The real `base.json` must follow D8g**: `set-by` names only the organization for each method's folder and
   state file.
 - **Every `{{` must begin a declared `{{name}}`**, or the build fails (RV18-Q2 A). `}}` alone is plain text. One
   exception, from block S2u (N-2 A): in `{{{name}}`, the first brace is plain text.
@@ -176,7 +176,7 @@ One value in the base's `base.json`:
   backtick, no `{{` and no comment mark. That holds for a layer's value, and for the base's defaults and
   allowed values. A default is one of its own allowed values.
 - **A layer can lock a value without changing it** by giving the same value again with its lock. D8p has an
-  organisation lock the stop "either way".
+  organization lock the stop "either way".
 
 ### The finished text, the contract and the command
 
@@ -232,7 +232,7 @@ session's, for the review to check.
 - `base.json` has three fields. `folders` maps each folder of the copy to the base's folder it comes from.
   `contract` names the contract file. `values` declares the configured values.
 - The contract's version is the `version` field of a header like a delta's.
-- A header line that starts with `#` is a comment. The licence line goes there, so that it stays out of
+- A header line that starts with `#` is a comment. The license line goes there, so that it stays out of
   the copy.
 - A layer's or a delta's name, and a section's ID, are lowercase letters, digits and hyphens. Two layers
   of one build can't share a name, because the marks in the copy give only the name.
@@ -277,8 +277,8 @@ session's, for the review to check.
 | Folder | Holds |
 |---|---|
 | `base/` | The small base, `small-methods 1.0.0` |
-| `layers/` | Three layers that build together: organisation, architecture and team |
-| `expected/` | The copies expected from the organisation alone, and from all three. Groups 3 to 5 use them |
+| `layers/` | Three layers that build together: organization, architecture and team |
+| `expected/` | The copies expected from the organization alone, and from all three. Groups 3 to 5 use them |
 | `faulty/` | Files with one fault each. A test puts one into a throwaway copy of the inputs above |
 | `unusual/` | Files that look faulty and aren't, used the same way |
 

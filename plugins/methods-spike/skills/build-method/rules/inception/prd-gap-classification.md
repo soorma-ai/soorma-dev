@@ -35,7 +35,7 @@ Intake completes. Most commonly:
   Generation, which read the PRDs closely — also **before any unit exists**. M1 raised
   GAP-INT-005 at Requirements Analysis and GAP-INT-007 at User Stories
 <!-- soorma:end id=gap-stages-evidence -->
-- Functional Design, when a domain rule has no specified behaviour
+- Functional Design, when a domain rule has no specified behavior
 - The **L1 Domain Coverage Gate**, when an applicable L1 requirement sourced from
   a PRD cannot be covered and is marked `Missing`
 - Code Generation, when an interface or constraint is underdetermined
@@ -65,7 +65,7 @@ The PRD deliberately excludes all technology selection. These are **yours**:
 - framework, language, library, or datastore choice
 - schema physical design, indexing, partitioning
 - deployment topology, runtime configuration, scaling mechanics
-- internal module structure, naming, code organisation
+- internal module structure, naming, code organization
 - test framework and test structure
 - error handling mechanics where the PRD specifies only the observable outcome
 
@@ -95,7 +95,7 @@ These belong to whoever owns the PRD:
 "an interpretation rather than an invention", classified it as technology, and
 flagged that it would be specification if the product team meant otherwise. The user
 reclassified it. Later analysis found at least two other readings, so even "only one
-reading is constructible" was false. Labelling a question an *interpretation* gives
+reading is constructible" was false. Labeling a question an *interpretation* gives
 a specification question a technology-shaped name. Record the reading you would
 choose as an **option** in the gap entry, never as the decision.
 <!-- soorma:end id=gap-undefined-term-evidence -->
@@ -106,7 +106,7 @@ A **contract-backed question** is one that a contract this repository consumes,
 owned by another repository and pinned at a tag, does not settle:
 
 - what a message, field, status or error means in a case the contract does not state
-- a behaviour of the owner's side that the consumer must build against
+- a behavior of the owner's side that the consumer must build against
 - two parts of the contract that cannot both be satisfied
 
 It is **not a specification gap**, and it is **not raised against the PRD
@@ -141,7 +141,7 @@ to pass once you have already settled on one reading. The caveat shows you were
 unsure.
 
 **When one answer is required, who owns it decides the class.** If the answer is the
-behaviour of a contract this repository consumes, the question is contract-backed.
+behavior of a contract this repository consumes, the question is contract-backed.
 Otherwise it is specification. A repository that owns the contract it builds against
 raises its own questions against the PRD, as specification.
 

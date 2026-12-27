@@ -44,8 +44,8 @@ class Case(unittest.TestCase):
         shutil.copytree(FIXTURES / "base", self.root / "base")
         shutil.copytree(FIXTURES / "layers", self.root / "layers")
         self.base = self.root / "base"
-        self.organisation, self.architecture, self.team = self.layers = [
-            self.root / "layers" / kind for kind in ("organisation", "architecture", "team")]
+        self.organization, self.architecture, self.team = self.layers = [
+            self.root / "layers" / kind for kind in ("organization", "architecture", "team")]
 
     def run_command(self, *arguments):
         return subprocess.run([sys.executable, "-I", str(SCRIPT), *map(str, arguments)], capture_output=True, text=True,
@@ -175,9 +175,9 @@ class Inputs(Case):
         path.write_text(text.replace(old, new), encoding="utf-8")
 
     def test_another_version_of_an_input_is_named(self):
-        self.replace(self.organisation / "layer.json", '"version": "1.0.0"', '"version": "1.1.0"')
-        self.assert_says(["stopped: the copy records organisation example-org 1.0.0, which wasn't given",
-                          "stopped: organisation example-org 1.1.0 was given, which the copy doesn't record"], self.check())
+        self.replace(self.organization / "layer.json", '"version": "1.0.0"', '"version": "1.1.0"')
+        self.assert_says(["stopped: the copy records organization example-org 1.0.0, which wasn't given",
+                          "stopped: organization example-org 1.1.0 was given, which the copy doesn't record"], self.check())
         self.reset()
         self.replace(self.base / ".claude-plugin" / "plugin.json", "1.0.0", "1.1.0")
         self.assert_says(["stopped: the copy records base small-methods 1.0.0, which wasn't given",
@@ -194,17 +194,17 @@ class Inputs(Case):
 
     def test_a_layer_too_few_or_too_many_is_named(self):
         self.assert_says(["stopped: the copy records architecture example-services 2.1.0, which wasn't given"],
-                         self.check([self.organisation, self.team]))
+                         self.check([self.organization, self.team]))
         self.reset("one-layer")
         self.assert_says(["stopped: architecture example-services 2.1.0 was given, which the copy doesn't record"],
                          self.check(self.layers[:2]))
 
     def test_the_right_layers_in_another_order_are_named(self):
         self.assert_says(["stopped: the layers were given in another order than the copy records: example-org, "
-                          "example-services, example-team"], self.check([self.team, self.organisation, self.architecture]))
+                          "example-services, example-team"], self.check([self.team, self.organization, self.architecture]))
 
     def test_an_input_with_the_right_version_and_other_text_is_a_mismatch(self):
-        self.replace(self.organisation / "deltas" / "test-first.md", "Write the test first", "Write a test first")
+        self.replace(self.organization / "deltas" / "test-first.md", "Write the test first", "Write a test first")
         self.assert_says(["mismatched: copy.json was edited", f"mismatched: {WORKFLOW} was edited"], self.check())
 
     def test_inputs_that_do_not_build_are_a_mismatch_with_every_problem(self):

@@ -95,7 +95,7 @@ Apply scope from `{{build-state-file}}`:
 **Step 4 — For each test case, populate the canonical TestCase model**:
 - Assign stable ID (see 1.6)
 - Write title (short descriptive action phrase)
-- Write context (prose: why this scenario matters, what behaviour it validates, which FR it covers)
+- Write context (prose: why this scenario matters, what behavior it validates, which FR it covers)
 - List preconditions explicitly
 - Write numbered test steps (unambiguous; actor + action + target)
 - Write expected result (clear, observable outcome)
@@ -144,7 +144,7 @@ Each entry in the narrative file MUST be **executable-complete**: a QA engineer 
 
 Per test case, the narrative MUST include:
 - **Test Case ID** as a section heading (e.g., `### TC-QTCI-001 — {title}`)
-- **Context paragraph**: why this scenario matters, what behaviour it validates, which FR it covers
+- **Context paragraph**: why this scenario matters, what behavior it validates, which FR it covers
 - **Scenario description**: who does what, under what conditions — plain prose
 - **Numbered steps walkthrough**: plain English — no DSL syntax
 - **Expected outcome**: clear prose statement of the expected result

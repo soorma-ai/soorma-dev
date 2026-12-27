@@ -32,7 +32,7 @@ plugin: methods-spike 0.1.0
 copy: example-methods methods/copy, tag v1.0.0, commit <commit>, hash <sha256>
 contract: 0.1
 input: base methods-spike 0.1.0, commit <commit>
-input: organisation example-org 1.0.0, commit <commit>
+input: organization example-org 1.0.0, commit <commit>
 rebuild: matched
 ```
 

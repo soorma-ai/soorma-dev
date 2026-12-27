@@ -23,9 +23,9 @@ contribution can be merged. There are two routes:
   on the pull request and is only required once.
 - **Contributing on behalf of your employer**, or where your employer holds
   rights in work you do — your company signs [`CCLA.md`](CCLA.md) instead. This
-  one cannot be signed by comment: it needs signature by someone authorised to
+  one cannot be signed by comment: it needs signature by someone authorized to
   bind the company. Email founders@soorma.ai to start that, and list the
-  employees who will be contributing so their pull requests are recognised as
+  employees who will be contributing so their pull requests are recognized as
   covered.
 
 If you are employed and unsure which applies, check with your employer before
@@ -33,16 +33,16 @@ signing the individual agreement — many employment contracts assign copyright 
 work related to the employer's business.
 
 The CLA lets the project license future versions under different terms. It does
-**not** let us withdraw your contribution from the licence it was submitted
+**not** let us withdraw your contribution from the license it was submitted
 under: work contributed while `soorma-dev` is under FSL-1.1-ALv2 stays
-available under FSL-1.1-ALv2 permanently, including that licence's automatic
+available under FSL-1.1-ALv2 permanently, including that license's automatic
 conversion to Apache 2.0. See [`CLA.md`](CLA.md) for the reasoning.
 
 ### Third-party material
 
 If a contribution contains anything you did not write yourself — vendored code,
 a snippet from another project, generated output carrying its own terms — say so
-in the pull request description and identify the source and its licence, and
+in the pull request description and identify the source and its license, and
 mark it in the source file itself.
 
 Material under terms that cannot be redistributed under this project's outbound

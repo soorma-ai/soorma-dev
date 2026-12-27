@@ -29,7 +29,7 @@ later step follows this section.
   such as a runner, network or registry failure, may be rerun once that cause is
   recorded. Any other failure is fixed, never rerun until it passes.
 - **Setup steps' exit codes are checked, and their output is never discarded.**
-  Teardown, initialisation, migrations, fixtures and service start-up are steps like
+  Teardown, initialization, migrations, fixtures and service start-up are steps like
   any other: capture each step's output in the run's log, and stop on a non-zero
   exit. A step whose result is not known has not run.
 

@@ -39,7 +39,7 @@ def release(folder, tag):
 
 
 def setUpModule():
-    """Release the real package as a base, and an organisation's copy of it."""
+    """Release the real package as a base, and an organization's copy of it."""
     global root
     folder = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(folder.cleanup)
@@ -51,7 +51,7 @@ def setUpModule():
     layer = methods / "methods" / "layers" / "example-org"
     layer.mkdir(parents=True)
     (layer / "layer.json").write_text(json.dumps({
-        "kind": "organisation", "name": "example-org", "version": "1.0.0", "base": f"{PLUGIN.name} {version}",
+        "kind": "organization", "name": "example-org", "version": "1.0.0", "base": f"{PLUGIN.name} {version}",
         "values": {"base-source": {"value": "../methods-base", "lock": False}}}), encoding="utf-8")
     subprocess.run([sys.executable, "-I", str(PLUGIN / "machinery" / "assemble.py"), "--base", str(PLUGIN),
                     "--layer", str(layer), "--out", str(methods / "methods" / "copy")], capture_output=True, check=True)

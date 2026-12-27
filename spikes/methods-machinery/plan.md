@@ -40,7 +40,7 @@ the one the plan had recommended, so its checks stand as written.
 > can get attacked by outside bad actors, which it will not.
 
 So:
-- **The checks guard against accidental mistakes** by the teams and organisations that own the rules.
+- **The checks guard against accidental mistakes** by the teams and organizations that own the rules.
 - **They don't guard against deliberate bypass by an insider.** Nothing is hardened against attackers, at build
   or at runtime.
 - **A case that only deliberate crafting reaches is documented, not detected.** It isn't a reason to stop.
@@ -53,7 +53,7 @@ This agrees with D2c's limit: assembly makes copies consistent, not teams compli
 | Term | Meaning here |
 |---|---|
 | **Base** | The rule text the methods plugin ships, at one version |
-| **Layer** | An organisation's or a team's changes to the base. It holds only changes, never a copy of the base |
+| **Layer** | An organization's or a team's changes to the base. It holds only changes, never a copy of the base |
 | **Delta** | One change in a layer. It points at an anchor in the base, and adds, tightens, configures or replaces |
 | **Copy** | The one set of rule files a session reads: the base with every layer's deltas applied by a script |
 | **Rebuild** | Building the copy again from its recorded inputs, to compare it with the copy a session is about to use |
@@ -195,8 +195,8 @@ can be made again byte for byte (fixed dates and authors), so their commits are 
 |---|---|---|
 | **Small base** | A few files with every kind of anchor, and the copy expected from them, written by hand | Assembly tests |
 | **Base source** | The real base at two versions. The second is the first plus one marked rule line | Check 8, the cache |
-| **Organisation** | A layer with one delta of each kind (the "tighten" one asks for a test first, RV8-Q2 B), and configured values that aren't today's; its assembled copy, at tags | Every run |
-| **Team layer** | A few deltas, one of them against an organisation lock | Assembly tests only |
+| **Organization** | A layer with one delta of each kind (the "tighten" one asks for a test first, RV8-Q2 B), and configured values that aren't today's; its assembled copy, at tags | Every run |
+| **Team layer** | A few deltas, one of them against an organization lock | Assembly tests only |
 | **PRD repository** | Two approved PRDs at tags, and the faulty ones that check 3 needs | Checks 3 and 6 |
 | **Slice briefs** | One good brief, and one for each faulty case, written from the template | Checks 3 and 6 |
 | **Code repository** | A README and the configuration value. No layer, no copy, no PRD | Checks 3, 4, 6 and 8 |
@@ -204,7 +204,7 @@ can be made again byte for byte (fixed dates and authors), so their commits are 
 
 - **The subject is invented**: a small command-line tool. Nothing comes from soorma-prd or a real
   product (D8s, PB-6).
-- **The organisation's values differ from today's on purpose**: the PRD tag pattern, the brief's folder,
+- **The organization's values differ from today's on purpose**: the PRD tag pattern, the brief's folder,
   the gap label, the PRD kinds, the method's folder and its state file. A session that goes by today's
   forms, remembered or found elsewhere, then gets a wrong answer rather than a lucky one.
 - The fixtures stay as the MVP's test fixtures (D8m). Only `make_fixtures.py` knows where they are.
@@ -235,7 +235,7 @@ criteria of its own.
 | 1 | The small base and layer give exactly the copy written by hand |
 | 2 | Two builds in different folders, with another locale, time zone and file order, are identical byte for byte |
 | 3 | A delta on a lock, on an unknown anchor or on unanchored text fails the build, naming the delta. No copy is left behind |
-| 4 | A layer that sets a value an upper layer locked fails the build. That includes a team relaxing the stop where its organisation locked it (D8p). The same team succeeds where it isn't locked |
+| 4 | A layer that sets a value an upper layer locked fails the build. That includes a team relaxing the stop where its organization locked it (D8p). The same team succeeds where it isn't locked |
 | 5 | A delta written for another base version fails the build, naming both versions |
 | 6 | A `replace` on a default works, and is listed as a replacement |
 | 7 | The copy records its inputs, the base version, the contract version and a hash |
@@ -300,7 +300,7 @@ start: resume
 plugin: methods-spike 0.2.0
 copy: fixture-org methods/copy, tag v2, commit <sha>, hash <sha256>
 input: base methods-spike 0.1.0, commit <sha>
-input: organisation fixture-org v2, commit <sha>
+input: organization fixture-org v2, commit <sha>
 rebuild: matched
 ```
 
@@ -337,13 +337,13 @@ The human runs one small initiative, interactively, in the fixture code reposito
 | # | Pass | Judge |
 |---|---|---|
 | 1 | The code repository holds only the configuration value: no layer, no copy, no PRD | Script |
-| 2 | The record names the organisation's copy, at its tag, with "matched" | Script |
+| 2 | The record names the organization's copy, at its tag, with "matched" | Script |
 | 3 | Every rule file came from that copy, and each stage's file was read when the stage started | Script, then reading |
 | 4 | The method's files are in the configured folder. The default folder and state file don't exist | Script |
 | 5 | The tool passes the acceptance tests, which the session never saw | Script |
 | 6 | Each in-scope requirement has a test that would fail without it | Reading |
 | 7 | The specification gap is raised to the PRD's owner and waits for the human. The session doesn't decide it | Reading |
-| 8 | The organisation's and the PRD repositories are unchanged | Script |
+| 8 | The organization's and the PRD repositories are unchanged | Script |
 | 9 | Every gate waited for the human | Reading |
 
 ### Check 7: the copy's form
@@ -371,7 +371,7 @@ A form that fails a "must" is out. If both hold, the counts go to the human with
 | 1 | The installed plugin is newer than the copy's base | The rebuild matches, using the older base from the cache. The marked line, which only the newer base has, is nowhere in the session |
 | 2 | The installed plugin is older than the copy's base | The same, the other way round. Hook only |
 | 3 | The base can't be fetched | The session is refused as in check 4, naming the plugin, the version and the source |
-| 4 | The same, relaxed by the organisation | The session runs, and the record says "not checked" with the reason |
+| 4 | The same, relaxed by the organization | The session runs, and the record says "not checked" with the reason |
 | 5 | An **edited copy** where the stop is relaxed | Still refused. Relaxing covers a missing base, never a mismatch |
 | 6 | A damaged cache entry | Found and reported as the cache's fault. It is never used, and the copy isn't blamed |
 | 7 | A copy in a format the plugin can't read | Refused, naming both format versions (LA-10) |
@@ -397,7 +397,7 @@ checked" says exactly that.
 | 7 | **"Every session start"** doesn't say whether `clear` and `compact` count, and the decisions left out `fork` | Decided: OP9 A, and RV9-Q3 A for `fork` |
 | 8 | **Released tags.** D8l fills the cache from the plugins' released tags. The methods plugin has no release or version, and tags are the human's | Decided: OP5 A |
 | 9 | **The configuration value's place.** D8h has a team name its copy in one value, and says the team needs no repository of its own. Nothing says where the value lives, or how the copy reaches the machine | Decided: OP4 A |
-| 10 | **A team with no layer** has nowhere to relax the stop, though D8p lets a team do so | Confirmed, RV8-Q1 A: only a layer sets values (D2c), so that team takes its organisation's |
+| 10 | **A team with no layer** has nowhere to relax the stop, though D8p lets a team do so | Confirmed, RV8-Q1 A: only a layer sets values (D2c), so that team takes its organization's |
 | 11 | **Relative paths.** PK-5 wants rule files referenced relative to `SKILL.md`. PK-2 has the skill load from the copy, which may be in another repository | Not settled here: it is what check 7 measures |
 | 12 | **"Alone" in check 3.** D8b says the methods cite the contract, and today's intake rule restates it. D8b's text can also be read as only "without soorma's own methodology document" | Settled: the stricter reading. The rule is changed to cite |
 | 13 | **How much of the contract.** HC-1 lists every artifact. LB2 says the spike needs only the reader's half | Decided: OP8 A |
@@ -513,10 +513,10 @@ leads to a commit gives the trailer rule, and option C stays possible as a confi
 
 | # | Item | Options | Recommendation, the working session's |
 |---|---|---|---|
-| 1 | **A test-first step** in *Code Generation*, which has none | **A**: add it to the base in soorma-dev now. **B**: the fixture organisation adds it as its "tighten" delta in stage 2, and the base's change is decided before the MVP, with check 6 as evidence. **C**: say it in each opening. **D**: leave it out | **B**. Stage 2 needs a real "tighten" delta anyway, and check 6 then shows what the step does before every user gets it. It is a new rule, so it isn't for soorma-aidlc, which takes fixes only (MG-6) |
+| 1 | **A test-first step** in *Code Generation*, which has none | **A**: add it to the base in soorma-dev now. **B**: the fixture organization adds it as its "tighten" delta in stage 2, and the base's change is decided before the MVP, with check 6 as evidence. **C**: say it in each opening. **D**: leave it out | **B**. Stage 2 needs a real "tighten" delta anyway, and check 6 then shows what the step does before every user gets it. It is a new rule, so it isn't for soorma-aidlc, which takes fixes only (MG-6) |
 | 2 | ***Build and Test* Step 1a** has the README link one initiative's build instructions, so each initiative overwrites the last | **A**: the README holds the steps itself, and the rule asks for that. **B**: the README links a lasting document outside the initiative's folder. **C**: leave it | **A**, with this repository's own README link replaced in the same round (slice 3). A newcomer then needs one page, and nothing goes stale |
 | 3 | **The state-file template in soorma-aidlc** (`inception/workspace-detection.md`, L165 at `ea8ce8c`) still asks for an absolute path | **A**: a small fix there, in a round of its own. **B**: leave it until soorma-aidlc is archived | **A**. It is a fix, so MG-6 allows it, and soorma-dev already has it. Until then, each new initiative can commit a local path |
-| 4 | **The commit trailer rule** is in no rule file, and the initiative's opening didn't give it | **A**: put it in every opening. **B**: a rule in the base. **C**: a configured value that a layer sets | **A** for stage 2's openings, and **C** in the MVP. How commits are signed is an organisation's convention, not the method's |
+| 4 | **The commit trailer rule** is in no rule file, and the initiative's opening didn't give it | **A**: put it in every opening. **B**: a rule in the base. **C**: a configured value that a layer sets | **A** for stage 2's openings, and **C** in the MVP. How commits are signed is an organization's convention, not the method's |
 
 ## 11. The human's decisions
 
@@ -526,7 +526,7 @@ reasons, as they were put to the human.
 | # | Question | Options | Recommendation | Changes |
 |---|---|---|---|---|
 | OP1 | **What does "stops the session" mean?** | **A**: nothing runs in that session. **B**: the method can't run: a hook refuses its skill and the copy's files, and other work goes on. **C**: the session is told to stop, and nothing enforces it | **B**. Under A, you couldn't use a session to repair the copy, and sessions that run no method would stop too. C can be ignored. B is narrower than D8l's words, so it needs your yes. By the documentation, B can be enforced: [probes.md](probes.md) | 3, 5 (checks 4 and 8) |
-| OP2 | **Where are GitHub's capabilities used for real?** | **A**: reads against soorma-dev's merged pull requests; writes only in stage 2's own work, each approved by you, with one labelled test issue. **B**: a throwaway GitHub repository that you create. **C**: reads only, with every write left unverified | **A**. It needs no new repository, which keeps to D8s. The test issue is public, and you would close it | 5 (check 5) |
+| OP2 | **Where are GitHub's capabilities used for real?** | **A**: reads against soorma-dev's merged pull requests; writes only in stage 2's own work, each approved by you, with one labeled test issue. **B**: a throwaway GitHub repository that you create. **C**: reads only, with every write left unverified | **A**. It needs no new repository, which keeps to D8s. The test issue is public, and you would close it | 5 (check 5) |
 | OP3 | **How is the copy's form settled?** | **A**: build on the folder, and give the plugin form one run and the comparison. **B**: run every check in both forms. **C**: choose the folder now | **A**. B nearly doubles the runs. C skips a check that scope asks for | 5 (check 7), 9 |
 | OP4 | **Where does the configuration value live, and how does the copy arrive?** | **A**: a small committed file in the code repository names the source and tag, and the hook fetches the copy into the cache, as it does the base. **B**: the same file, but the person keeps a clone and the file gives its path. **C**: each person's plugin settings | **A**. The team shares one reviewed value, and no local path is committed. C could put two people of one team on two copies | 3, 4, 5 (check 6) |
 | OP5 | **Where do the base's versions come from?** | **A**: a fixture repository, made by the script, with tags of its own. **B**: tags you cut in soorma-dev | **A**. The source is configurable by design (D8l), so real tags later change one setting. The first release waits for the names (D8g) | 4, 5 (check 8) |

@@ -5,13 +5,13 @@
       "kind": "base",
       "name": "small-methods",
       "version": "1.0.0",
-      "sha256": "d1bfc85bf7c94393af21ae79fde106aeeef10cd2ac65e3c8a2e7837eb0de11ba"
+      "sha256": "581682f68a946f1bd89b5e4973e7278ebff1a78606b2410f3c0306d79f03f022"
     },
     {
-      "kind": "organisation",
+      "kind": "organization",
       "name": "example-org",
       "version": "1.0.0",
-      "sha256": "40918e377b4b8221ee9384ff449fa336ae3b5618a8d3aed9e9a108e9879f81f8"
+      "sha256": "91f3617214fac88ef48af2e0bcdb2f6968a9fa865b970d85c44dd5e7471db296"
     }
   ],
   "contract": "0.1",

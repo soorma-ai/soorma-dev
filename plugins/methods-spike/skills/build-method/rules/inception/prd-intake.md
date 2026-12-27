@@ -272,11 +272,11 @@ gh pr view {n} --repo {prd-repo} --comments
 ```
 
 Read it for constraints, rejected alternatives, and caveats that never made it into
-the PRD body. Summarise anything that changes how the specification should be
+the PRD body. Summarize anything that changes how the specification should be
 implemented into the coverage map (Step 5). If the PR is unavailable, note it as a
 known gap rather than silently skipping it.
 
-### 2.4 Halt behaviour
+### 2.4 Halt behavior
 
 Present this and stop. Do NOT proceed to Requirements Analysis.
 
@@ -580,7 +580,7 @@ These are **not {{build-method-name}}'s to resolve** — they belong to another 
 because a build can collide with one. If a unit's work depends on an open risk
 resolving one way, that is a specification gap: route it through
 [prd-gap-classification.md](prd-gap-classification.md), citing the risk ID. Never
-assume it resolves favourably. A risk discharged by another PRD this slice draws on
+assume it resolves favorably. A risk discharged by another PRD this slice draws on
 is recorded as discharged, citing that PRD.
 
 ---

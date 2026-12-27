@@ -83,7 +83,7 @@ The rules are today's text. Only these change:
 2. Its *Rule Details Loading* paths point at the folder the file is in.
 3. Two example home paths become `<home>/...`: `inception/workspace-detection.md` (source L109)
    and `extensions/tickets/tickets.md` (source L220). This repository allows no local path.
-4. Each file gains a licence line and a third-party line. CONTRIBUTING asks for the source to be
+4. Each file gains a license line and a third-party line. CONTRIBUTING asks for the source to be
    marked in the file itself.
 5. The anchors below.
 6. Four inline code spans split across two lines are joined, in three files (RV5-Q5 A).
@@ -103,7 +103,7 @@ Name tokens (D8g) wait for assembly in stage 2: nothing would replace them yet.
 ```
 
 - `kind` says where the part goes at the split (F1): product architecture to the team,
-  project conventions to the organisation, project history rewritten as a neutral example.
+  project conventions to the organization, project history rewritten as a neutral example.
 - An anchor wraps a whole block (a paragraph, list item, table or section), never part of one.
 - Inside a code fence, a comment would be copied into the user's file. There, one line before the
   fence marks the text instead: `<!-- soorma:in-fence id=... kind=... text="..." -->`.

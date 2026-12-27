@@ -5,11 +5,11 @@
   },
   "contract": "contract/agreement.md",
   "values": {
-    "docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]},
-    "state-file": {"default": "state.md", "lock": false, "set-by": ["organisation"]},
-    "method-name": {"default": "small method", "lock": false, "set-by": ["organisation", "team"]},
+    "docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organization"]},
+    "state-file": {"default": "state.md", "lock": false, "set-by": ["organization"]},
+    "method-name": {"default": "small method", "lock": false, "set-by": ["organization", "team"]},
     "approver": {"default": "person", "lock": true, "set-by": []},
-    "prd-tag": {"default": "prd-<name>-v<number>", "lock": false, "set-by": ["organisation"]},
-    "missing-base": {"default": "stop", "lock": false, "set-by": ["organisation", "architecture", "team"], "allowed": ["stop", "continue"]}
+    "prd-tag": {"default": "prd-<name>-v<number>", "lock": false, "set-by": ["organization"]},
+    "missing-base": {"default": "stop", "lock": false, "set-by": ["organization", "architecture", "team"], "allowed": ["stop", "continue"]}
   }
 }

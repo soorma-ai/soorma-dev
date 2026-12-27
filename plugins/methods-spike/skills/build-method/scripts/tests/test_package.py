@@ -91,7 +91,7 @@ class Rules(unittest.TestCase):
             with self.subTest(rule=name):
                 self.assertTrue(opt_in in files or any(base in t for t in others))
 
-    def test_each_file_marks_licence_and_third_party_source(self):
+    def test_each_file_marks_license_and_third_party_source(self):
         for name, path in rule_files().items():
             with self.subTest(rule=name):
                 lines = read(path).splitlines()

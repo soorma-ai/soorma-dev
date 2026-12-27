@@ -2217,3 +2217,95 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: groups 2 to 4 (the index, the head and SKILL.md, the anchors, the organisation's layer, make_fixtures.py); any text change to the rules beyond tokens; changes to rebuild.py, cache.py, provenance.py, the hooks, base.json and contract.md; changes to existing tests in test_assembly.py; the closed tests; slice 3; building AS1 D; a link check; tools/ and .github/; the probes, their gate, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2v, recorded 2026-12-27T00:12:02Z
+
+````text
+D5 spike, round 31 (S2v): US English in the package and the spike, as its own commit, before group 2; stop after it
+
+You are the working session for D5's spike. Group 1 is done. The human asked for US English everywhere: "i'm noticing that generator is using term "organisation" instead of "organization", i'd like to keep it consistent all over and use the US english term everywhere." This block makes that change in its own commit, and records your three answers for group 2. Don't start group 2. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = 2b57e65e46831c008981e141143726c7330c8189. git status --short is empty. CI run 52029212943 succeeded on it.
+- The review swapped the tokens in all 39 rule files back to today's names, and every file then matched cef2911 byte for byte: 252 tokens in 35 files. All 39 cef2911 hashes are in test_package_base.py. No existing test in test_assembly.py changed.
+- The review accepts the disclosed sentence in assembly.md.
+- What the review found (git grep, case-insensitive) in plugins/methods-spike, spikes/, README.md and CONTRIBUTING.md, leaving out record.md and fixtures/package-615dea7:
+  - 36 files hold British spellings: organisation 171, licence 11, behaviour 9, organisations 2, labelled 2, colour 2, and one each of summarised, summarise, recognised, modelling, labelling, initialisation, favourably, cancelled and authorised;
+  - 9 tracked paths under spikes/methods-machinery/fixtures/assembly have "organisation" in their names;
+  - "organisation" is also a key: the layer kind, the set-by lists of both base.json files, copy.json's kind, and the record's input line;
+  - fixtures/package-615dea7 holds none.
+- Your open points for group 2, and the review's for this change:
+  - P-1, a person who asks for the default name where the organization renamed the method: A = it stays as it is. B = if the name differs from the default, the index adds a line that gives the name used here and asks whether that is meant.
+  - P-2, the skill's description, worded as in your report: A = yes. B = other words.
+  - P-3, your three readings for the index: A = all. B = some differ.
+  - RV31-Q1, copy.json's format after the layer kind becomes "organization": A = it stays 1, because nothing is released (N-6 reading 1's reasoning). B = it goes to 2.
+  - RV31-Q2, a guard: A = a test in spikes/methods-machinery/tests that fails if plugins/methods-spike or spikes/ hold a listed British spelling. The exclusions below are left out of it, and so are values defined outside this repository. B = no test.
+  - RV31-Q3, CLA.md and CCLA.md, the human's legal text: A = unchanged. B = converted too.
+
+HUMAN DECISION: P-1 B; P-2 A; P-3 A; RV31-Q1 A; RV31-Q2 A; RV31-Q3 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2u, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record P-1 to P-3 in names-and-fixtures.md, citing S2v, for group 2.
+3. Read the change through. Where this block or the sources are silent or contradictory on a case, stop once with every open point, most critical first, each with options and your recommendation, before any change.
+4. Make the change, test-first.
+   - Under RV31-Q2 A, write the guard test first. Show it failing on 2b57e65, naming files and words, then make it pass.
+   - Change to US English: the words above and any like them, such as organization, organizations, license (the noun), behavior, labeled, labeling, color, summarize, recognize, modeling, initialization, favorably, canceled and authorized.
+   - The scope is plugins/methods-spike and spikes/, including:
+     - the rules: five files, wording only;
+     - code identifiers, test names and fixture paths: rename them with git mv, with "organization" in place of "organisation";
+     - the key "organisation", which becomes "organization" everywhere it is read or written;
+     - copy.json stays at format 1 (RV31-Q1 A).
+     Also convert README.md and CONTRIBUTING.md at the top level.
+   - Leave unchanged:
+     - spikes/methods-loading/record.md, except the block you append;
+     - fixtures/package-615dea7;
+     - plugins/soorma-review (its change goes through the reflection loop);
+     - aidlc-docs/;
+     - CLA.md and CCLA.md (RV31-Q3 A);
+     - tools/ and .github/;
+     - quoted words of the human, and IDs or titles cited from the assets clone;
+     - any value an outside tool defines, such as GitHub's "cancelled" conclusion.
+     List what you left in your report.
+   - The rules change in their text, so follow the plan's seam: each changed rule file leaves the list of cef2911 hashes, and the test with other values keeps all 39. Name the files that left.
+   - Fixture copies that were written by hand stay independent: their hashes come from shasum, never from assemble.py.
+   - Changes to earlier tests, fixtures and code are foreseen here only where they rename or respell. No assertion's meaning changes. If one has to, that is a stop.
+   - Break the guard deliberately, and report any break it misses.
+5. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - the SHA and CI run ID, with its conclusion;
+   - the guard's failing assertion on 2b57e65;
+   - counts by word and files touched;
+   - each renamed path;
+   - the rule files that left the hash list;
+   - what you left unchanged, and why;
+   - git status --short;
+   - anything you decided without asking.
+   Don't start group 2.
+
+RULES AND WHERE THEY COME FROM
+- Write US English from now on, in documents, code, tests, commit messages and your reports (the human's, 2026-12-26).
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The tests use no network.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 2 and later (the index, the head, SKILL.md's description, the anchors, the organization's layer, make_fixtures.py); any change beyond spelling and the renames it needs; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; slice 3; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

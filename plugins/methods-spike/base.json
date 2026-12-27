@@ -5,10 +5,10 @@
   },
   "contract": "contract/contract.md",
   "values": {
-    "build-method-name": {"default": "AI-DLC", "lock": false, "set-by": ["organisation", "team"]},
-    "build-docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organisation"]},
-    "build-state-file": {"default": "aidlc-state.md", "lock": false, "set-by": ["organisation"]},
-    "missing-base": {"default": "stop", "lock": false, "set-by": ["organisation", "architecture", "team"], "allowed": ["stop", "continue"]},
-    "base-source": {"default": "https://github.com/soorma-ai/soorma-dev", "lock": false, "set-by": ["organisation"]}
+    "build-method-name": {"default": "AI-DLC", "lock": false, "set-by": ["organization", "team"]},
+    "build-docs-folder": {"default": "aidlc-docs", "lock": false, "set-by": ["organization"]},
+    "build-state-file": {"default": "aidlc-state.md", "lock": false, "set-by": ["organization"]},
+    "missing-base": {"default": "stop", "lock": false, "set-by": ["organization", "architecture", "team"], "allowed": ["stop", "continue"]},
+    "base-source": {"default": "https://github.com/soorma-ai/soorma-dev", "lock": false, "set-by": ["organization"]}
   }
 }

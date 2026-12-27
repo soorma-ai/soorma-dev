@@ -1,5 +1,5 @@
 {
-  "kind": "organisation",
+  "kind": "organization",
   "name": "example-org",
   "version": "1.0.0",
   "base": "small-methods 1.0.0",

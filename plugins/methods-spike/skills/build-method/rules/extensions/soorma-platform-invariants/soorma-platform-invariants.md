@@ -196,7 +196,7 @@ the evidence that proves compliance.
 - re-broadening that is requested at runtime or over the wire rather than evaluated
   against a registration-time declaration
 - origin being rewritten, dropped, or defaulted as a request crosses a hop
-- modelling autonomous action as acting on behalf of an admin
+- modeling autonomous action as acting on behalf of an admin
 
 **Evidence required**:
 - the single place effective authority is computed, and a demonstration that no
@@ -228,7 +228,7 @@ the evidence that proves compliance.
 **Violates it in code**:
 - a published event schema, wire type, or client-facing API with no version
 - a change to a published contract with no compatibility test
-- server behaviour that assumes every deployed SDK has upgraded — tenants host
+- server behavior that assumes every deployed SDK has upgraded — tenants host
   their own compute, so a deployed SDK cannot be force-upgraded
 
 **Evidence required**:
@@ -242,15 +242,15 @@ the evidence that proves compliance.
 
 **This one has no natural code reviewer.** Nothing about the code looks wrong; the
 defect is *where it lives*. It is a packaging consequence held by the PRD's
-decision rule, not by the licence — and a core assignment is irreversible whatever
-the licence, because tenants build against it.
+decision rule, not by the license — and a core assignment is irreversible whatever
+the license, because tenants build against it.
 
 **Violates it in code**:
 - code implementing a capability the PRD assigns to **commercial** landing in
   `soorma-core`
 - a commercial capability present in `soorma-core` but **disabled** — a flag, a
   stub, a crippled path. Distributed source cannot enforce a limit, whatever the
-  licence
+  license
 - a numeric cap in `soorma-core` standing in for a governance boundary
 - narrowing a core API the PRD assigns to core
 - a capability landing in `soorma-core` that the PRD does **not** assign at all —
@@ -278,7 +278,7 @@ packaging decision. Raise it — do not assign it yourself.
   records rather than governing who may read, write, and approve them
 
 **Evidence required**:
-- no tenant-specific schema, name, or constant outside clearly labelled test
+- no tenant-specific schema, name, or constant outside clearly labeled test
   fixtures
 
 ### I10 — Runtime-later
