@@ -2394,3 +2394,84 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 3 and later (the anchors, the organization's layer, make_fixtures.py); rebuild.py, cache.py, the gate, hooks.json, contract.md, base.json and the assembly fixtures (section 5's "Not changed"); plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; slice 3; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2x, recorded 2026-12-27T06:26:58Z
+
+````text
+D5 spike, round 33 (S2x): group 3 of names-and-fixtures.md, the three base: anchors and the fixture organization's layer; stop after group 3
+
+You are the working session for D5's spike. Groups 1 and 2 are done. This block runs group 3. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = c7484125aff7862be4dc2584450d17541fd6d9f5. git status --short is empty.
+- CI run 52038827606 succeeded on 862a7f4, and run 52040073484 on c748412.
+- The review re-made all 39 hashes in test_package_base.py from cef2911's text respelled, with no mismatch.
+- In group 2's test files, no existing line was removed. The only change to an existing test is the foreseen setup step in test_session_start.py.
+- The SKILL.md description is P-2 A's text, word for word.
+- RV15-Q3 A (S2g) kept a whole soorma: part inside a base: section refused, and left it to the third round to decide when that changes. assembly.md, line 95, says the refusal lasts "until the real rules get their anchors in slice 2's third round".
+- RV33-Q1, your reading in group 2 of P-3 A, which you disclosed: if the plugin's base.json can't be read but the copy can, the index gives the copy's name, folder and state file, and asks nothing.
+  - A = keep it as built;
+  - B = say only "the build method", as P-3's text reads.
+- Your open points Q-1 to Q-4, with the options as your report gave them. Q-1 A is the three texts in your report, word for word.
+
+HUMAN DECISION: RV33-Q1 A; Q-1 A; Q-2 A; Q-3 A; Q-4 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2w, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the answers in names-and-fixtures.md, citing S2x:
+   - RV33-Q1 beside P-3's reading;
+   - Q-1 to Q-4 for group 3, with Q-1's three texts word for word;
+   - Q-2 A's correction of "five values" to four in section 1.
+   Under Q-3 A, change the one sentence in assembly.md: the refusal stays until the split (D8u). No other change to assembly.md.
+3. Read group 3 through: names-and-fixtures.md sections 1 to 5, with T-3 A and the answers above, together with assembly.md's rules for anchors and deltas and the three rule files that get an anchor. Where the plan or the sources are silent or contradictory on a case, stop once with every open point, most critical first, each with options and your recommendation, before any group 3 change.
+4. Build group 3, test-first. Each new test is shown failing first on its own assertion, and its failing assertion is reported. Then make it pass.
+   - The changes foreseen are those section 5 names for group 3:
+     - one base: anchor each in code-generation.md, welcome-message.md and content-validation.md, with no other text change in the rules;
+     - the package README's Anchors section;
+     - the fixture organization's layer, as a new file under fixtures/repositories/, with the three deltas (Q-1 A) and four values (Q-2 A, Q-4 A);
+     - new tests.
+   - Any other change to earlier code, tests or fixtures is a stop. In particular, the list of 39 hashes in test_package_base.py doesn't change: the anchors must leave no trace in a copy, so each copy with no layer stays as it is. If it has to change, that is a stop.
+   - Group 3's tests show what section 1 says:
+     - each delta stands in its place in the real copy, and all other text is as without the layer;
+     - the replacement is listed;
+     - the anchors leave no trace in a copy.
+   - Expected text comes from the copy without the layer, which the hashes confirm, with the deltas put in by hand in the test, never from assemble.py's output.
+   - Break the new anchors, the layer and the tests deliberately, and report any break the tests miss.
+5. Don't start group 4 (make_fixtures.py).
+6. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py, each in the foreground). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+7. Stop and report:
+   - the SHA and CI run ID, with its conclusion;
+   - each new test's failing assertion before its change;
+   - the breaks tried and any missed;
+   - the files touched;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 4, each with options and your recommendation.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports. The guard test keeps it (the human's, 2026-12-26; RV31-Q2 A).
+- A stop after each group (RV10-Q6 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The tests use no network.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 4 and later (make_fixtures.py, the fixture repositories and their tags); lifting the refusal of a soorma: part inside a base: section; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, contract.md, base.json and the assembly fixtures; any text change to the rules beyond the three anchors; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; slice 3; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

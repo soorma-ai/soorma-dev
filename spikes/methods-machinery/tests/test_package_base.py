@@ -87,6 +87,23 @@ STAYS = {
     "workflow.md": {"soorma-aidlc": 5},
 }
 THIRD_PARTY = "aidlc-workflows"  # once in every file, in its second line
+# The fixture organization's layer, and what its deltas say, word for word as decided (Q-1 A, in names-and-fixtures.md).
+ORGANIZATION = SPIKE / "fixtures" / "repositories" / "organization" / "methods" / "layers" / "example-org"
+TESTS_FIRST = ("- [ ] **Tests first**: in the plan, put each unit testing step before the generation step it tests. The tests "
+               "are written first, and are seen to fail before the code exists.\n")
+OPENING = ("Welcome. This is {{build-method-name}}, as our organization uses it. I'll guide you through it step by step, and "
+           "nothing goes ahead without your approval.\n")
+DATES = "**Dates in documents**: write every date as YYYY-MM-DD.\n"
+# The three base: anchors of the rules (T-3 A): each one's file and ID, the line before it, its first line and its last
+# line, by how they begin, and the line after it. By hand, from section 1 of names-and-fixtures.md and the rules.
+ANCHORS = {
+    "common/content-validation.md": ("error-prevention", "### Error Prevention Rules",
+                                     "1. **Always validate before", "4. **Test syntax**", ""),
+    "common/welcome-message.md": ("welcome-opening", "", "I'll guide you through an adaptive",
+                                  "I'll guide you through an adaptive", ""),
+    "construction/code-generation.md": ("code-plan-steps", "## Step 2: Create Detailed Unit Code Generation Plan",
+                                        "- [ ] Read workspace root and project type", "- [ ] When this unit changes", ""),
+}
 LIKE_A_NAME = re.compile(rf"{OWNER}|{LONG}|[\w.-]*ai[ _-]?dlc[\w.-]*", re.I)
 
 
@@ -174,6 +191,89 @@ class PackageBase(unittest.TestCase):
         self.assertEqual({f"build-method/rules/{path}": Counter({THIRD_PARTY: 1, **STAYS.get(path, {})})
                           for path in files_in(RULES)}, found)
         self.assertEqual([], [path for path, data in copy.items() if b"{{" in data])
+
+    def test_the_rules_have_one_anchor_in_each_of_three_files(self):
+        """T-3 A."""
+        found = {}
+        for path, data in files_in(RULES).items():
+            lines = data.decode().splitlines()
+            if places := [number for number, line in enumerate(lines) if "<!-- base:" in line]:
+                found[path] = [lines[number] for number in places]
+                with self.subTest(path):
+                    self.assertIn(path, ANCHORS)
+                    self.assertEqual(2, len(places))
+                    first, last = places
+                    around = [lines[number] for number in (first - 1, first + 1, last - 1, last + 1)]
+                    for expected, line in zip(ANCHORS[path][1:], around):
+                        self.assertEqual(expected, line[:len(expected)] if expected else line)
+        self.assertEqual({path: [f"<!-- base:begin id={anchor} mode=default -->", f"<!-- base:end id={anchor} -->"]
+                          for path, (anchor, *_) in ANCHORS.items()}, found)
+
+    def test_the_anchors_leave_no_trace_in_a_copy(self):
+        """The hashes say so for the copy with no layer, and this says it for both copies."""
+        anchored = [path for path, data in files_in(RULES).items() if b"base:begin" in data]
+        self.assertEqual(sorted(ANCHORS), sorted(anchored))
+        plain = self.check_default_copy()
+        (self.root / "copy").rename(self.root / "default")
+        for name, copy in {"no layer": plain, "the organization's": self.check_built(ORGANIZATION)}.items():
+            with self.subTest(copy=name):
+                self.assertEqual([], [path for path, data in copy.items() if re.search(rb"base:\s*(begin|end)", data)])
+
+    def test_the_organizations_deltas_have_the_decided_texts(self):
+        """Q-1 A. The name in the greeting is a token, so that it follows the organization's own value."""
+        texts = {"dates": DATES, "opening": OPENING, "test-first": TESTS_FIRST}
+        files = files_in(ORGANIZATION)
+        self.assertEqual({"layer.json", *(f"deltas/{name}.md" for name in texts)}, set(files))
+        for name, text in texts.items():
+            with self.subTest(delta=name):
+                self.assertEqual(text, files[f"deltas/{name}.md"].decode().split("---\n", 2)[2])
+
+    def test_each_delta_stands_in_its_place_and_all_other_text_is_as_without_the_layer(self):
+        """The expected text is the confirmed copy with no layer. The names and the deltas are put in here, by hand."""
+        def delta(name, operation, target, text):
+            return (f"<!-- delta:begin layer=example-org name={name} operation={operation} target={target} -->\n{text}"
+                    f"<!-- delta:end layer=example-org name={name} -->\n")
+
+        def put(path, place, new):
+            path = f"build-method/rules/{path}"
+            self.assertEqual(1, expected[path].count(place), f"{path} doesn't have this place once: {place}")
+            expected[path] = expected[path].replace(place, new)
+
+        default = self.check_default_copy()
+        (self.root / "copy").rename(self.root / "default")
+        expected = {}
+        for path in set(default) - {"copy.json"}:
+            parts = default[path].decode().split(OWNER)
+            for name in ("build-method-name", "build-docs-folder", "build-state-file"):
+                parts = [part.replace(VALUES[name], OTHERS[name]) for part in parts]
+            expected[path] = OWNER.join(parts)
+        put("construction/code-generation.md", "\n\n## Step 3: Include Unit Generation Context\n",
+            "\n" + delta("test-first", "tighten", "code-plan-steps", TESTS_FIRST)
+            + "\n## Step 3: Include Unit Generation Context\n")
+        put("common/welcome-message.md", "I'll guide you through an adaptive software development workflow that intelligently "
+            "tailors itself to your specific needs.\n",
+            delta("opening", "replace", "welcome-opening", OPENING.replace("{{build-method-name}}", "Example Flow")))
+        rule = "4. **Test syntax**: Validate complex content structures\n"
+        put("common/content-validation.md", rule, rule + delta("dates", "add", "error-prevention", DATES))
+        copy = self.check_built(ORGANIZATION)
+        self.assertEqual({*expected, "copy.json"}, set(copy))
+        for path in sorted(expected):
+            with self.subTest(path):
+                self.assertEqual(expected[path], copy[path].decode())
+
+    def test_the_record_lists_the_replacement_and_the_organizations_four_values(self):
+        """Q-2 A and Q-4 A: the layer leaves missing-base alone, so the package's own default holds."""
+        record = json.loads(self.check_built(ORGANIZATION)["copy.json"])
+        self.assertEqual([{"layer": "example-org", "name": "opening", "target": "welcome-opening"}], record["replacements"])
+        theirs = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes",
+                  "build-state-file": "progress.md", "base-source": "../base"}
+        self.assertEqual({**{name: {"value": value, "from": "example-org"} for name, value in theirs.items()},
+                          "missing-base": {"value": "stop", "from": "methods-spike"}}, record["values"])
+        layer = json.loads((ORGANIZATION / "layer.json").read_text(encoding="utf-8"))
+        self.assertEqual({name: {"value": value, "lock": False} for name, value in theirs.items()}, layer["values"])
+        self.assertNotIn("locks", layer)  # No layer comes below this one, so it has nothing to lock.
+        self.assertEqual({"kind": "organization", "name": "example-org", "version": "1.0.0",
+                          "sha256": shasum_of(shasum(ORGANIZATION, files_in(ORGANIZATION)))}, record["inputs"][1])
 
     def test_the_record_gives_the_package_the_contract_and_the_hashes(self):
         copy = self.check_built()

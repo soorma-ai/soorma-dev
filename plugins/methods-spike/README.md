@@ -116,6 +116,19 @@ The rules still hold parts specific to soorma.ai. Each is marked, so that it can
 labels and tags) or `history` (its own incidents, used as examples). When you edit the rules, keep
 new text generic or anchor it. The tests check that every `soorma` is inside an anchor.
 
+**A second kind marks what an organization's layer can change**: `<!-- base:begin id=... mode=... -->` to
+`<!-- base:end id=... -->`, on lines of their own. The mode is `default`, or `lock` for a part that no layer may change.
+Assembly removes these lines, so a copy doesn't show them. [How a layer uses them](../../spikes/methods-machinery/assembly.md).
+So far there are three, the ones that the spike's test organization needs:
+
+| ID | Marks | In |
+|---|---|---|
+| `code-plan-steps` | The steps for a unit's code generation plan | `rules/construction/code-generation.md` |
+| `welcome-opening` | The greeting's first paragraph | `rules/common/welcome-message.md` |
+| `error-prevention` | The rules for preventing errors in a file's content | `rules/common/content-validation.md` |
+
+A layer names the ID, so changing one breaks every layer that uses it.
+
 ## Third-party material
 
 The build method's rules derive in part from

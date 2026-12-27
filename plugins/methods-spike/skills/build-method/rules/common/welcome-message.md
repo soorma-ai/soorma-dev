@@ -9,7 +9,9 @@
 
 # 👋 Welcome to {{build-method-name}} (AI-Driven Development Life Cycle)! 👋
 
+<!-- base:begin id=welcome-opening mode=default -->
 I'll guide you through an adaptive software development workflow that intelligently tailors itself to your specific needs.
+<!-- base:end id=welcome-opening -->
 
 ## What is {{build-method-name}}?
 

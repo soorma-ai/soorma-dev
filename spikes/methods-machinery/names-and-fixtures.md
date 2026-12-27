@@ -7,8 +7,8 @@ today's values written in. This round puts tokens there, gives the same values t
 repositories that slice 3's runs need. It is judged by criterion 8 of *Assembly* and by check 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 4 is decided, in blocks S2t to S2w ([the record](../methods-loading/record.md)). Groups 1 and 2 are
-built. Groups 3 and 4 aren't.
+**Status**: section 4 is decided, in blocks S2t to S2x ([the record](../methods-loading/record.md)). Groups 1 to 3 are
+built. Group 4 isn't.
 
 **What it rests on**: [assembly.md](assembly.md) for tokens and anchors, and [session-start.md](session-start.md) for
 the check at a session's start. Among the decisions, D8g has the names and paths, D8l and D8p the stop on a missing
@@ -20,7 +20,7 @@ base, and D8s the fixtures.
 |---|---|---|---|
 | **1. Tokens** | Tokens for the name, the folder and the state file in the real rules: 252 places in 35 of the 39 files | A copy with no layer has every rule file as it is at `cef2911`, by git hash (T-2 A). A copy with other values differs from that one only by those values, everywhere. Any other `aidlc` left is on a short written list | Assembly 8 |
 | **2. The names outside the copy** | The index gives the copy's name for the method, its folder and its state file, and the head points there (T-1 A) | An organization's three values reach the session at all five starts. The head states none of them itself. Without a copy, the index gives the default name | None of its own. It is what D8g asks of a session, and check 6, criterion 4, needs it |
-| **3. Anchors and the organization's layer** | Three `base:` anchors in the real rules (T-3 A). The fixture organization's layer: one delta of each kind, and five values that aren't today's | Each delta stands in its place in the real copy, and all other text is as without the layer. The replacement is listed. The anchors leave no trace in a copy | Assembly 1 and 6, on the real rules |
+| **3. Anchors and the organization's layer** | Three `base:` anchors in the real rules (T-3 A). The fixture organization's layer: one delta of each kind, and four values that aren't today's | Each delta stands in its place in the real copy, and all other text is as without the layer. The replacement is listed. The anchors leave no trace in a copy | Assembly 1 and 6, on the real rules |
 | **4. The repositories** | `make_fixtures.py`: the base at its versions, the organization at its tags and the code repository (T-4 A) | Two runs under different conditions give the same commits. The real start hook, run on the result, gives the right verdict for a newer plugin, an older one and a missing base | Check 8: 1 and 2 on the real base, 3 and 4 on the hook |
 
 There is a stop after each group (RV10-Q6 A). Group 1 changes many lines in one mechanical way and group 3 a few by
@@ -60,8 +60,9 @@ choice, so they are apart and can be reviewed differently.
 | `opening` | `welcome-opening`: the first paragraph of the greeting in `common/welcome-message.md` | `replace` | It changes only a greeting, and a person sees it at once |
 | `dates` | `error-prevention`: the numbered list under *Error Prevention Rules* in `common/content-validation.md` | `add` | A new small rule about how dates are written, in a file that is read at workflow start |
 
-All three sections have the mode `default`, and none holds a `soorma:` part. The values are a name, a folder, a state
-file, `missing-base` in one release, and `base-source`, which points at the fixture base beside it.
+All three sections have the mode `default`, and none holds a `soorma:` part. The layer's file holds four values: a name, a
+folder, a state file, and `base-source`, which points at the fixture base beside it. The script adds `missing-base` for
+the one release that needs `continue` (Q-2 A). The deltas' texts and the values are in section 4.
 
 ### What the script makes
 
@@ -196,7 +197,9 @@ The readings in N-6:
   something."
 - **The index** (P-3 A):
   - From a copy in another format it takes no name, and gives the default one.
-  - If the plugin's own `base.json` can't be read, it says only "the build method", and the check goes on.
+  - If the plugin's own `base.json` can't be read, it says only "the build method", and the check goes on. That is for a
+    session with no name from a copy. If the copy can be read, the index gives the copy's name, folder and state file, and
+    asks nothing (RV33-Q1 A, block S2x).
   - The three new lines are `- build method name:`, `- build method folder:` and `- build method state file:`.
 
 Details filled in while building group 2:
@@ -207,6 +210,26 @@ Details filled in while building group 2:
 - **A name is compared letter for letter.** "ai-dlc" isn't the default, so it adds the line.
 - **A long name isn't cut.** The index gives it up to five times, and the output's limit is 10,000 characters, so only a
   name of many hundreds of characters could pass it. That is documented, not detected.
+
+**Decided in block S2x, for group 3**: Q-1 to Q-4, all **A**.
+
+- **The three deltas say** (Q-1 A):
+  - `test-first`: "- [ ] **Tests first**: in the plan, put each unit testing step before the generation step it tests. The
+    tests are written first, and are seen to fail before the code exists."
+  - `opening`: "Welcome. This is {{build-method-name}}, as our organization uses it. I'll guide you through it step by step,
+    and nothing goes ahead without your approval."
+  - `dates`: "**Dates in documents**: write every date as YYYY-MM-DD."
+- **The layer's file holds four values** (Q-2 A), and none is today's. It doesn't set `missing-base`. Group 4's script adds
+  that for the one release that needs `continue`.
+- **A `soorma:` part inside a `base:` section stays refused** until the split (Q-3 A). [assembly.md](assembly.md) says so
+  too.
+- **The four values** (Q-4 A): "Example Flow", `build-notes`, `progress.md`, and `../base` as the base's source.
+
+Details filled in while building group 3:
+- **The layer is in `fixtures/repositories/organization/methods/layers/example-org/`**, where it will also be in the
+  organization's repository: beside its copy, in `methods/copy/` (ST3 A in [session-start.md](session-start.md)).
+- **It locks nothing**, neither a value nor a section, because no layer comes below it.
+- **The tests are in `test_package_base.py`**, because they start from the copy that its hashes confirm.
 
 **US English, also in block S2v**: the package and the spikes were respelled before group 2, and
 `tests/test_us_english.py` keeps them so. `copy.json` stays at format 1 (RV31-Q1 A), because nothing is released. Six

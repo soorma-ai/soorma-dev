@@ -68,10 +68,12 @@ Phase 1: INCEPTION
 - [ ] Include fallback content for complex elements
 
 ### Error Prevention Rules
+<!-- base:begin id=error-prevention mode=default -->
 1. **Always validate before using tools/commands to write files**: Never write unvalidated content
 2. **Escape special characters**: Particularly in diagrams and code blocks
 3. **Provide alternatives**: Include text versions of visual content
 4. **Test syntax**: Validate complex content structures
+<!-- base:end id=error-prevention -->
 
 ## Validation Failure Handling
 

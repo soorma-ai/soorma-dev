@@ -92,7 +92,7 @@ problem:
 |---|---|
 | The base and deltas | A code block or an HTML comment left open (RV15-Q2). An anchor or mark reached while a comment is open (RV16-Q1). An anchor, a mark or `<!--` in inline code (RV16-Q3) |
 | A delta | A `base:` anchor, a `soorma:` anchor or a `delta:` mark (RV15-Q2, RV16-Q4). A text that is only a comment (RV15-Q2) |
-| The base | A `delta:` mark (RV16-Q4). An indented `base:` anchor, for now, because a delta's text isn't indented to match (RV16-G1). A whole `soorma:` part inside a `base:` section, until the real rules get their anchors in slice 2's third round (RV15-Q3) |
+| The base | A `delta:` mark (RV16-Q4). An indented `base:` anchor, for now, because a delta's text isn't indented to match (RV16-G1). A whole `soorma:` part inside a `base:` section, until the split (D8u; RV15-Q3, and Q-3 A in block S2x) |
 
 How the text is read:
 - **Whichever opens first wins** (RV16-Q1). A code fence inside a comment is plain text, and so is `<!--`

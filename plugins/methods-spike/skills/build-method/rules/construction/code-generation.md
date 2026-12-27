@@ -29,6 +29,7 @@ This stage generates code for each unit of work through two integrated parts:
 - [ ] Validate no unresolved `Missing` rows exist in L1 coverage before planning or generation
 
 ## Step 2: Create Detailed Unit Code Generation Plan
+<!-- base:begin id=code-plan-steps mode=default -->
 - [ ] Read workspace root and project type from `{INITIATIVE_ROOT}/{{build-state-file}}`
 - [ ] Determine code location (see Critical Rules for structure patterns)
 - [ ] **Brownfield only**: Find the existing files to modify from the as-built context (Full: reverse engineering code-structure.md; Baseline and delta: the sources' code summaries and the delta; Not needed: the files read in full)
@@ -60,6 +61,7 @@ This stage generates code for each unit of work through two integrated parts:
   - an image build for every deployable whose dependencies the group touches
   - when the group changes a deployable's runtime, a run of it: the repository's smoke test, or the nearest equivalent
 - [ ] When this unit changes an earlier unit's code, tests, test helpers or scripts: list each foreseen change to an earlier unit's assertion with its class, and run the refusal sweep (see *Changes to an Earlier Unit's Tests*)
+<!-- base:end id=code-plan-steps -->
 
 ## Step 3: Include Unit Generation Context
 - [ ] For this unit, include:

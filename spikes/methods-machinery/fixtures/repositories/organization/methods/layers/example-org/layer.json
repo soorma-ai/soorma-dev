@@ -1,0 +1,12 @@
+{
+  "kind": "organization",
+  "name": "example-org",
+  "version": "1.0.0",
+  "base": "methods-spike 0.1.0",
+  "values": {
+    "build-method-name": {"value": "Example Flow", "lock": false},
+    "build-docs-folder": {"value": "build-notes", "lock": false},
+    "build-state-file": {"value": "progress.md", "lock": false},
+    "base-source": {"value": "../base", "lock": false}
+  }
+}
