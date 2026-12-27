@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 <!-- The build method's rules derive in part from awslabs/aidlc-workflows (MIT-0): see the plugin's README, Third-party material. -->
 
-# AI-DLC Adaptive Workflow Overview
+# {{build-method-name}} Adaptive Workflow Overview
 
 **Purpose**: Technical reference for AI model and developers to understand complete workflow structure.
 
@@ -23,7 +23,7 @@
 • **These stages always execute**: Workspace Detection, Requirements Analysis (adaptive depth), Workflow Planning, Code Generation (per-unit), Build and Test
 • **All other stages are conditional**: Reverse Engineering, User Stories, Application Design, Units Generation, per-unit design stages (Functional Design, NFR Requirements, NFR Design, Infrastructure Design)
 • **MANDATORY construction quality gate**: Applicable L1 domain data model requirements (entities, relationships, and constraints) must be explicitly traced into construction design, code generation plans, and verification criteria before stage completion
-• **PRD as input**: If approved PRDs exist, their settled decisions are carried forward rather than re-derived, and each is read at its own approved tag rather than at HEAD. A build usually starts from a slice brief, which names the milestone, the PRDs it draws on, and what this repository builds. A question the PRDs underdetermine is either technology (AI-DLC decides) or specification (raised against the PRD, blocking)
+• **PRD as input**: If approved PRDs exist, their settled decisions are carried forward rather than re-derived, and each is read at its own approved tag rather than at HEAD. A build usually starts from a slice brief, which names the milestone, the PRDs it draws on, and what this repository builds. A question the PRDs underdetermine is either technology ({{build-method-name}} decides) or specification (raised against the PRD, blocking)
 • **No fixed sequences**: Stages execute in the order that makes sense for your specific task
 
 ## Your Team's Role:
@@ -33,7 +33,7 @@
 • **Collectively decide** on architectural approach when needed
 • **Important**: This is a team effort - involve relevant stakeholders for each phase
 
-## AI-DLC Three-Phase Workflow:
+## {{build-method-name}} Three-Phase Workflow:
 
 ```mermaid
 flowchart TD

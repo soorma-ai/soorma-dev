@@ -5,7 +5,7 @@
 
 ## Overview
 
-The `qa-test-cases` extension generates structured test case specifications from units of work and functional requirements. It operates in two passes across the AI-DLC lifecycle — an inception pass and a per-unit construction pass — giving QA teams a stable foundation early while accommodating spec evolution during development.
+The `qa-test-cases` extension generates structured test case specifications from units of work and functional requirements. It operates in two passes across the {{build-method-name}} lifecycle — an inception pass and a per-unit construction pass — giving QA teams a stable foundation early while accommodating spec evolution during development.
 
 **Enforcement**: All rules in this file are hard constraints. Non-compliance is a blocking finding.
 
@@ -23,10 +23,10 @@ At the end of the Inception phase, the extension generates acceptance-level test
 
 Execute inception-phase test spec generation **only when ALL of the following are true**:
 
-1. `qa-test-cases` is listed as `Enabled: Yes` in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration`
+1. `qa-test-cases` is listed as `Enabled: Yes` in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration`
 2. `{INITIATIVE_ROOT}/inception/requirements/requirements.md` exists and is non-empty
 3. `{INITIATIVE_ROOT}/inception/application-design/unit-of-work.md` exists and contains at least one unit of work
-4. If the `tickets` extension (or legacy `jira-tickets`) is also `Enabled`: `## Tickets` in `{INITIATIVE_ROOT}/aidlc-state.md` records `Status: Complete`, or `Skipped` with a reason. Check that section, never a file path: the tickets may be issues on a tracker, with no file (see `tickets.md` Section 7, including its legacy read rule)
+4. If the `tickets` extension (or legacy `jira-tickets`) is also `Enabled`: `## Tickets` in `{INITIATIVE_ROOT}/{{build-state-file}}` records `Status: Complete`, or `Skipped` with a reason. Check that section, never a file path: the tickets may be issues on a tracker, with no file (see `tickets.md` Section 7, including its legacy read rule)
 5. Inception-phase test specs have NOT already been generated (idempotency — do not regenerate if output files already exist under `{INITIATIVE_ROOT}/inception/test-cases/`)
 
 If condition 2 or 3 is not met, halt and inform the user of the missing artifact. Do NOT generate partial output.
@@ -39,7 +39,7 @@ If condition 2 or 3 is not met, halt and inform the user of the missing artifact
 
 **Opt-in structure**: The opt-in question presents the decision and scope choice as a single block. The scope sub-item is conditional — it only applies when the user opts in. Scope MUST NOT be a separate standalone question.
 
-**Scope preference storage**: The scope is stored in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration` in the `Notes` column of the `qa-test-cases` row:
+**Scope preference storage**: The scope is stored in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration` in the `Notes` column of the `qa-test-cases` row:
 
 - Format: `Opted in — scope: {scope-value}`
 - Valid values: `happy-path` | `happy-path-negative` | `comprehensive`
@@ -87,7 +87,7 @@ For each unit of work, execute in this order:
 - Determine which FRs this unit implements
 
 **Step 3 — Determine test case set**
-Apply scope from `aidlc-state.md`:
+Apply scope from `{{build-state-file}}`:
 - `happy-path`: one scenario per applicable FR — primary success path only
 - `happy-path-negative`: above + invalid input, missing required data, unauthorized access
 - `comprehensive`: above + edge cases and boundary conditions from FR constraints
@@ -204,7 +204,7 @@ Once per unit of work during the Construction phase, the extension enriches the 
 
 ### 2.2 Extension Activation Gate
 
-The extension MUST NOT perform construction enrichment for any unit unless `qa-test-cases` status is `Yes` (Enabled) in `{INITIATIVE_ROOT}/aidlc-state.md ## Extension Configuration`. If disabled, all construction-phase enrichment steps are silently skipped without error.
+The extension MUST NOT perform construction enrichment for any unit unless `qa-test-cases` status is `Yes` (Enabled) in `{INITIATIVE_ROOT}/{{build-state-file}} ## Extension Configuration`. If disabled, all construction-phase enrichment steps are silently skipped without error.
 
 ---
 

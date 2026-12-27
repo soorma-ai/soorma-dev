@@ -3,7 +3,7 @@
 
 # Artifact Durability
 
-Every artifact AI-DLC writes falls into one of three durability classes. The class
+Every artifact {{build-method-name}} writes falls into one of three durability classes. The class
 decides whether the artifact is committed to git, and therefore whether it appears
 in a PR changeset.
 
@@ -49,7 +49,7 @@ users answer inside the file and usually tell the chat only "done".
    every answer to be logged in the committed `audit.md`, keyed by file and question
    ID, with the chosen option's meaning and any `Other` text verbatim
 2. **Deferrals** — a `Deferred` question is an open obligation, not a decision. It is
-   registered under `## Deferred Questions` in the committed `aidlc-state.md`, and
+   registered under `## Deferred Questions` in the committed `{{build-state-file}}`, and
    stays there until it is discharged
 
 Both rules are what make ignoring the questions files safe. Neither is optional.
@@ -70,7 +70,7 @@ stays tracked until `git rm --cached` removes it.
 
 Everything not listed as Session above. Notably including:
 
-- `aidlc-state.md` — stage-level progress; the committed record of what ran
+- `{{build-state-file}}` — stage-level progress; the committed record of what ran
 - `audit.md` — the full decision trail
 - `requirements/requirements.md`, `user-stories/`, `application-design/`
 - `{unit}/functional-design/` **including `l1-coverage-matrix.md`** — read across
@@ -98,13 +98,13 @@ Everything not listed as Session above. Notably including:
 - `application-design/unit-of-work-dependency.md` — drives unit sequencing
 - `inception/tickets/tickets.md` *(tickets extension, markdown target)* — the initiative
   and unit tickets. A tracker target writes no file; its references are recorded under
-  `## Tickets` in `aidlc-state.md`. Older initiatives keep
+  `## Tickets` in `{{build-state-file}}`. Older initiatives keep
   `inception/jira-tickets/jira-tickets.md`, which is the same class
 
 ### Plan-level checkbox discipline still applies
 
 Checkbox tracking inside a plan remains mandatory during the session. It is simply
-no longer *proof in the diff*: `aidlc-state.md` carries the committed stage-level
+no longer *proof in the diff*: `{{build-state-file}}` carries the committed stage-level
 record of what executed, and the durable artifacts carry the result.
 
 ---
@@ -128,16 +128,16 @@ An unclassified artifact is a defect. An artifact that is Session but lands outs
 
 ## The `.gitignore` Template
 
-Workspace Detection writes this to `{TARGET_REPO_ROOT}/aidlc-docs/.gitignore` when
+Workspace Detection writes this to `{TARGET_REPO_ROOT}/{{build-docs-folder}}/.gitignore` when
 it creates an initiative root. **Create only if absent** — never clobber an
 existing file, since a team may have added entries of their own.
 
-It is scoped inside `aidlc-docs/` so it can never collide with the project's own
+It is scoped inside `{{build-docs-folder}}/` so it can never collide with the project's own
 ignore rules.
 
 <!-- soorma:in-fence id=durability-gitignore-source kind=convention text="See soorma-aidlc" -->
 ```gitignore
-# AI-DLC session artifacts — scaffolding consumed into durable artifacts.
+# {{build-method-name}} session artifacts — scaffolding consumed into durable artifacts.
 # See soorma-aidlc .aidlc-rule-details/common/artifact-durability.md
 # Decisions recorded in these files survive in the committed audit.md.
 
@@ -162,11 +162,11 @@ reverse-engineering-timestamp.md
 that predates this rule, untrack them once:
 
 ```bash
-git rm -r --cached aidlc-docs/**/working/ 2>/dev/null
-git rm --cached aidlc-docs/**/*-questions.md 2>/dev/null
-git rm --cached aidlc-docs/**/requirement-verification-questions.md 2>/dev/null
-git rm --cached aidlc-docs/**/enrichment-delta.md 2>/dev/null
-git rm --cached aidlc-docs/**/reverse-engineering-timestamp.md 2>/dev/null
+git rm -r --cached {{build-docs-folder}}/**/working/ 2>/dev/null
+git rm --cached {{build-docs-folder}}/**/*-questions.md 2>/dev/null
+git rm --cached {{build-docs-folder}}/**/requirement-verification-questions.md 2>/dev/null
+git rm --cached {{build-docs-folder}}/**/enrichment-delta.md 2>/dev/null
+git rm --cached {{build-docs-folder}}/**/reverse-engineering-timestamp.md 2>/dev/null
 ```
 
 The files stay on disk; only the tracking is removed.

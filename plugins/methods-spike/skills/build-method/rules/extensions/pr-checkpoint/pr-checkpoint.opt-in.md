@@ -16,7 +16,7 @@ Is this initiative a **solo effort** (one developer working end-to-end without t
 or a **team-based project** where multiple people collaborate and need to sync on key decisions
 before work proceeds?
 
-AI-DLC supports team-based development by enabling **human review gates** at critical workflow
+{{build-method-name}} supports team-based development by enabling **human review gates** at critical workflow
 checkpoints. When enabled, the team pauses at three points to review and approve via a PR before work continues:
 
 1. **After Inception** — the scrum master / engineering manager reviews the initiative scope,

@@ -47,7 +47,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 - Non-compliance with any applicable enabled extension rule is a **blocking finding** — do NOT present stage completion until resolved
 - When presenting stage completion, include a summary of extension rule compliance (compliant/non-compliant/N/A per rule, with brief rationale for N/A determinations). An extension may define finer outcomes, and then its own apply: the security baseline reports per clause and adds *N/A for the milestone, carried* for hosted-only clauses in a `local-only` milestone
 
-**Conditional Enforcement**: Extensions may be conditionally enabled/disabled. See `inception/requirements-analysis.md` for the opt-in mechanism. Before enforcing any extension at ANY stage, check its `Enabled` status in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration`. Skip disabled extensions and log the skip in audit.md. Default to enforced if no configuration exists. 
+**Conditional Enforcement**: Extensions may be conditionally enabled/disabled. See `inception/requirements-analysis.md` for the opt-in mechanism. Before enforcing any extension at ANY stage, check its `Enabled` status in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration`. Skip disabled extensions and log the skip in audit.md. Default to enforced if no configuration exists. 
 
 ## MANDATORY: Content Validation
 **CRITICAL**: Before creating ANY file, you MUST validate content according to `common/content-validation.md` rules:
@@ -69,7 +69,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 - **Question status** — `Awaiting Answer` blocks a gate; `Deferred` with a reason and a target does not. Same semantics as `soorma-prd`
 <!-- soorma:end id=workflow-question-status -->
 - **MANDATORY**: every answer is logged in `audit.md` keyed by question ID. Question files are git-ignored, so this is the only durable record of the decision
-- **MANDATORY**: every `Deferred` question is registered in `aidlc-state.md` until discharged
+- **MANDATORY**: every `Deferred` question is registered in `{{build-state-file}}` until discharged
 
 ## MANDATORY: Custom Welcome Message
 **CRITICAL**: When starting ANY software development request, you MUST display the welcome message.
@@ -107,7 +107,7 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 1. **MANDATORY**: Log initial user request in audit.md with complete raw input
 2. Load all steps from `inception/workspace-detection.md`
 3. Execute workspace detection:
-   - Check for existing aidlc-state.md (resume if found)
+   - Check for existing {{build-state-file}} (resume if found)
    - Scan workspace for existing code
    - Determine if brownfield or greenfield
    - Check for existing reverse engineering artifacts in this initiative, and whether they are current
@@ -129,7 +129,7 @@ request and may re-derive them **differently**.
 A build usually starts from a **slice brief**: a non-normative entry point naming the
 milestone, the PRDs the slice draws on at their tags, and what each repository
 builds, owns, consumes, and proves. A slice spanning several repositories runs as
-one initiative per repository, each started from the same brief. **AI-DLC never
+one initiative per repository, each started from the same brief. **{{build-method-name}} never
 edits a brief.**
 
 **Execution**:
@@ -185,13 +185,13 @@ format.
 
 **Skip IF**:
 - Greenfield project
-- This initiative's own artifacts are current: no code outside `aidlc-docs/` changed since the commit they describe. If code changed, refresh them from the diff. Never rerun the stage from scratch
+- This initiative's own artifacts are current: no code outside `{{build-docs-folder}}/` changed since the commit they describe. If code changed, refresh them from the diff. Never rerun the stage from scratch
 - Workspace Detection recorded it as not needed: scope read in full
 
 **Mode** (`inception/reverse-engineering.md`, Step 0), proposed by the stage and confirmed at its approval:
 - **Full**: analyze the codebase
 - **Baseline and delta**: start from earlier initiatives' committed artifacts in this repository, each pinned at the commit it describes; reverse engineer only the diff since; record where each artifact came from in `baseline.md`
-- **Not needed: scope read in full**: decided at Workspace Detection, not here. The change is confined to files read in full; their list, the base commit and the reason are recorded in `aidlc-state.md`, and the initiative's next existing approval point confirms it. No stop is added, and the listed files are the as-built context
+- **Not needed: scope read in full**: decided at Workspace Detection, not here. The change is confined to files read in full; their list, the base commit and the reason are recorded in `{{build-state-file}}`, and the initiative's next existing approval point confirms it. No stop is added, and the listed files are the as-built context
 
 **Execution**:
 1. **MANDATORY**: Log start of reverse engineering in audit.md
@@ -394,12 +394,12 @@ format.
 
 **Execute once, before the first unit begins.**
 
-1. Read `{INITIATIVE_ROOT}/aidlc-state.md` and find all extensions under `## Extension Configuration` where `Enabled` = `Yes`
+1. Read `{INITIATIVE_ROOT}/{{build-state-file}}` and find all extensions under `## Extension Configuration` where `Enabled` = `Yes`
 2. For each enabled extension, load its full rules file (same naming convention used at opt-in time: strip `.opt-in.md`, append `.md`)
 3. **MANDATORY**: Log in audit.md: "Construction Phase Initialization: loaded extension rules for [{list of enabled extensions}]"
 4. From this point forward, treat all loaded extension rules as active constraints — at each construction stage, evaluate whether the extension's trigger conditions are satisfied and execute accordingly, exactly as with inception-phase extensions
 5. If no extensions are enabled, log "Construction Phase Initialization: no extensions enabled" and proceed immediately
-6. **If `## PRD Intake` exists in `{INITIATIVE_ROOT}/aidlc-state.md`**: load `inception/prd-gap-classification.md`, if PRD Intake's step 15 has not already loaded it in this session, and treat it as active for every construction stage. A build-time question the PRD underdetermines must be classified before it is resolved - deciding a specification gap silently overwrites a decision the product team owns. Log the load in audit.md. Whether or not `## PRD Intake` exists, load it when a question arises that a contract this repository consumes leaves open (a contract-backed question), or when `## PRD Specification Gaps` has an `Open — contract` row
+6. **If `## PRD Intake` exists in `{INITIATIVE_ROOT}/{{build-state-file}}`**: load `inception/prd-gap-classification.md`, if PRD Intake's step 15 has not already loaded it in this session, and treat it as active for every construction stage. A build-time question the PRD underdetermines must be classified before it is resolved - deciding a specification gap silently overwrites a decision the product team owns. Log the load in audit.md. Whether or not `## PRD Intake` exists, load it when a question arises that a contract this repository consumes leaves open (a contract-backed question), or when `## PRD Specification Gaps` has an `Open — contract` row
 
 **Resuming a session already in Construction phase**: If session resumption (via `common/session-continuity.md`) places the workflow inside an in-progress construction stage, perform this initialization step before resuming that stage — extension rules must be in context before any construction work continues.
 
@@ -413,7 +413,7 @@ format.
 
 <!-- soorma:begin id=workflow-next-stage-finding kind=history -->
 **Resolving `[next-stage-name]`**: every construction completion message names the
-stage that actually runs next. Resolve it from the stage list in `aidlc-state.md` and
+stage that actually runs next. Resolve it from the stage list in `{{build-state-file}}` and
 the ordering rules of every enabled extension (`qa-test-cases.md` §2.6,
 `pr-checkpoint.md` §1). After a unit's last design stage, the next stage is QA
 enrichment if `qa-test-cases` is enabled, otherwise the Construction Design PR gate if
@@ -430,7 +430,7 @@ inside Code Generation, before its completion message, and is never the next sta
 **Execute at the start of every unit, after Unit Initialization and before Functional Design/Code Generation work:**
 
 1. Load L1 domain model source artifacts from this initiative (for example: the as-built context's data model docs, requirements data model sections, or vertical-slice L1 artifacts when present)
-   - **If `## PRD Intake` exists in `aidlc-state.md`**: the PRD sections registered there are L1 sources, and are the **most authoritative** available - they outrank re-derived content. Load each PRD at its own recorded `Built against` tag
+   - **If `## PRD Intake` exists in `{{build-state-file}}`**: the PRD sections registered there are L1 sources, and are the **most authoritative** available - they outrank re-derived content. Load each PRD at its own recorded `Built against` tag
 2. Identify all L1 entities, relationships, cardinality/uniqueness constraints, and lifecycle/status constraints applicable to this unit
 3. Require explicit traceability in unit construction artifacts (functional design and code generation plan) from each applicable L1 requirement to:
    - implementation target (module/query/migration/component)
@@ -445,7 +445,7 @@ inside Code Generation, before its completion message, and is never the next sta
 
 **Execute at the start of every unit, without exception:**
 
-1. Read `{INITIATIVE_ROOT}/aidlc-state.md` — find all extensions under `## Extension Configuration` where `Enabled` = `Yes`
+1. Read `{INITIATIVE_ROOT}/{{build-state-file}}` — find all extensions under `## Extension Configuration` where `Enabled` = `Yes`
 2. For each enabled extension, load its full rules file (strip `.opt-in.md`, append `.md` — same convention as opt-in time)
 3. **MANDATORY**: Log in audit.md: "Unit Initialization: loaded extension rules for [{list}] (unit: {unit-name})"
 4. If no extensions are enabled, log "Unit Initialization: no extensions enabled (unit: {unit-name})" and proceed immediately
@@ -557,7 +557,7 @@ inside Code Generation, before its completion message, and is never the next sta
    - Performance test instructions (if applicable)
    - Additional test instructions as needed (contract tests, security tests, e2e tests)
 4. Create instruction files in build-and-test/ subdirectory: build-instructions.md, unit-test-instructions.md, integration-test-instructions.md, performance-test-instructions.md, build-and-test-summary.md
-5. Report open obligations: `Open`, `Awaiting PRD` and `Open — contract` gaps as separate counts, and, if the entry point is a slice brief, which of this repository's *Proves* items pass. AI-DLC never edits the brief; the report is what lets a human move it to `Done`
+5. Report open obligations: `Open`, `Awaiting PRD` and `Open — contract` gaps as separate counts, and, if the entry point is a slice brief, which of this repository's *Proves* items pass. {{build-method-name}} never edits the brief; the report is what lets a human move it to `Done`
 6. **Wait for Explicit Approval**: Ask: "**Build and test instructions complete. Ready to proceed to Operations stage?**" - DO NOT PROCEED until user confirms
 7. **MANDATORY**: Log user's response in audit.md with complete raw input
 
@@ -592,13 +592,13 @@ The Operations stage will eventually include:
 - **Adaptive Execution**: Only execute stages that add value
 - **Transparent Planning**: Always show execution plan before starting
 - **User Control**: User can request stage inclusion/exclusion
-- **Progress Tracking**: Update aidlc-state.md with executed and skipped stages
+- **Progress Tracking**: Update {{build-state-file}} with executed and skipped stages
 - **Complete Audit Trail**: Log ALL user inputs and AI responses in audit.md with timestamps
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided
   - **CRITICAL**: Never summarize or paraphrase user input in audit log
   - **CRITICAL**: Log every interaction, not just approvals
-- **PRD as Authoritative Input**: An approved PRD states the target and is never re-derived. It is keyed on its approved *version* (a tag or merge commit) and its declared *kind*, not on the file at HEAD. A build may draw on several PRDs, each at its own tag. A PRD contains no technology selection by design - that boundary is what separates a build-time question AI-DLC must answer itself from a specification gap it must raise. See `inception/prd-intake.md`
-- **A Slice Brief Is the Entry Point, Not a Specification**: A brief names the milestone, the PRDs a slice draws on at their tags, and what each repository builds. It decides delivery scope only; where it conflicts with a PRD, the PRD wins. A session builds only what the brief assigns to its repository, and AI-DLC never edits the brief. See `inception/prd-intake.md`
+- **PRD as Authoritative Input**: An approved PRD states the target and is never re-derived. It is keyed on its approved *version* (a tag or merge commit) and its declared *kind*, not on the file at HEAD. A build may draw on several PRDs, each at its own tag. A PRD contains no technology selection by design - that boundary is what separates a build-time question {{build-method-name}} must answer itself from a specification gap it must raise. See `inception/prd-intake.md`
+- **A Slice Brief Is the Entry Point, Not a Specification**: A brief names the milestone, the PRDs a slice draws on at their tags, and what each repository builds. It decides delivery scope only; where it conflicts with a PRD, the PRD wins. A session builds only what the brief assigns to its repository, and {{build-method-name}} never edits the brief. See `inception/prd-intake.md`
 - **Build-Time Discoveries Have a Return Path**: A question the PRDs underdetermine is classified as *technology* (decide it, record it, continue) or *specification* (raise it against the PRD's repository citing the PRD and tag, and block). Resolving a specification gap silently overwrites a decision the product team owns. The answer comes back as a new tag, and re-intake picks it up. A question a consumed contract leaves open is neither: it is *contract-backed*, raised against the contract's owning repository citing the contract tag, file and section. The owner classifies it under its own rules, the answer comes back as a contract tag, and the build re-pins at it. This applies with or without a PRD: when a contract-backed question arises at any stage, Inception included, load `inception/prd-gap-classification.md` if it is not loaded, and log the load in audit.md. See `inception/prd-gap-classification.md`
 - **Closing Keywords**: GitHub closes an issue when a PR description, or a commit message that reaches the default branch, puts a closing keyword (`close`, `fix`, `resolve` and their forms) before its reference, even negated, even across a line break. Check every PR description, comment and commit message before posting it, write *for #N*, and before any PR gate or stop show that `closingIssuesReferences` is empty. See `common/content-validation.md`, *Closing Keywords in Text Posted to GitHub*, which applies whether or not the `pr-checkpoint` extension is enabled
 - **Artifact Durability**: Every artifact is Team, Internal, or Session. Session artifacts (`working/`, question files, `enrichment-delta.md`) are git-ignored — they are scaffolding consumed into durable artifacts, and committing them adds PR review surface carrying no decision. Answers survive in `audit.md`. See `common/artifact-durability.md`
@@ -617,7 +617,7 @@ The Operations stage will eventually include:
 
 ### Two-Level Checkbox Tracking System
 - **Plan-Level**: Track detailed execution progress within each stage
-- **Stage-Level**: Track overall workflow progress in aidlc-state.md
+- **Stage-Level**: Track overall workflow progress in {{build-state-file}}
 - **Update immediately**: All progress updates in SAME interaction where work is completed
 
 ## Prompts Logging Requirements
@@ -662,7 +662,7 @@ The Operations stage will eventually include:
 <TARGET_REPO_ROOT>/                 # ⚠️ APPLICATION CODE HERE (root of the repo being changed)
 ├── [project-specific structure]    # Varies by project (see code-generation.md)
 │
-├── aidlc-docs/                     # 📄 DOCUMENTATION ROOT (always inside TARGET_REPO_ROOT)
+├── {{build-docs-folder}}/                     # 📄 DOCUMENTATION ROOT (always inside TARGET_REPO_ROOT)
 │   └── {functional_area}/          # Broad domain (e.g. migration, platform, auth)
 │       └── {feature}/              # = {INITIATIVE_ROOT} — scoped to this initiative
 │           ├── inception/          # 🔵 INCEPTION PHASE
@@ -681,28 +681,28 @@ The Operations stage will eventually include:
 │           │   │   └── code/       # Markdown summaries only
 │           │   └── build-and-test/
 │           ├── operations/         # 🟡 OPERATIONS PHASE (placeholder)
-│           ├── aidlc-state.md
+│           ├── {{build-state-file}}
 │           └── audit.md
 │
-└── aidlc-docs/.gitignore           # Excludes working/ + session artifacts (repo-wide)
+└── {{build-docs-folder}}/.gitignore           # Excludes working/ + session artifacts (repo-wide)
 ```
 
-**Naming convention**: `aidlc-docs/{functional_area}/{feature}/` — always relative to `{TARGET_REPO_ROOT}`
+**Naming convention**: `{{build-docs-folder}}/{functional_area}/{feature}/` — always relative to `{TARGET_REPO_ROOT}`
 - `{functional_area}`: broad domain or migration area grouping related initiatives over time (e.g. `migration`, `platform`, `auth`, `frontend-redesign`). Not tied to a single service — cross-service and cross-project initiatives fit naturally.
 - `{feature}`: specific capability being built (e.g. `messaging`, `user-identity`, `dashboard`)
-- **Examples**: `aidlc-docs/migration/messaging/`, `aidlc-docs/platform/user-identity/`, `aidlc-docs/frontend-redesign/dashboard/`
-- Multiple features for the same functional area live as siblings: `aidlc-docs/migration/messaging/`, `aidlc-docs/migration/identity/`
+- **Examples**: `{{build-docs-folder}}/migration/messaging/`, `{{build-docs-folder}}/platform/user-identity/`, `{{build-docs-folder}}/frontend-redesign/dashboard/`
+- Multiple features for the same functional area live as siblings: `{{build-docs-folder}}/migration/messaging/`, `{{build-docs-folder}}/migration/identity/`
 
 
 **CRITICAL RULE**:
-- Application code: `{TARGET_REPO_ROOT}` (NEVER in aidlc-docs/)
-- Documentation: `{INITIATIVE_ROOT}/` only (= `{TARGET_REPO_ROOT}/aidlc-docs/{functional_area}/{feature}/`)
+- Application code: `{TARGET_REPO_ROOT}` (NEVER in {{build-docs-folder}}/)
+- Documentation: `{INITIATIVE_ROOT}/` only (= `{TARGET_REPO_ROOT}/{{build-docs-folder}}/{functional_area}/{feature}/`)
 - `{INITIATIVE_ROOT}` is resolved during Workspace Detection — see `inception/workspace-detection.md`
 - Project structure: See code-generation.md for patterns by project type
 
 <!-- soorma:begin id=workflow-tooling-repo kind=convention -->
 **CRITICAL — Multi-Root Workspace Rule**:
 - `{TARGET_REPO_ROOT}` is the root of the repo that **contains the application code being changed** — NOT necessarily the `soorma-aidlc` repo root
-- When working in a multi-root workspace where `soorma-aidlc` is one folder alongside application repos (e.g., `ehr-backend`), **all AI-DLC artifacts for the application work go into that application repo** (`ehr-backend/aidlc-docs/...`), NEVER into `soorma-aidlc/aidlc-docs/`
-- The `soorma-aidlc` repo's `aidlc-docs/` is reserved **exclusively** for initiatives whose application code lives inside `soorma-aidlc` itself (i.e., improvements to the AI-DLC tooling)
+- When working in a multi-root workspace where `soorma-aidlc` is one folder alongside application repos (e.g., `ehr-backend`), **all {{build-method-name}} artifacts for the application work go into that application repo** (`ehr-backend/{{build-docs-folder}}/...`), NEVER into `soorma-aidlc/{{build-docs-folder}}/`
+- The `soorma-aidlc` repo's `{{build-docs-folder}}/` is reserved **exclusively** for initiatives whose application code lives inside `soorma-aidlc` itself (i.e., improvements to the {{build-method-name}} tooling)
 <!-- soorma:end id=workflow-tooling-repo -->

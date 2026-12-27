@@ -30,8 +30,9 @@ VERSION = re.compile(r"[A-Za-z0-9]+(?:[.+-][A-Za-z0-9]+)*")
 OPERATIONS = ("add", "tighten", "replace")
 DELTA_FIELDS = ("target", "operation", "base")
 
-# Every {{ in a text. It has a name only if it begins a well-formed token.
-TOKEN = re.compile(r"\{\{(?:(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\}\})?")
+# Every {{ in a text. It has a name only if it begins a well-formed token. In {{{name}}, the first brace is plain
+# text, and the token begins at the second. With one brace more, the first two are found here, with no name.
+TOKEN = re.compile(r"(?!\{\{\{" + NAME.pattern + r"\}\})\{\{(?:(?P<name>" + NAME.pattern + r")\}\})?")
 
 # Anything that looks like an anchor or a mark, damaged or not, and what to call it.
 MARK = re.compile(r"<!--\s*(base|soorma|delta):", re.I)

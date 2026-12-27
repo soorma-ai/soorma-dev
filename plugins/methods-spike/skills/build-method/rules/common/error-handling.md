@@ -43,7 +43,7 @@
 - **Solution**: Ask user to verify workspace path and permissions
 - **Workaround**: Proceed with user-provided information only
 
-**Error**: Existing `aidlc-state.md` is corrupted
+**Error**: Existing `{{build-state-file}}` is corrupted
 - **Cause**: Manual editing, incomplete previous run
 - **Solution**: Ask user if they want to start fresh or attempt recovery
 - **Recovery**: Create backup, start new state file
@@ -189,10 +189,10 @@
 
 ### Corrupted State File
 
-**Scenario**: `aidlc-state.md` is corrupted or inconsistent
+**Scenario**: `{{build-state-file}}` is corrupted or inconsistent
 
 **Recovery Steps**:
-1. Create backup: `aidlc-state.md.backup`
+1. Create backup: `{{build-state-file}}.backup`
 2. Ask user which phase they're actually on
 3. Regenerate state file from scratch
 4. Mark completed phases based on existing artifacts
@@ -216,7 +216,7 @@
 **Recovery Steps**:
 1. Confirm user wants to restart (data will be lost)
 2. Archive existing artifacts: `{artifact}.backup`
-3. Reset phase status in `aidlc-state.md`
+3. Reset phase status in `{{build-state-file}}`
 4. Clear phase checkboxes in plan files
 5. Re-execute phase from beginning
 
@@ -227,7 +227,7 @@
 **Recovery Steps**:
 1. Confirm user understands implications
 2. Document skip reason in `audit.md`
-3. Mark phase as "SKIPPED" in `aidlc-state.md`
+3. Mark phase as "SKIPPED" in `{{build-state-file}}`
 4. Proceed to next phase
 5. Note: May cause issues in later phases if dependencies missing
 
@@ -272,7 +272,7 @@
 - **Cause**: Files deleted, moved, or never created
 - **Solution**: 
   1. Identify which stage created the missing artifacts
-  2. Check if stage was marked complete in aidlc-state.md
+  2. Check if stage was marked complete in {{build-state-file}}
   3. If marked complete but artifacts missing: Regenerate that stage
   4. If not marked complete: Resume from that stage
 - **Recovery**: Return to the stage that creates missing artifacts and re-execute
@@ -287,28 +287,28 @@
 
 ### Inconsistent State During Resumption
 
-**Error**: aidlc-state.md shows stage complete but artifacts don't exist
+**Error**: {{build-state-file}} shows stage complete but artifacts don't exist
 - **Cause**: State file updated but artifact generation failed
 - **Solution**:
-  1. Mark stage as incomplete in aidlc-state.md
+  1. Mark stage as incomplete in {{build-state-file}}
   2. Re-execute the stage to generate artifacts
   3. Verify artifacts exist before marking complete
 - **Recovery**: Reset stage status and re-execute
 
-**Error**: Artifacts exist but aidlc-state.md shows stage incomplete
+**Error**: Artifacts exist but {{build-state-file}} shows stage incomplete
 - **Cause**: Artifact generation succeeded but state update failed
 - **Solution**:
   1. Verify artifacts are complete and valid
-  2. Update aidlc-state.md to mark stage complete
+  2. Update {{build-state-file}} to mark stage complete
   3. Proceed to next stage
 - **Recovery**: Update state file to reflect actual completion
 
-**Error**: Multiple stages marked as "current" in aidlc-state.md
+**Error**: Multiple stages marked as "current" in {{build-state-file}}
 - **Cause**: State file corruption, manual editing
 - **Solution**:
   1. Review artifacts to determine actual progress
   2. Ask user which stage they're actually on
-  3. Correct aidlc-state.md to show single current stage
+  3. Correct {{build-state-file}} to show single current stage
 - **Recovery**: Rebuild state file based on existing artifacts
 
 ### Context Loading Errors
@@ -331,7 +331,7 @@
 
 ### Resumption Best Practices
 
-1. **Always validate state**: Check aidlc-state.md matches actual artifacts
+1. **Always validate state**: Check {{build-state-file}} matches actual artifacts
 2. **Load incrementally**: Load artifacts stage-by-stage, validate each
 3. **Fail fast**: Stop immediately if critical artifacts are missing
 4. **Communicate clearly**: Tell user exactly what's missing and why it's needed

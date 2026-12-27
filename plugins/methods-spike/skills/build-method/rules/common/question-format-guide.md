@@ -117,7 +117,7 @@ After user confirms completion:
 2. Extract answers after [Answer]: tags
 3. Set each question's `**Status**:` (see [Question Status Semantics](#question-status-semantics))
 4. **MANDATORY — log every answer in `audit.md`** (see [Answers Must Reach audit.md](#answers-must-reach-auditmd))
-5. **MANDATORY — register every `Deferred` question in `aidlc-state.md`**
+5. **MANDATORY — register every `Deferred` question in `{{build-state-file}}`**
 6. Validate no question is still `Awaiting Answer`
 7. Proceed with analysis based on responses
 
@@ -191,7 +191,7 @@ Wait for user to say "done", "completed", "finished", or similar.
 Read {INITIATIVE_ROOT}/{phase-name}-questions.md
 Extract all answers and set each question's Status
 Log every answer verbatim in audit.md, keyed by file and question ID
-Register every Deferred question in aidlc-state.md
+Register every Deferred question in {{build-state-file}}
 Validate no question is still Awaiting Answer
 Proceed with analysis
 ```
@@ -213,7 +213,7 @@ A deferral with no reason or no target is still `Awaiting Answer`. A deferral is
 decision about *when*, never a way to skip a question.
 
 **Deferring**: a user defers a question by writing after `[Answer]:` —
-`Defer to {target}: {reason}`. Valid targets in AI-DLC:
+`Defer to {target}: {reason}`. Valid targets in {{build-method-name}}:
 
 - a later stage of this initiative — e.g. `Defer to Functional Design`
 <!-- soorma:begin id=question-defer-examples kind=history -->
@@ -260,7 +260,7 @@ every question:
 A `Deferred` question is an **open obligation**, and its question file is
 git-ignored. Without a durable record, the obligation disappears with the file.
 
-When a question becomes `Deferred`, append it to `{INITIATIVE_ROOT}/aidlc-state.md`:
+When a question becomes `Deferred`, append it to `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 <!-- soorma:in-fence id=question-register-example kind=history text="| PF OQ-7 |" -->
 ```markdown
@@ -273,7 +273,7 @@ When a question becomes `Deferred`, append it to `{INITIATIVE_ROOT}/aidlc-state.
 ```
 
 <!-- soorma:begin id=question-id-example kind=history -->
-- IDs are `{stage-abbrev}-Q{n}` for AI-DLC questions; PRD questions keep their PRD
+- IDs are `{stage-abbrev}-Q{n}` for {{build-method-name}} questions; PRD questions keep their PRD
   ID, qualified by the PRD's key (`PF OQ-7`, `PF P3-OQ-1`), so they can be traced
   back to the right PRD when an initiative draws on several (see
   `inception/prd-intake.md`, Step 1.5)

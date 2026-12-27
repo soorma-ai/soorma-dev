@@ -8,13 +8,13 @@ not settle.
 
 ## Purpose
 
-AI-DLC reads an approved PRD, at intake, in a later Inception stage, or while building a
+{{build-method-name}} reads an approved PRD, at intake, in a later Inception stage, or while building a
 unit, and finds the PRD
 underdetermined something it needs a decision on. The PRD is by then approved,
 tagged, and merged. Without this stage there is **nowhere for that discovery to go**
 — so it gets resolved silently, by guess, inside code generation.
 
-Most build-time questions are correctly AI-DLC's own and **must not** flow back.
+Most build-time questions are correctly {{build-method-name}}'s own and **must not** flow back.
 This stage exists to tell the two apart.
 
 A repository may also build against **another repository's contract**, pinned at a
@@ -41,7 +41,7 @@ Intake completes. Most commonly:
 - Code Generation, when an interface or constraint is underdetermined
 - Build and Test, when a conformance assertion has no specified expected value
 
-**Specification gaps apply only when `## PRD Intake` exists in `aidlc-state.md`.**
+**Specification gaps apply only when `## PRD Intake` exists in `{{build-state-file}}`.**
 Without an approved PRD there is no external specification to raise one against —
 decide it, record it in the unit's design artifacts, and move on.
 
@@ -176,7 +176,7 @@ Create or append to the file:
 
 **Raised**: {ISO timestamp via `date -u +"%Y-%m-%dT%H:%M:%SZ"`}
 **Stage**: {stage where it surfaced}
-**Raised against**: {key} — {repo}/{path} @ `{tag}` *(from `## PRD Intake` in aidlc-state.md)*
+**Raised against**: {key} — {repo}/{path} @ `{tag}` *(from `## PRD Intake` in {{build-state-file}})*
 **PRD section**: {key} §{n}, {key} FR-{n} *(or "no section addresses this")*
 **Owner**: {the PRD or plane that owns the answer}
 **Unit**: {unit-name | (pre-unit), until Units Generation assigns it}
@@ -262,7 +262,7 @@ and version it was built against. A contract-backed question has its own route: 
 
 **GAP-{id}**: {summary}
 
-{key} at `{tag}` does not settle this, and it is not AI-DLC's to decide:
+{key} at `{tag}` does not settle this, and it is not {{build-method-name}}'s to decide:
 {one-line reason}. Owner: {owner}.
 
 Recorded: `{path to specification-gaps.md}`
@@ -378,7 +378,7 @@ specification gap.
 
 ## Step 4: Batch Into the State File
 
-Maintain a register in `{INITIATIVE_ROOT}/aidlc-state.md`, so gaps cannot be
+Maintain a register in `{INITIATIVE_ROOT}/{{build-state-file}}`, so gaps cannot be
 forgotten between sessions:
 
 <!-- soorma:in-fence id=gap-register-contract-example kind=history text="soorma-core#34" -->

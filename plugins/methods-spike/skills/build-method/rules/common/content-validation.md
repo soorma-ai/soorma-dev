@@ -102,8 +102,8 @@ were reworded by hand before merging.
 **Scope**: every PR description, PR or issue comment, and commit message the session
 writes, **whether or not the `pr-checkpoint` extension is enabled**: the PR
 descriptions that extension writes, Code Generation's commits
-(`construction/code-generation.md` Step 12a), the commits that record AI-DLC
-artifacts (`audit.md`, `aidlc-state.md`, gap entries), and anything else posted with
+(`construction/code-generation.md` Step 12a), the commits that record {{build-method-name}}
+artifacts (`audit.md`, `{{build-state-file}}`, gap entries), and anything else posted with
 the host's CLI.
 
 ### Check the Text Before Posting

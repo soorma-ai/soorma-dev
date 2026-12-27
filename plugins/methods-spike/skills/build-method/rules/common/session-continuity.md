@@ -4,12 +4,12 @@
 # Session Continuity Templates
 
 ## Welcome Back Prompt Template
-When a user returns to continue work on an existing AI-DLC project, present this prompt:
+When a user returns to continue work on an existing {{build-method-name}} project, present this prompt:
 
 ```markdown
-**Welcome back! I can see you have an existing AI-DLC project in progress.**
+**Welcome back! I can see you have an existing {{build-method-name}} project in progress.**
 
-Based on your aidlc-state.md, here's your current status:
+Based on your {{build-state-file}}, here's your current status:
 - **Project**: [project-name]
 - **Current Phase**: [INCEPTION/CONSTRUCTION/OPERATIONS]
 - **Current Stage**: [Stage Name]
@@ -25,15 +25,15 @@ B) Review a previous stage ([Show available stages])
 ```
 
 ## MANDATORY: Session Continuity Instructions
-1. **Always read aidlc-state.md first** when detecting existing project
+1. **Always read {{build-state-file}} first** when detecting existing project
 2. **Parse current status** from the workflow file to populate the prompt
 3. **MANDATORY: Check for Re-Intake** - If `## PRD Intake` exists, offer re-intake (`inception/prd-intake.md`, Step 9) before resuming when any of these holds, and log the check in audit.md:
    - **Legacy format**: `## PRD Intake` holds flat bullets rather than one `### PRD:` subsection per PRD. Step 9 converts it
    - **No brief pin**: the initiative started from a slice brief but recorded no pin, so a change to the brief cannot be detected
    - **Brief changed**: fetch the PRD repository and compare the brief at `origin/main` with the recorded pin; its *Draws on* or this repository's scope changed
    - **Gap answered**: an issue in `## PRD Specification Gaps` has closed since the last session
-4. **MANDATORY: Reload Extension Rules** - If the current phase is CONSTRUCTION (or the workflow is resuming into any construction stage), re-execute Construction Phase Initialization before resuming work: read `## Extension Configuration` in `aidlc-state.md`, load the full rules file for every `Enabled: Yes` extension, and log the reload in audit.md. This ensures extension trigger conditions are active in the new session context.
-5. **MANDATORY: Reload Gap Classification** - If `## PRD Intake` exists in `aidlc-state.md` and intake has completed, or `## PRD Specification Gaps` has an `Open — contract` row, load `inception/prd-gap-classification.md` before resuming **any** stage, Inception or Construction, and log the load in audit.md. The spine loads it when PRD Intake completes; a new session must load it again, as it does extension rules. For each `Open — contract` row whose issue has closed, or whose contract has a newer tag, offer the re-pin (*Where Resolution Happens*) before resuming, and log the check
+4. **MANDATORY: Reload Extension Rules** - If the current phase is CONSTRUCTION (or the workflow is resuming into any construction stage), re-execute Construction Phase Initialization before resuming work: read `## Extension Configuration` in `{{build-state-file}}`, load the full rules file for every `Enabled: Yes` extension, and log the reload in audit.md. This ensures extension trigger conditions are active in the new session context.
+5. **MANDATORY: Reload Gap Classification** - If `## PRD Intake` exists in `{{build-state-file}}` and intake has completed, or `## PRD Specification Gaps` has an `Open — contract` row, load `inception/prd-gap-classification.md` before resuming **any** stage, Inception or Construction, and log the load in audit.md. The spine loads it when PRD Intake completes; a new session must load it again, as it does extension rules. For each `Open — contract` row whose issue has closed, or whose contract has a newer tag, offer the re-pin (*Where Resolution Happens*) before resuming, and log the check
 6. **MANDATORY: Load Previous Stage Artifacts** - Before resuming any stage, automatically read all relevant artifacts from previous stages:
    - **Reverse Engineering**: Load the as-built context (`inception/reverse-engineering.md`, *As-Built Context*). If code outside this initiative changed since its *Analyzed at*, offer the refresh (*Existing Artifacts*) before resuming, and log the check
    - **Requirements Analysis**: Read requirements.md, requirement-verification-questions.md

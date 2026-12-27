@@ -125,7 +125,7 @@ server's repository, and is raised there.
 ---
 ```
 
-**`[next-stage-name]`**: resolve it as the spine's *Resolving `[next-stage-name]`* says: from the stage list in `aidlc-state.md` and the enabled extensions' ordering rules. Never fixed text.
+**`[next-stage-name]`**: resolve it as the spine's *Resolving `[next-stage-name]`* says: from the stage list in `{{build-state-file}}` and the enabled extensions' ordering rules. Never fixed text.
 
 ### Step 8: Wait for Explicit Approval
 - Do not proceed until the user explicitly approves the NFR requirements
@@ -135,4 +135,4 @@ server's repository, and is raised there.
 ### Step 9: Record Approval and Update Progress
 - Log approval in audit.md with timestamp
 - Record the user's approval response with timestamp
-- Mark NFR Requirements stage complete in aidlc-state.md
+- Mark NFR Requirements stage complete in {{build-state-file}}

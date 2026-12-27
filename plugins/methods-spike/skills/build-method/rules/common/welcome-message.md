@@ -1,19 +1,19 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 <!-- The build method's rules derive in part from awslabs/aidlc-workflows (MIT-0): see the plugin's README, Third-party material. -->
 
-# AI-DLC Welcome Message
+# {{build-method-name}} Welcome Message
 
-**Purpose**: This file contains the user-facing welcome message that should be displayed ONCE at the start of any AI-DLC workflow.
+**Purpose**: This file contains the user-facing welcome message that should be displayed ONCE at the start of any {{build-method-name}} workflow.
 
 ---
 
-# 👋 Welcome to AI-DLC (AI-Driven Development Life Cycle)! 👋
+# 👋 Welcome to {{build-method-name}} (AI-Driven Development Life Cycle)! 👋
 
 I'll guide you through an adaptive software development workflow that intelligently tailors itself to your specific needs.
 
-## What is AI-DLC?
+## What is {{build-method-name}}?
 
-AI-DLC is a structured yet flexible software development process that adapts to your project's needs. Think of it as having an experienced software architect who:
+{{build-method-name}} is a structured yet flexible software development process that adapts to your project's needs. Think of it as having an experienced software architect who:
 
 - **Analyzes your requirements** and asks clarifying questions when needed
 - **Plans the optimal approach** based on complexity and risk
@@ -103,7 +103,7 @@ AI-DLC is a structured yet flexible software development process that adapts to 
 5. **We'll execute the plan** with checkpoints at each major stage
 6. **You'll get working code** with complete documentation and tests
 
-The AI-DLC process adapts to:
+The {{build-method-name}} process adapts to:
 - 📋 Your intent clarity and complexity
 - 🔍 Existing codebase state
 - 🎯 Scope and impact of changes

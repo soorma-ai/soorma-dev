@@ -167,7 +167,8 @@ One value in the base's `base.json`:
   configurable, and its reason is that "a team can provide an override to default".
 - **The real `base.json` must follow D8g**: `set-by` names only the organisation for each method's folder and
   state file.
-- **Every `{{` must begin a declared `{{name}}`**, or the build fails (RV18-Q2 A). `}}` alone is plain text.
+- **Every `{{` must begin a declared `{{name}}`**, or the build fails (RV18-Q2 A). `}}` alone is plain text. One
+  exception, from block S2u (N-2 A): in `{{{name}}`, the first brace is plain text.
   Today's rules have it in a few places.
 - **Nothing is left out of an entry** (RV18-Q3 A). A layer's needs `value` and `lock`. The base's needs
   `default`, `lock` and `set-by`, and may have `allowed`.

@@ -53,7 +53,7 @@ Analyze the project to determine appropriate testing strategy:
 
 ## Step 1a: Follow the README From a Fresh Clone (MANDATORY)
 
-This stage writes its instructions into `aidlc-docs/`, but a new developer starts
+This stage writes its instructions into `{{build-docs-folder}}/`, but a new developer starts
 from the repository's README. Every test can pass while the README's own steps fail.
 
 1. Clone the branch under test fresh, not the working tree, and follow the README's
@@ -354,7 +354,7 @@ of its failed runs has an established cause.
 - **Unverified**: [X]
 - **Status**: [Pass/Fail]
 
-### Open Obligations (from `aidlc-state.md`)
+### Open Obligations (from `{{build-state-file}}`)
 - **Deferred Questions targeting this initiative, still Open**: [X] — **must be 0**
 - **Deferred Questions targeting other initiatives**: [X] — listed, not blocking
 - **PRD Specification Gaps, Open** *(if a PRD is in play)*: [X] — **must be 0**, or each recorded as deliberately left unbuilt
@@ -371,7 +371,7 @@ Tests passing does not make an initiative complete while it still owes an answer
 |---|---|---|---|
 | [n — text from the brief] | [test or demonstration] | [Pass/Fail/Not run] | [test name, log, or recording] |
 
-AI-DLC never edits the brief. This table is what lets a human move it to `Done`,
+{{build-method-name}} never edits the brief. This table is what lets a human move it to `Done`,
 once every repository's session has reported its items.
 
 ### Additional Tests
@@ -393,7 +393,7 @@ once every repository's session has reported its items.
 
 ## Step 8: Update State Tracking
 
-Update `{INITIATIVE_ROOT}/aidlc-state.md`:
+Update `{INITIATIVE_ROOT}/{{build-state-file}}`:
 - Mark Build and Test stage as complete
 - Update current status
 

@@ -86,7 +86,7 @@ Map logical software components to actual infrastructure choices for deployment 
 ---
 ```
 
-**`[next-stage-name]`**: resolve it as the spine's *Resolving `[next-stage-name]`* says: from the stage list in `aidlc-state.md` and the enabled extensions' ordering rules. Never fixed text: when `qa-test-cases` or `pr-checkpoint` is enabled, the next stage is not Code Generation.
+**`[next-stage-name]`**: resolve it as the spine's *Resolving `[next-stage-name]`* says: from the stage list in `{{build-state-file}}` and the enabled extensions' ordering rules. Never fixed text: when `qa-test-cases` or `pr-checkpoint` is enabled, the next stage is not Code Generation.
 
 ### Step 8: Wait for Explicit Approval
 - Do not proceed until the user explicitly approves the infrastructure design
@@ -96,4 +96,4 @@ Map logical software components to actual infrastructure choices for deployment 
 ### Step 9: Record Approval and Update Progress
 - Log approval in audit.md with timestamp
 - Record the user's approval response with timestamp
-- Mark Infrastructure Design stage complete in aidlc-state.md
+- Mark Infrastructure Design stage complete in {{build-state-file}}

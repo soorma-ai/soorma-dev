@@ -12,7 +12,7 @@ Offer this extension when the initiative is **soorma.ai platform work** — code
 landing in a platform plane in `soorma-core` or `soorma-cloud`. The strongest
 signal is any PRD whose kind is `plane`, recorded by
 [prd-intake.md](../../inception/prd-intake.md) under `## PRD Intake` in
-`aidlc-state.md`.
+`{{build-state-file}}`.
 
 **Do NOT offer it** for a tenant's agentic system built *on* the platform
 (PRD kind `tenant-agentic-system`), or for work outside the platform planes. The

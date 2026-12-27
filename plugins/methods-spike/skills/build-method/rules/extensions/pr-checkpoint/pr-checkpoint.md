@@ -5,7 +5,7 @@
 
 ## Overview
 
-When enabled, this extension adds team collaboration review gates at three points in the AI-DLC workflow:
+When enabled, this extension adds team collaboration review gates at three points in the {{build-method-name}} workflow:
 
 1. **Inception PR Gate** — fires after all Inception stages complete (and after tickets are generated if the `tickets` extension is also enabled). Blocks Construction from starting until the team reviews and approves via a PR.
 2. **Construction Design PR Gate** — fires per unit of work, after all applicable design stages complete and before Code Generation begins. One gate per unit.
@@ -26,10 +26,10 @@ When enabled, this extension adds team collaboration review gates at three point
 
 ### Inception PR Gate
 Execute **only when ALL of the following are true**:
-- `pr-checkpoint` extension is listed as `Enabled` in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration`
+- `pr-checkpoint` extension is listed as `Enabled` in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration`
 - All applicable Inception stages are complete (Workspace Detection, Reverse Engineering if applicable, Requirements Analysis, Workflow Planning, Application Design if applicable, Units Generation)
-- If the `tickets` extension (or legacy `jira-tickets`) is also `Enabled`: `## Tickets` in `aidlc-state.md` records `Status: Complete`, or `Skipped` with a reason. Check that section, never a file path: the tickets may be issues on a tracker, with no file (see `tickets.md` Section 7, including its legacy read rule)
-- The Inception PR gate has not already been approved (no `APPROVED` entry in `## PR Checkpoint State` in `aidlc-state.md`)
+- If the `tickets` extension (or legacy `jira-tickets`) is also `Enabled`: `## Tickets` in `{{build-state-file}}` records `Status: Complete`, or `Skipped` with a reason. Check that section, never a file path: the tickets may be issues on a tracker, with no file (see `tickets.md` Section 7, including its legacy read rule)
+- The Inception PR gate has not already been approved (no `APPROVED` entry in `## PR Checkpoint State` in `{{build-state-file}}`)
 
 **Ordering**: Inception PR gate fires AFTER `tickets` generation (if enabled) and BEFORE any Construction stage.
 
@@ -38,7 +38,7 @@ Execute **only when ALL of the following are true**:
 - `pr-checkpoint` extension is `Enabled`
 - All applicable design stages for the unit are complete (Functional Design minimum; plus NFR Requirements, NFR Design, Infrastructure Design if executed for this unit)
 - Code Generation for this unit has NOT yet begun
-- The design gate for this unit has not already been approved (no `APPROVED` entry for `PENDING_DESIGN_PR_APPROVAL:{unit-name}` in `aidlc-state.md`)
+- The design gate for this unit has not already been approved (no `APPROVED` entry for `PENDING_DESIGN_PR_APPROVAL:{unit-name}` in `{{build-state-file}}`)
 
 ### Code PR (per unit)
 Execute **only when ALL of the following are true**:
@@ -60,7 +60,7 @@ Before generating any checkpoint instructions, verify a git repository exists.
 1. Inform the developer: "The PR Checkpoint extension requires a git repository. No git repository was detected in this workspace."
 2. Ask: "Would you like to initialize a git repository now with `git init`? Or skip this checkpoint and continue without a PR review gate?"
 3. If developer initializes git: re-run the prerequisite check and proceed
-4. If developer declines: record `SKIPPED_GIT_PENDING` status in `aidlc-state.md` under `## PR Checkpoint State` and continue to the next stage without blocking
+4. If developer declines: record `SKIPPED_GIT_PENDING` status in `{{build-state-file}}` under `## PR Checkpoint State` and continue to the next stage without blocking
 5. Do NOT block the workflow permanently if the developer chooses to skip
 
 **If git repository IS found**: proceed to Section 3.
@@ -118,7 +118,7 @@ The PR description must include the following sections. All artifact references 
 **Section: Scrum Master / Engineering Manager Review**
 - Unit of Work: `` `{resolved-path}/inception/application-design/unit-of-work.md` ``
 - Story Map: `` `{resolved-path}/inception/application-design/unit-of-work-story-map.md` ``
-- Tickets *(include only if `## Tickets` in `aidlc-state.md` records `Status: Complete`)*: for a markdown target, the file's path as `` `{resolved-path}/...` ``; for a tracker, the initiative ticket's reference and each unit ticket's reference, one line per unit
+- Tickets *(include only if `## Tickets` in `{{build-state-file}}` records `Status: Complete`)*: for a markdown target, the file's path as `` `{resolved-path}/...` ``; for a tracker, the initiative ticket's reference and each unit ticket's reference, one line per unit
 
 **Section: Engineering Team Review**
 - Requirements: `` `{resolved-path}/inception/requirements/requirements.md` ``
@@ -162,11 +162,11 @@ File structure:
 2. **Numbered git steps** (Section 4.3)
 3. **PR Title**: backtick-quoted copy-ready text — e.g., `` `feat(inception): {functional_area}/{feature} — inception phase complete` ``
 4. **PR Description**: full backtick-quoted markdown block (Section 4.2 content)
-5. **Loop-back note** (final line): *"Once your PR has been reviewed and approved by your team, return to your AI IDE and confirm approval to continue the AI-DLC workflow."*
+5. **Loop-back note** (final line): *"Once your PR has been reviewed and approved by your team, return to your AI IDE and confirm approval to continue the {{build-method-name}} workflow."*
 
 ### 4.5 Persist Inception PR State
 
-Write to `aidlc-state.md` under `## PR Checkpoint State`:
+Write to `{{build-state-file}}` under `## PR Checkpoint State`:
 
 ```markdown
 ### Inception PR Gate
@@ -200,7 +200,7 @@ Present the following blocking message. Do NOT proceed to Construction until the
 
 When the developer confirms PR approved:
 1. Ask for the PR's link. When the host's CLI is available, show its `closingIssuesReferences` under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. A non-empty result blocks the confirmation
-2. Update `aidlc-state.md` `## PR Checkpoint State` Inception entry:
+2. Update `{{build-state-file}}` `## PR Checkpoint State` Inception entry:
    - `Status`: `APPROVED`
    - `Approved`: `{ISO8601 timestamp}`
 3. **Ask the developer which unit of work to start** — do NOT automatically begin Construction:
@@ -276,9 +276,9 @@ Check the description under [content-validation.md](../../common/content-validat
 6. Share the PR with your engineering team for design review before code generation begins.
 ```
 
-**Why `git add {INITIATIVE_ROOT}/` and not just the unit folder**: By the time the Construction Design gate fires, several files outside the unit folder will have changed — `aidlc-state.md` (checkpoint state), `audit.md` (audit log), and potentially inception artifacts updated during construction (e.g. enriched test case specs). Staging the full initiative root ensures all related changes are committed together and nothing is left behind as unstaged noise.
+**Why `git add {INITIATIVE_ROOT}/` and not just the unit folder**: By the time the Construction Design gate fires, several files outside the unit folder will have changed — `{{build-state-file}}` (checkpoint state), `audit.md` (audit log), and potentially inception artifacts updated during construction (e.g. enriched test case specs). Staging the full initiative root ensures all related changes are committed together and nothing is left behind as unstaged noise.
 
-**Transient files are excluded automatically**: `aidlc-docs/.gitignore` excludes `working/` and the other session artifacts listed in [artifact-durability.md](../../common/artifact-durability.md), so `git add {INITIATIVE_ROOT}/` stages only durable artifacts. This is why the command stays a whole-directory add rather than an explicit file list — ignored paths are skipped silently, and the durable/transient boundary lives in one place instead of being restated at every staging site. The PR instructions file this stage writes is itself transient and will not appear in the changeset.
+**Transient files are excluded automatically**: `{{build-docs-folder}}/.gitignore` excludes `working/` and the other session artifacts listed in [artifact-durability.md](../../common/artifact-durability.md), so `git add {INITIATIVE_ROOT}/` stages only durable artifacts. This is why the command stays a whole-directory add rather than an explicit file list — ignored paths are skipped silently, and the durable/transient boundary lives in one place instead of being restated at every staging site. The PR instructions file this stage writes is itself transient and will not appear in the changeset.
 
 ### 5.5 Write Construction Design PR Instructions File
 
@@ -288,7 +288,7 @@ Same structure as Section 4.4 (context header, numbered steps, PR Title, PR Desc
 
 ### 5.6 Persist Construction Design PR State
 
-Write to `aidlc-state.md` under `## PR Checkpoint State`:
+Write to `{{build-state-file}}` under `## PR Checkpoint State`:
 
 ```markdown
 ### Construction Design PR Gate — {unit-name}
@@ -320,7 +320,7 @@ Write to `aidlc-state.md` under `## PR Checkpoint State`:
 
 When the developer confirms PR approved:
 1. Ask for the PR's link. When the host's CLI is available, show its `closingIssuesReferences` under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. A non-empty result blocks the confirmation
-2. Update `aidlc-state.md` `## PR Checkpoint State` entry for this unit:
+2. Update `{{build-state-file}}` `## PR Checkpoint State` entry for this unit:
    - `Status`: `APPROVED`
    - `Approved`: `{ISO8601 timestamp}`
 3. Proceed to Code Generation for `{unit-name}`
@@ -346,7 +346,7 @@ Merging is the developer's. The session never merges the code PR.
 
 ### 5A.4 Persist Code PR State
 
-Write to `aidlc-state.md` under `## PR Checkpoint State`:
+Write to `{{build-state-file}}` under `## PR Checkpoint State`:
 
 ```markdown
 ### Code PR — {unit-name}
@@ -364,7 +364,7 @@ Write to `aidlc-state.md` under `## PR Checkpoint State`:
 
 ## Section 6: Session Resumption — Pending State Detection
 
-On any new AI session start, after loading `aidlc-state.md`, check `## PR Checkpoint State` for any entry with `Status: PENDING`, and for any Code PR entry with `Status: OPEN` or `CHECKS_GREEN`.
+On any new AI session start, after loading `{{build-state-file}}`, check `## PR Checkpoint State` for any entry with `Status: PENDING`, and for any Code PR entry with `Status: OPEN` or `CHECKS_GREEN`.
 
 **If one or more PENDING entries are found**:
 
@@ -397,9 +397,9 @@ On any new AI session start, after loading `aidlc-state.md`, check `## PR Checkp
 
 ---
 
-## Section 7: aidlc-state.md PR Checkpoint State Schema
+## Section 7: {{build-state-file}} PR Checkpoint State Schema
 
-All checkpoint state entries are written under the `## PR Checkpoint State` section of `aidlc-state.md`.
+All checkpoint state entries are written under the `## PR Checkpoint State` section of `{{build-state-file}}`.
 
 ### Inception Gate Entry Format
 ```markdown

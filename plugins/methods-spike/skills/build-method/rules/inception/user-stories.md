@@ -243,7 +243,7 @@ If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 
 ## Step 17: Update Progress
 - [ ] Mark the completed step as [x] in the story generation plan
-- [ ] Update `{INITIATIVE_ROOT}/aidlc-state.md` current status
+- [ ] Update `{INITIATIVE_ROOT}/{{build-state-file}}` current status
 - [ ] Save all generated artifacts
 
 ## Step 18: Continue or Complete Generation
@@ -300,7 +300,7 @@ If the analysis in step 9 reveals ANY ambiguous answers, you MUST:
 - Mark the approval status clearly
 
 ## Step 23: Update Progress
-- Mark User Stories stage complete in `aidlc-state.md`
+- Mark User Stories stage complete in `{{build-state-file}}`
 - Update the "Current Status" section
 - Prepare for transition to next stage
 

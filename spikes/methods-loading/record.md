@@ -2135,3 +2135,85 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: any code, test or fixture change, including the real rules, tokens, anchors and make_fixtures.py (the plan only, this round); slice 3; building AS1 D; a link check; tools/ and .github/; the probes, their gate, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2u, recorded 2026-12-26T23:50:32Z
+
+````text
+D5 spike, round 30 (S2u): third round group 1, the tokens in the real rules, test-first; stop after group 1
+
+You are the working session for D5's spike. The third round's plan, names-and-fixtures.md, is written. This block answers its six open points and builds group 1 only. Stop after group 1 (RV10-Q6 A). This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-26)
+- soorma-dev HEAD = origin/dev = 471ba62e676e4564d07e5025d4c1c4e5e50abd3a. git status --short is empty. CI run 52024844609 succeeded on it. The commit changes 4 documents and no code.
+- Block S2t is in record.md word for word. The review compared it with the text as pasted, across your compaction.
+- The review read names-and-fixtures.md in full.
+- N-1 narrows OP6 A, and N-2 narrows RV18-Q2 A. The human decides both on the line below.
+- Under N-5 A, two lines keep the long form of the name: welcome-message.md line 10 ("Welcome to AI-DLC (AI-Driven Development Life Cycle)!") and terminology.md line 192. With another name, they read "Example Flow (AI-Driven Development Life Cycle)" until the final names. Accepted for the spike (the review's).
+- Your open points, as names-and-fixtures.md section 4 has them:
+  - N-1, "engineering AI-DLC": A = the two lines stay until slice 3's contract defines the value. B = they become tokens.
+  - N-2, a brace before a token: A = the assembler takes a single brace before a token as plain text, as one expression in assemble.py with new tests. B = the line's words change, and that file's hash is an exception to T-2 A.
+  - N-3, the skill's description: A = it no longer says "AI-DLC", and refers to the name the index gives. B = it stays as a second name.
+  - N-4, the organisation's assembled copy: A = not kept; the script assembles it. B = kept as plain files.
+  - N-5, other names: A = four stay, and the test lists their places. B = the branch prefix becomes a sixth value.
+  - N-6, the eight readings: A = all. B = some differ.
+
+HUMAN DECISION: N-1 A; N-2 A; N-3 A; N-4 A; N-5 A; N-6 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2t, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Record the answers in names-and-fixtures.md, citing S2u.
+   - Under N-1 A, say that it narrows OP6 A, and why.
+   - Under N-2 A, say that it narrows RV18-Q2 A to exactly one case.
+   - Under N-5 A, add the two long-form lines to the list of names that stay, with what an organisation's copy then says.
+3. Read group 1's cases through. Where the sources or this block are silent or contradictory on one, stop once with every open point, most critical first, each with options and your recommendation, before any code. Weigh each against RV20-Q3 A.
+4. Build group 1, test-first.
+   - Foreseen here, as names-and-fixtures.md section 5 lists them for group 1:
+     - the 35 rule files, tokens only, no other text;
+     - test_package_base.py, as T-2 A says;
+     - under N-2 A, one expression in assemble.py, with new tests in test_assembly.py. No existing test changes;
+     - the package's README.md, in *Where the rules come from*;
+     - the new list of hashes, and the written list of names that stay.
+   - The hashes at cef2911 come from git ls-tree, written into the test. The copy with other values is checked against the confirmed copy with the names replaced by the test itself, never by assemble.py.
+   - The N-2 A tests show that each of these is still refused, with its message: {{{{name}}, {{{ with no name after it, a brace before a malformed token such as {{{build-state-file}, and a brace before an undeclared token. The rest of RV18-Q2 A holds.
+   - Show each new test failing on 471ba62, on its own assertion, before the change that passes it.
+   - Break the new code and the tokens one piece at a time, as before, and report any break the tests miss.
+   - Any change to earlier code, tests or fixtures not foreseen here is a stop. That includes rebuild.py, cache.py, provenance.py, the hooks, SKILL.md, base.json, contract.md, the assembly fixtures, the frozen files, stage 1's tests and the probes.
+5. Run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - SHAs and CI run IDs, with their conclusions;
+   - each new test's failing assertion;
+   - the breaks you tried, and any the tests missed;
+   - each foreseen change to an earlier file, with what changed;
+   - the count of tokens by name and files touched;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 2, with your recommendations.
+   Don't start group 2.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - reading Claude Code's documentation under code.claude.com/docs, reading only (ST9 A), citing each page you rely on.
+  The tests use no network.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: groups 2 to 4 (the index, the head and SKILL.md, the anchors, the organisation's layer, make_fixtures.py); any text change to the rules beyond tokens; changes to rebuild.py, cache.py, provenance.py, the hooks, base.json and contract.md; changes to existing tests in test_assembly.py; the closed tests; slice 3; building AS1 D; a link check; tools/ and .github/; the probes, their gate, their judge and their tests; changes to the assets clone; soorma-aidlc; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

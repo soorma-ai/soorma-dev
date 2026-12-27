@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 <!-- The build method's rules derive in part from awslabs/aidlc-workflows (MIT-0): see the plugin's README, Third-party material. -->
 
-# AI-DLC Terminology Glossary
+# {{build-method-name}} Terminology Glossary
 
 ## Core Terminology
 
 ### Phase vs Stage
 
-**Phase**: One of the three high-level lifecycle phases in AI-DLC
+**Phase**: One of the three high-level lifecycle phases in {{build-method-name}}
 - 🔵 **INCEPTION PHASE** - Planning & Architecture (WHAT and WHY)
 - 🟢 **CONSTRUCTION PHASE** - Design, Implementation & Test (HOW)
 - 🟡 **OPERATIONS PHASE** - Deployment & Monitoring (future expansion)
@@ -184,12 +184,12 @@ Generated outputs from executing plans.
 
 ### State Files
 Files tracking workflow progress and status.
-- `aidlc-state.md`: Overall workflow state
+- `{{build-state-file}}`: Overall workflow state
 - `audit.md`: Complete audit trail of all interactions
 
 ## Common Abbreviations
 
-- **AI-DLC**: AI-Driven Development Life Cycle
+- **{{build-method-name}}**: AI-Driven Development Life Cycle
 - **NFR**: Non-Functional Requirements
 - **UOW**: Unit of Work
 - **API**: Application Programming Interface

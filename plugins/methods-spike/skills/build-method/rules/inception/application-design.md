@@ -144,6 +144,6 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 - Mark the approval status clearly
 
 ### 15. Update Progress
-- Mark Application Design stage complete in `{INITIATIVE_ROOT}/aidlc-state.md`
+- Mark Application Design stage complete in `{INITIATIVE_ROOT}/{{build-state-file}}`
 - Update the "Current Status" section
 - Prepare for transition to next stage

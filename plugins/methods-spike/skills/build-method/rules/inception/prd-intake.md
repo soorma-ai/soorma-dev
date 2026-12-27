@@ -26,7 +26,7 @@ A PRD states the **target**. It is identical whether the system is being built f
 scratch or refactored from what exists.
 
 A PRD deliberately contains **no technology selection**. Framework, language,
-datastore, deployment topology, and library choices are AI-DLC's to make. This
+datastore, deployment topology, and library choices are {{build-method-name}}'s to make. This
 boundary matters: it is what lets [prd-gap-classification.md](prd-gap-classification.md)
 decide which build-time questions flow back to the PRD and which do not.
 
@@ -43,8 +43,8 @@ A brief **specifies nothing**. It decides delivery scope only: *which* requireme
 land first, never *what* they say. Where a brief appears to conflict with a PRD, the
 PRD wins and the conflict is a defect in the brief.
 
-**AI-DLC never edits a brief.** Its status (Draft → Ready → In build → Done) is moved
-by a human. AI-DLC reads it, reports it, and at Build and Test reports which of this
+**{{build-method-name}} never edits a brief.** Its status (Draft → Ready → In build → Done) is moved
+by a human. {{build-method-name}} reads it, reports it, and at Build and Test reports which of this
 repository's *Proves* items pass so the human can move it.
 
 One slice that lands in several repositories runs as **one initiative per
@@ -75,7 +75,7 @@ code. In a multi-root workspace, scan every workspace root — not just
    slice of one PRD with no milestone — every step below still applies, minus the
    brief-specific parts
 5. **If nothing is found**: skip this stage entirely. Record
-   `PRD Intake: Not applicable — no PRD found` in `aidlc-state.md` and proceed with
+   `PRD Intake: Not applicable — no PRD found` in `{{build-state-file}}` and proceed with
    normal Requirements Analysis. This is the common case and is not an error
 
 ### 1.2 Pin and read the brief
@@ -119,7 +119,7 @@ B) Wait — the brief's scope should be reviewed and moved to Ready first
 [Answer]:
 ```
 
-Log the answer in `audit.md` and record it beside the brief in `aidlc-state.md`.
+Log the answer in `audit.md` and record it beside the brief in `{{build-state-file}}`.
 
 ### 1.3 Scope to the target repository
 
@@ -164,7 +164,7 @@ Log the answer in `audit.md` and record it beside the brief in `aidlc-state.md`.
 <!-- soorma:end id=intake-build-sequence -->
 3. **On a mismatch**: report it and ask which governs. Record the answer. Do not
    resolve it silently
-4. Record the milestone in `aidlc-state.md` under `## Project Information`. With no
+4. Record the milestone in `{{build-state-file}}` under `## Project Information`. With no
    brief, record `none (no slice brief)`
 
 ### 1.5 PRD keys and qualified IDs
@@ -176,7 +176,7 @@ Every PRD therefore gets a **key**:
 - otherwise, and always when there is no brief, the PRD's initiative name
 
 <!-- soorma:begin id=intake-qualified-ids kind=convention -->
-**Every PRD-scoped ID AI-DLC writes is qualified by its key**: requirements
+**Every PRD-scoped ID {{build-method-name}} writes is qualified by its key**: requirements
 (`PF FR-016`), sections (`ID §4`), open questions (`PF OQ-3`), and risks (`PF R-2`).
 This applies even with a single PRD, so a second can be added later without making
 earlier artifacts ambiguous. IDs that are global across PRDs stay unqualified:
@@ -303,7 +303,7 @@ C) I have the approved version elsewhere — let me point you at a tag or commit
 
 Run these when the entry point lists more than one PRD, or a PRD's header names an
 upstream PRD. They report and ask; neither halts. Record each result in the coverage
-map, and each answer in `audit.md` and beside the PRD in `aidlc-state.md`.
+map, and each answer in `audit.md` and beside the PRD in `{{build-state-file}}`.
 
 <!-- soorma:begin id=intake-upstream-example kind=history -->
 **Upstream consistency.** A PRD may name an upstream PRD at a tag (for example
@@ -311,7 +311,7 @@ map, and each answer in `audit.md` and beside the PRD in `aidlc-state.md`.
 brief draws on that upstream PRD at a different tag, the two were approved against
 different versions of each other. That is often harmless — an additive amendment to
 the upstream PRD does not require re-tagging the downstream one — but it is not
-AI-DLC's to judge:
+{{build-method-name}}'s to judge:
 <!-- soorma:end id=intake-upstream-example -->
 
 ```markdown
@@ -356,7 +356,7 @@ profiles. Do not assume one shape.
 <!-- soorma:end id=intake-kind-signals -->
 
 <!-- soorma:begin id=intake-kind-effects kind=architecture -->
-3. Record each PRD's kind in `aidlc-state.md`. Downstream stages key on it:
+3. Record each PRD's kind in `{{build-state-file}}`. Downstream stages key on it:
    - any PRD of kind `plane` → the platform invariants extension is offered at
      Requirements Analysis
    - the unit shape at Units Generation follows **what this repository builds** (1.3,
@@ -389,7 +389,7 @@ For a `plane` PRD these are typically:
 
 When the entry point is a brief, register only the sections bearing on this
 repository's requirements. Record the key-qualified section references under that
-PRD's entry in `aidlc-state.md` (Step 8), so the per-unit L1 Domain Coverage Gate
+PRD's entry in `{{build-state-file}}` (Step 8), so the per-unit L1 Domain Coverage Gate
 picks them up without rediscovering them.
 
 **These are constraints, not suggestions.** An L1 requirement sourced from an
@@ -470,7 +470,7 @@ For each Inception stage, decide what the PRDs together already settle. Create
 | Decision | Source | Why it must not be re-derived |
 |---|---|---|
 
-## Handed to AI-DLC
+## Handed to {{build-method-name}}
 
 Decisions the PRDs explicitly leave to technical design, each with the constraints
 the PRD still places on it.
@@ -484,7 +484,7 @@ the PRD still places on it.
 | ID | Question | Deferred To |
 |---|---|---|
 
-## Open Risks (owned elsewhere — context, not AI-DLC's to resolve)
+## Open Risks (owned elsewhere — context, not {{build-method-name}}'s to resolve)
 
 | ID | Risk | Class | Owner | If the build touches it |
 |---|---|---|---|---|
@@ -540,22 +540,22 @@ plane-analysis). For each entry:
 | PRD status | Deferred to | Action |
 |---|---|---|
 | `Answered` | — | Nothing to import — it is settled, and the PRD carries the decision |
-| `Deferred` | `engineering AI-DLC` | **Import.** Add to `## Deferred Questions` in `aidlc-state.md` with its PRD ID qualified by key (`PF OQ-7`), deferred to the stage or unit that must answer it |
-| `Deferred` | a later layer or another initiative | Not AI-DLC's. Record in the coverage map as context only |
+| `Deferred` | `engineering AI-DLC` | **Import.** Add to `## Deferred Questions` in `{{build-state-file}}` with its PRD ID qualified by key (`PF OQ-7`), deferred to the stage or unit that must answer it |
+| `Deferred` | a later layer or another initiative | Not {{build-method-name}}'s. Record in the coverage map as context only |
 | `Awaiting Answer` | — | **Anomaly — halt and ask.** An unanswered question blocks the PRD's own approval gate, so an `Approved` PRD should contain none. Do not answer it yourself |
 <!-- soorma:end id=intake-open-questions -->
 
 <!-- soorma:begin id=intake-status-shared kind=convention -->
 The status values are shared with `soorma-prd` deliberately — see
 `common/question-format-guide.md`. A question imported here behaves exactly like
-one AI-DLC deferred itself.
+one {{build-method-name}} deferred itself.
 <!-- soorma:end id=intake-status-shared -->
 
 ### 2. Decisions left to technical design
 
 Search the PRD body for values and choices it defers — phrases like *"fixed in
 technical design"*, *"value set in technical design"*, or an NFR stated as a class
-with no number. For each, add a row to **Handed to AI-DLC** in the coverage map with
+with no number. For each, add a row to **Handed to {{build-method-name}}** in the coverage map with
 the constraints the PRD still imposes.
 
 <!-- soorma:begin id=intake-technical-design-example kind=history -->
@@ -576,7 +576,7 @@ Read the PRD's open questions and risks section. Every risk still `Open` goes in
 **Open Risks** in the coverage map, with its key-qualified ID, owner and class
 preserved.
 
-These are **not AI-DLC's to resolve** — they belong to another PRD. They are recorded
+These are **not {{build-method-name}}'s to resolve** — they belong to another PRD. They are recorded
 because a build can collide with one. If a unit's work depends on an open risk
 resolving one way, that is a specification gap: route it through
 [prd-gap-classification.md](prd-gap-classification.md), citing the risk ID. Never
@@ -725,7 +725,7 @@ with the complete raw input.
 
 ## Step 8: Record State
 
-Add to `## Project Information` in `{INITIATIVE_ROOT}/aidlc-state.md`:
+Add to `## Project Information` in `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 ```markdown
 - **Milestone**: {milestone, from the slice brief | none (no slice brief)}

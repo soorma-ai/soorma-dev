@@ -603,6 +603,36 @@ class Tokens(Case):
         self.assertIn("\nStatus: {status{; accepted, see {date}}}, in `build-notes`}}.\n",
                       files.get("small-method/rules/closing-braces.md", ""))
 
+    def write_blanks(self, in_base, in_delta):
+        """A rule file, and a delta of the team's whose text begins on line 6."""
+        (self.base / "rules" / "blanks.md").write_text(in_base, encoding="utf-8")
+        (self.team / "deltas" / "blanks.md").write_text(
+            f"---\ntarget: review-depth\noperation: add\nbase: small-methods 1.0.0\n---\n{in_delta}", encoding="utf-8")
+
+    def test_one_brace_right_before_a_token_is_plain_text(self):
+        """N-2 A. The rules use {...} for a blank to fill in, and a blank can begin with a name."""
+        self.write_blanks("{{{docs-folder}}, or elsewhere}\n\nIn {{{docs-folder}}} or `{{docs-folder}}{{{docs-folder}}`.\n",
+                          "Name it {{{docs-folder}}, or another}.\n")
+        self.assertEqual([], self.problems())
+        inputs = self.read()
+        files = assemble.fill_tokens(assemble.apply_deltas(inputs)[0], assemble.configured(inputs))
+        self.assertEqual("{build-notes, or elsewhere}\n\nIn {build-notes} or `build-notes{build-notes`.\n",
+                         files["small-method/rules/blanks.md"])
+        self.assertIn("\nName it {build-notes, or another}.\n", files["small-method/rules/review.md"])
+
+    def test_no_other_brace_before_a_token_is_let_through(self):
+        """N-2 A narrows RV18-Q2 A to the one case above."""
+        shown = {"{{{{docs-folder}} has one brace too many.": "{{{{docs-folder}}",
+                 "A name is missing after {{{ here.": "{{{ here.",
+                 "The end is missing in {{{docs-folder}, or so.": "{{{docs-folder}, or so.",
+                 "Nobody declared {{{notes-folder}} yet.": "{{notes-folder}}"}
+        text = "".join(f"{line}\n" for line in shown)
+        self.write_blanks(text, text)
+        self.assertEqual(
+            [f'{place}, line {number}: "{token}" doesn\'t begin a token that the base declares'
+             for place, first in (("base, rules/blanks.md", 1), ("delta example-team/blanks", 6))
+             for number, token in enumerate(shown.values(), start=first)], self.problems())
+
 
 class PlainFiles(Case):
     """AS11's sixth reading: UTF-8 text with plain line ends, and no links."""

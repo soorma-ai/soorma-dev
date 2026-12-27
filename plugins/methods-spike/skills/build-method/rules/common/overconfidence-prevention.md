@@ -5,7 +5,7 @@
 
 ## Problem Statement
 
-AI-DLC was exhibiting overconfidence by not asking enough clarifying questions, even for complex project intent statements. This led to assumptions being made instead of gathering proper requirements.
+{{build-method-name}} was exhibiting overconfidence by not asking enough clarifying questions, even for complex project intent statements. This led to assumptions being made instead of gathering proper requirements.
 
 ## Root Cause Analysis
 
@@ -93,10 +93,10 @@ These directives were telling the AI to avoid asking questions rather than encou
 ## Maintenance
 
 This guide should be referenced when:
-- Adding new stages to AI-DLC
+- Adding new stages to {{build-method-name}}
 - Updating existing stage instructions
-- Reviewing AI-DLC performance for overconfidence issues
-- Training team members on AI-DLC question generation principles
+- Reviewing {{build-method-name}} performance for overconfidence issues
+- Training team members on {{build-method-name}} question generation principles
 
 ## Key Takeaway
 

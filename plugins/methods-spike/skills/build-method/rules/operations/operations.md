@@ -19,4 +19,4 @@ The Operations phase will eventually include:
 ## Current State
 
 All build and test activities have been moved to the CONSTRUCTION phase.
-The AI-DLC workflow currently ends after the Build and Test phase in CONSTRUCTION.
+The {{build-method-name}} workflow currently ends after the Build and Test phase in CONSTRUCTION.

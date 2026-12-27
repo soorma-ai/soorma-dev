@@ -3,7 +3,7 @@
 
 # Adaptive Depth
 
-**Purpose**: Explain how AI-DLC adapts detail level to problem complexity
+**Purpose**: Explain how {{build-method-name}} adapts detail level to problem complexity
 
 ## Core Principle
 

@@ -354,10 +354,10 @@ flowchart TD
 
 ## Step 8: Initialize State Tracking
 
-Update `{INITIATIVE_ROOT}/aidlc-state.md`:
+Update `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 ```markdown
-# AI-DLC State Tracking
+# {{build-method-name}} State Tracking
 
 ## Project Information
 - **Project Type**: [Greenfield/Brownfield]

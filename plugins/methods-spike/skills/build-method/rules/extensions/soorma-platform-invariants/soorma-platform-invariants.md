@@ -21,7 +21,7 @@ presenting the stage completion message.
 The canonical statements live in `soorma-prd` at
 `references/platform/invariants.md`. **Read them from there, pinned to the same
 tag as the PRD** — the `Built against` value under that PRD's entry in
-`## PRD Intake` in `aidlc-state.md`:
+`## PRD Intake` in `{{build-state-file}}`:
 
 ```
 git -C {soorma-prd root} show {tag}:references/platform/invariants.md
@@ -306,7 +306,7 @@ is precisely where technology is selected; making those choices here is correct,
 not a violation. Record it as N/A in every matrix with this rationale.
 
 It still has one consequence for Construction: it is why a technology question
-that arises mid-build is AI-DLC's to decide rather than a specification gap. See
+that arises mid-build is {{build-method-name}}'s to decide rather than a specification gap. See
 [prd-gap-classification.md](../../inception/prd-gap-classification.md).
 
 ---

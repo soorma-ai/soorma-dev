@@ -29,10 +29,10 @@ This stage generates code for each unit of work through two integrated parts:
 - [ ] Validate no unresolved `Missing` rows exist in L1 coverage before planning or generation
 
 ## Step 2: Create Detailed Unit Code Generation Plan
-- [ ] Read workspace root and project type from `{INITIATIVE_ROOT}/aidlc-state.md`
+- [ ] Read workspace root and project type from `{INITIATIVE_ROOT}/{{build-state-file}}`
 - [ ] Determine code location (see Critical Rules for structure patterns)
 - [ ] **Brownfield only**: Find the existing files to modify from the as-built context (Full: reverse engineering code-structure.md; Baseline and delta: the sources' code summaries and the delta; Not needed: the files read in full)
-- [ ] Document exact paths (never aidlc-docs/)
+- [ ] Document exact paths (never {{build-docs-folder}}/)
 - [ ] Create explicit steps for unit generation:
   - Project Structure Setup (greenfield only)
   - Business Logic Generation
@@ -100,7 +100,7 @@ This stage generates code for each unit of work through two integrated parts:
 - [ ] Mark the approval status clearly
 
 ## Step 9: Update Progress
-- [ ] Mark Code Planning complete in `aidlc-state.md`
+- [ ] Mark Code Planning complete in `{{build-state-file}}`
 - [ ] Update the "Current Status" section
 - [ ] Prepare for transition to Code Generation
 
@@ -114,7 +114,7 @@ This stage generates code for each unit of work through two integrated parts:
 - [ ] Load the context for that step (unit, dependencies, stories)
 
 ## Step 11: Execute Current Step
-- [ ] Verify target directory from plan (never aidlc-docs/)
+- [ ] Verify target directory from plan (never {{build-docs-folder}}/)
 - [ ] **Brownfield only**: Check if target file exists
 - [ ] Generate exactly what the current step describes:
   - **If file exists**: Modify it in-place (never create `ClassName_modified.java`, `ClassName_new.java`, etc.)
@@ -130,7 +130,7 @@ This stage generates code for each unit of work through two integrated parts:
 ## Step 12: Update Progress
 - [ ] Mark the completed step as [x] in the unit code generation plan
 - [ ] Mark associated unit stories as [x] when their generation is finished
-- [ ] Update `{INITIATIVE_ROOT}/aidlc-state.md` current status
+- [ ] Update `{INITIATIVE_ROOT}/{{build-state-file}}` current status
 - [ ] **Brownfield only**: Verify no duplicate files created (e.g., no `ClassName_modified.java` alongside `ClassName.java`)
 - [ ] Update L1 coverage status rows to `Implemented` and `Verified` as each mapped row is completed
 - [ ] Save all generated artifacts
@@ -184,7 +184,7 @@ This stage generates code for each unit of work through two integrated parts:
 ---
 ```
 
-**`[next-stage-name]`**: "the next unit, `{unit-name}`", or "Build and Test" only when no unit remains, resolved from the stage list in `aidlc-state.md` (see the spine's *Resolving `[next-stage-name]`*). Where more than one unit could be next, name each.
+**`[next-stage-name]`**: "the next unit, `{unit-name}`", or "Build and Test" only when no unit remains, resolved from the stage list in `{{build-state-file}}` (see the spine's *Resolving `[next-stage-name]`*). Where more than one unit could be next, name each.
 
 ## Step 15: Wait for Explicit Approval
 - Do not proceed until the user explicitly approves the generated code
@@ -194,16 +194,16 @@ This stage generates code for each unit of work through two integrated parts:
 ## Step 16: Record Approval and Update Progress
 - Log approval in audit.md with timestamp
 - Record the user's approval response with timestamp
-- Mark Code Generation stage as complete for this unit in aidlc-state.md
+- Mark Code Generation stage as complete for this unit in {{build-state-file}}
 
 ---
 
 ## Critical Rules
 
 ### Code Location Rules
-- **Application code**: Workspace root only (NEVER aidlc-docs/)
+- **Application code**: Workspace root only (NEVER {{build-docs-folder}}/)
 - **Documentation**: {INITIATIVE_ROOT}/ only (markdown summaries)
-- **Read workspace root** from aidlc-state.md before generating code
+- **Read workspace root** from {{build-state-file}} before generating code
 
 **Structure patterns by project type**:
 - **Brownfield**: Use existing structure (e.g., `src/main/java/`, `lib/`, `pkg/`)

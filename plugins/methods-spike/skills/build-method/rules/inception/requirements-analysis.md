@@ -17,7 +17,7 @@
 
 ### Step 0: Load PRD Context (if a PRD is in play)
 
-Check `{INITIATIVE_ROOT}/aidlc-state.md` for a `## PRD Intake` section.
+Check `{INITIATIVE_ROOT}/{{build-state-file}}` for a `## PRD Intake` section.
 
 **If present** — [prd-intake.md](prd-intake.md) has already run and its decisions
 are authoritative:
@@ -129,7 +129,7 @@ Analyze whatever the user has provided:
 **MANDATORY**: Scan all loaded `*.opt-in.md` files (loaded at workflow start from `extensions/` subdirectories) for an `## Opt-In Prompt` section. For each extension that declares one, include that question in the clarifying questions file created in Step 6.
 
 After receiving answers:
-1. Record each extension's enablement status in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration`:
+1. Record each extension's enablement status in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration`:
 
 ```markdown
 ## Extension Configuration
@@ -171,7 +171,7 @@ Present the question file to the user and STOP.
 
 ### Step 8: Update State Tracking
 
-Update `{INITIATIVE_ROOT}/aidlc-state.md`:
+Update `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 ```markdown
 ## Stage Progress
@@ -221,4 +221,4 @@ Update `{INITIATIVE_ROOT}/aidlc-state.md`:
 
    - Wait for explicit user approval before proceeding
    - Record approval response with timestamp
-   - Update Requirements Analysis stage complete in aidlc-state.md
+   - Update Requirements Analysis stage complete in {{build-state-file}}

@@ -4,7 +4,7 @@
 # Baseline Security Rules
 
 ## Overview
-These security rules are MANDATORY cross-cutting constraints that apply across all AI-DLC phases. They are not optional guidance — they are hard constraints that stages MUST enforce when generating questions, producing design artifacts, generating code, and presenting completion messages.
+These security rules are MANDATORY cross-cutting constraints that apply across all {{build-method-name}} phases. They are not optional guidance — they are hard constraints that stages MUST enforce when generating questions, producing design artifacts, generating code, and presenting completion messages.
 
 **Enforcement**: At each applicable stage, the model MUST verify compliance with these rules before presenting the stage completion message to the user.
 
@@ -25,12 +25,12 @@ All rules in this document are **blocking** by default. If any rule's verificati
 Some clauses can be met only by a hosted deployment. Each is tagged *(hosted)* in the
 rules below, in both the rule's clause list and its Verification list. The deployment
 context is set at opt-in and recorded in the `Notes` column of the `security-baseline`
-row under *Extension Configuration* in `aidlc-state.md`: `hosted` or `local-only`.
+row under *Extension Configuration* in `{{build-state-file}}`: `hosted` or `local-only`.
 
 - **`hosted`**: a tagged clause is enforced like any other
 - **`local-only`** (no hosted deployment in this milestone): a tagged clause is **N/A for
   the milestone, carried**. Every tagged clause is listed once, at opt-in, under
-  `## Carried Security Obligations` in `aidlc-state.md`. It is reported at Build and
+  `## Carried Security Obligations` in `{{build-state-file}}`. It is reported at Build and
   Test and owed by the first hosted deployment, and it is not re-argued at each stage
 
 Untagged clauses stay blocking in both contexts.
@@ -328,7 +328,7 @@ Verification items in this document are plain bullet points describing complianc
 
 ## Enforcement Integration
 
-These rules are cross-cutting constraints that apply to every AI-DLC stage. At each stage:
+These rules are cross-cutting constraints that apply to every {{build-method-name}} stage. At each stage:
 - Evaluate all SECURITY rule verification criteria against the artifacts produced
 - Include a "Security Compliance" section in the stage completion summary, per clause, with the four outcomes in *Compliance Outcomes* (see *Per-Clause Compliance*)
 - Under `local-only`, a *(hosted)* clause is reported as N/A for the milestone, carried, by reference to `## Carried Security Obligations`; it is not re-decided at the stage

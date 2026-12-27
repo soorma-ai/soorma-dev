@@ -39,7 +39,7 @@ This stage decomposes the system into manageable units of work through two integ
 
 ## Step 2.4: Assign Intake Gaps to Units (CONDITIONAL — gaps raised at intake)
 
-**Execute IF**: `## PRD Specification Gaps` in `aidlc-state.md` has rows whose unit is
+**Execute IF**: `## PRD Specification Gaps` in `{{build-state-file}}` has rows whose unit is
 `(pre-unit)`.
 
 Specification gaps found at PRD Intake or later in Inception (`GAP-INT-{nnn}`) were
@@ -51,7 +51,7 @@ register. The entry stays in the intake file. List each unit's inherited gaps in
 <!-- soorma:begin id=units-shape-platform-condition kind=architecture -->
 ## Step 2.5: Unit Shape — What This Repository Builds (CONDITIONAL — PRD-backed or platform work)
 
-**Execute IF**: `## PRD Intake` exists in `aidlc-state.md`, or the user confirms the
+**Execute IF**: `## PRD Intake` exists in `{{build-state-file}}`, or the user confirms the
 initiative is soorma.ai platform work.
 <!-- soorma:end id=units-shape-platform-condition -->
 
@@ -272,7 +272,7 @@ If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 - Include complete approval prompt text
 
 ## Step 11: Update Progress
-- Mark Units Planning complete in aidlc-state.md
+- Mark Units Planning complete in {{build-state-file}}
 - Update the "Current Status" section
 - Prepare for transition to Units Generation
 
@@ -293,7 +293,7 @@ If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 
 ## Step 14: Update Progress
 - [ ] Mark the completed step as [x] in the unit of work plan
-- [ ] Update `{INITIATIVE_ROOT}/aidlc-state.md` current status
+- [ ] Update `{INITIATIVE_ROOT}/{{build-state-file}}` current status
 - [ ] Save all generated artifacts
 
 ## Step 15: Continue or Complete
@@ -330,7 +330,7 @@ If the analysis in step 7 reveals ANY ambiguous answers, you MUST:
 - Mark the approval status clearly
 
 ## Step 19: Update Progress
-- Mark Units Generation stage complete in `{INITIATIVE_ROOT}/aidlc-state.md`
+- Mark Units Generation stage complete in `{INITIATIVE_ROOT}/{{build-state-file}}`
 - Update the "Current Status" section
 - Prepare for transition to CONSTRUCTION PHASE
 

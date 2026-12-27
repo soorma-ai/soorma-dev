@@ -91,6 +91,9 @@ The text is unchanged except for these edits:
 | `rules/extensions/tickets/tickets.md` | An example home path is now `<home>/...` |
 | `rules/extensions/tickets/tickets.md`, `rules/inception/prd-intake.md`, `rules/inception/reverse-engineering.md` | Line breaks moved, so that no inline code span is split across two lines (four places) |
 | Every rule file | Two comment lines on top (licence, third-party source), and the anchors below |
+| 35 of the 39 rule files | The method's name, its folder and its state file are tokens: `{{build-method-name}}`, `{{build-docs-folder}}` and `{{build-state-file}}`. A copy has an organisation's values there, or the defaults in [`base.json`](base.json): `AI-DLC`, `aidlc-docs` and `aidlc-state.md` |
+
+**When you edit the rules**, write the token, never the name or path itself. The tests fail otherwise.
 
 Some rules mention files of the source repository that aren't here, such as
 `docs/artifacts-overview.md`.

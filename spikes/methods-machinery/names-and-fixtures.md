@@ -7,8 +7,8 @@ today's values written in. This round puts tokens there, gives the same values t
 repositories that slice 3's runs need. It is judged by criterion 8 of *Assembly* and by check 8 of
 [the plan](plan.md), section 5.
 
-**Status**: planned, not built. T-1 to T-5 are decided ([the record](../methods-loading/record.md), block S2t). The
-points in section 4 are open.
+**Status**: section 4 is decided, in blocks S2t and S2u ([the record](../methods-loading/record.md)). Group 1 is
+built. Groups 2 to 4 aren't.
 
 **What it rests on**: [assembly.md](assembly.md) for tokens and anchors, and [session-start.md](session-start.md) for
 the check at a session's start. Among the decisions, D8g has the names and paths, D8l and D8p the stop on a missing
@@ -45,7 +45,7 @@ choice, so they are apart and can be reviewed differently.
 
 | Tried | Result |
 |---|---|
-| Tokens in all 252 places, with the answer to N-2 that is recommended | The copy with no layer has all 39 rule files as they are today |
+| Tokens in all 252 places, with N-2 A | The copy with no layer has all 39 rule files as they are today |
 | Other values for all three | Every file equals today's text with the names replaced |
 | Three anchors, and a layer with one delta of each kind | It builds, and each delta stands in its place |
 | Every closed test, on the tokens and two of the anchors | One fails: the one that T-2 names |
@@ -91,8 +91,8 @@ tested, and the rest is documented.
 |---|---|---|
 | Somebody writes "AI-DLC" or `aidlc-docs` into a rule again | Yes, easily | The test with other values fails and names the file |
 | A token is misspelled, or the wrong one is used | Yes | A misspelled one is refused by assembly, as today. A wrong one fails the hash test |
-| A brace stands right before a token, as in `{{{build-state-file}}` | Yes: the rules use `{...}` for blanks to fill in, and one line has this today | N-2 |
-| "AI-DLC" is a value in somebody else's file, not the method's name | Yes: two lines today | N-1 |
+| A brace stands right before a token, as in `{{{build-state-file}}` | Yes: the rules use `{...}` for blanks to fill in, and one line has this | The brace is plain text (N-2 A). Two braces, or one before anything but a declared token, are refused |
+| "AI-DLC" is a value in somebody else's file, not the method's name | Yes: two lines today | They stay as they are (N-1 A) |
 | A copy whose base doesn't declare a value | Yes: the tests' small base is one | The index gives the default name, and leaves out the line for a folder or state file that the copy doesn't give |
 | No copy is named, or the copy is refused | Yes | The index gives the name in the copy's `copy.json` if it can be read there, and the default in the plugin's `base.json` if not. It gives no folder and no state file |
 | `copy.json` was edited while the base is missing and the stop is relaxed | Hardly | Not detected: the plan's limit of check 8, case 4. A value that isn't one line of text isn't printed |
@@ -123,7 +123,7 @@ is loud, not silent: the methods are refused.
 | The copy as a plugin (check 7) | The script has the assembled copy in a folder, and can add the wrapper |
 | The fixtures' move into the MVP (D8m) | One setting in the script says where the plain files are |
 
-## 4. What is decided, and what is open
+## 4. What is decided
 
 **Decided in block S2t**: T-1 to T-5, all **A**. The table keeps the options, as they were put to the human.
 
@@ -135,7 +135,8 @@ is loud, not silent: the methods are refused.
 | T-4 | What does `make_fixtures.py` make now? | **A**: the base at two versions, the organisation and the code repository. Slice 3 adds the PRDs and briefs. **B**: everything |
 | T-5 | In a session started in the home folder with no good copy, recursive commands are refused. Does that stay? | **A**: yes, and it is looked at again with the gate before the first release (RV9-Q4). **B**: it is narrowed now |
 
-**Open**, most critical first:
+**Decided in block S2u**: N-1 to N-6, all **A**. The table keeps the options and the working session's recommendations,
+as they were put to the human.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
@@ -145,6 +146,25 @@ is loud, not silent: the methods are refused.
 | N-4 | **Is the organisation's assembled copy kept in this repository?** | **A**: no. The script assembles it from the package and the layer. **B**: yes, as plain files, like the small base's expected copies | **A**. B keeps about 40 rule files twice, and every rule change must be made in both. Assembly itself is already tested against copies written by hand |
 | N-5 | **Which other names stay as they are?** Criterion 8 forbids a name "that should have been a token", and no source lists them | **A**: four stay, and the test lists their places: the branch prefix `aidlc/` (`pr-checkpoint.md`), the words "AI-Driven Development Life Cycle", the repository `soorma-aidlc` with its folder `.aidlc-rule-details`, and `awslabs/aidlc-workflows`. **B**: the branch prefix becomes a sixth value | **A**. D8g names only the name, the folder and the state file. The next two go with the split or the final names, and the last is a third party's. A value for the prefix can be added later without changing a layer |
 | N-6 | **Are the smaller readings below right?** | **A**: all of them. **B**: some differ | **A** |
+
+What the answers change:
+- **N-1 A narrows OP6 A**, which has every use of the name become a token. In these two lines the name is a value that
+  another team's PRD holds. A copy that looked for its own team's name there would miss the question without saying so.
+  Slice 3's contract defines the value.
+- **N-2 A narrows RV18-Q2 A in exactly one case**: a single `{` right before a well-formed token is plain text. These are
+  still refused, each with its message: two braces before a token, `{{{` with no name after it, a brace before a
+  malformed token such as `{{{build-state-file}`, and an undeclared token, with or without the brace.
+- **N-5 A leaves these names** in every copy. `test_package_base.py` lists each with its files and how often it is there:
+
+| Name that stays | Where | What a copy with the name "Example Flow" says |
+|---|---|---|
+| "AI-Driven Development Life Cycle", the long form | `welcome-message.md`, line 10 | "Welcome to Example Flow (AI-Driven Development Life Cycle)!" |
+| The same | `terminology.md`, line 192 | "**Example Flow**: AI-Driven Development Life Cycle" |
+| The branch prefix `aidlc/` | `pr-checkpoint.md`, two lines | The same as today |
+| The repository `soorma-aidlc`, and its folder `.aidlc-rule-details` | `workflow.md`, `workspace-detection.md` and `artifact-durability.md` | The same as today |
+| `awslabs/aidlc-workflows` | The second line of every rule file | The same as today |
+
+The long form no longer fits another name. That is accepted for the spike, until the final names (the review's, S2u).
 
 The readings in N-6:
 1. **The package stays at version 0.1.0, and `copy.json` at format 1.** Nothing is released, and the same inputs give the

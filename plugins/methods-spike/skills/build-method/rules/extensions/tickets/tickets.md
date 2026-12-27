@@ -6,7 +6,7 @@
 ## Overview
 
 When enabled, this extension generates tickets at the end of the Inception phase, for
-whatever tracker the team uses. It produces two kinds of ticket, named after AI-DLC's
+whatever tracker the team uses. It produces two kinds of ticket, named after {{build-method-name}}'s
 own artifacts:
 
 - one **initiative ticket** per initiative
@@ -18,19 +18,19 @@ required during generation.
 <!-- soorma:begin id=tickets-unit-shapes kind=architecture -->
 **A unit of work is never called a story.** A unit is a technical decomposition: a
 plane face, a contract, or a harness (`units-generation.md` Step 2.5). A user story is a
-slice of user-visible value, and AI-DLC's User Stories stage already uses the word. The
+slice of user-visible value, and {{build-method-name}}'s User Stories stage already uses the word. The
 two map many-to-many through `unit-of-work-story-map.md`, so each unit ticket says which
 user stories it serves (Section 3).
 <!-- soorma:end id=tickets-unit-shapes -->
 
 **Output target**: chosen at opt-in, and recorded in the `Notes` column of this
-extension's row under *Extension Configuration* in `aidlc-state.md`:
+extension's row under *Extension Configuration* in `{{build-state-file}}`:
 
 - **Markdown file**: `{INITIATIVE_ROOT}/inception/tickets/tickets.md`
 - **Issues on a tracker**: a named tracker and location, such as GitHub issues on a
   repository or a JIRA project, with the team's issue type for each ticket kind
 
-Either way, completion is recorded under `## Tickets` in `aidlc-state.md` (Section 7).
+Either way, completion is recorded under `## Tickets` in `{{build-state-file}}` (Section 7).
 Other extensions read that section, never the output's path.
 
 **Legacy name**: an entry named `jira-tickets` under *Extension Configuration* is read
@@ -44,13 +44,13 @@ as `tickets`.
 
 Execute ticket generation **only when ALL of the following are true**:
 
-- `tickets` (or legacy `jira-tickets`) is listed as `Enabled` in `{INITIATIVE_ROOT}/aidlc-state.md` under `## Extension Configuration`
+- `tickets` (or legacy `jira-tickets`) is listed as `Enabled` in `{INITIATIVE_ROOT}/{{build-state-file}}` under `## Extension Configuration`
 - The current workflow position is **end of Inception phase** — all applicable Inception stages are complete (Workspace Detection, Reverse Engineering if applicable, Requirements Analysis, Workflow Planning, Application Design if applicable, Units Generation)
 - The following artifact files exist and are non-empty:
   - `{INITIATIVE_ROOT}/inception/requirements/requirements.md`
   - `{INITIATIVE_ROOT}/inception/application-design/unit-of-work.md`
   - `{INITIATIVE_ROOT}/inception/application-design/unit-of-work-dependency.md`
-  - `{INITIATIVE_ROOT}/aidlc-state.md`
+  - `{INITIATIVE_ROOT}/{{build-state-file}}`
 - These are also read **when they exist**, for the User stories fields (Sections 2 and 3):
   - `{INITIATIVE_ROOT}/inception/user-stories/stories.md`
   - `{INITIATIVE_ROOT}/inception/application-design/unit-of-work-story-map.md`
@@ -63,7 +63,7 @@ Execute ticket generation **only when ALL of the following are true**:
 
 ## Section 2: Initiative Ticket Rules
 
-**One initiative ticket per initiative.** Derive `{functional_area}` and `{feature}` from `{INITIATIVE_ROOT}/aidlc-state.md` (Project Information section).
+**One initiative ticket per initiative.** Derive `{functional_area}` and `{feature}` from `{INITIATIVE_ROOT}/{{build-state-file}}` (Project Information section).
 
 **Required fields** (no others):
 
@@ -73,7 +73,7 @@ Execute ticket generation **only when ALL of the following are true**:
 | **Description** | 1–2 paragraph narrative: business value + initiative summary. Source from `business-overview.md` (if present) and the Intent Analysis section of `requirements.md`. |
 | **Acceptance Criteria** | 3–5 bullet points in natural language, derived from the FRs in `requirements.md`. Correspond roughly to FRs but MUST NOT copy FR IDs or technical requirement language verbatim. |
 | **Stories Completed, by Unit** | Each unit, in build order (Section 5), with the user stories that **become complete when it closes** (Section 3). When User Stories did not run: "None (User Stories not run)" |
-| **Initiative Artifacts** | Relative path to `{INITIATIVE_ROOT}` from workspace root (e.g., `aidlc-docs/tooling/workflow-enhancements/`) |
+| **Initiative Artifacts** | Relative path to `{INITIATIVE_ROOT}` from workspace root (e.g., `{{build-docs-folder}}/tooling/workflow-enhancements/`) |
 
 **Prohibited fields** (NEVER include): labels, priority, fix version, story points, sprint, components, reporter, assignee, due date, or any tracker metadata not listed above.
 
@@ -88,7 +88,7 @@ Execute ticket generation **only when ALL of the following are true**:
 | Field | Derivation |
 |-------|-----------|
 | **Title** | `[unit-name]: [short capability phrase]` — derive phrase from the unit's Description line in `unit-of-work.md` |
-| **Description** | Free-form 2–3 sentence narrative: (1) what the unit delivers, (2) why it is needed. No structured templates. Concise — this is a project management anchor; full details are in the AI-DLC artifacts. If the unit scope is large (3+ distinct deliverable components each requiring separate engineering assignment), include a **Sub-tasks** bullet list within the Description section. Sub-tasks are descriptive only — no points, no assignees, no sprint. |
+| **Description** | Free-form 2–3 sentence narrative: (1) what the unit delivers, (2) why it is needed. No structured templates. Concise — this is a project management anchor; full details are in the {{build-method-name}} artifacts. If the unit scope is large (3+ distinct deliverable components each requiring separate engineering assignment), include a **Sub-tasks** bullet list within the Description section. Sub-tasks are descriptive only — no points, no assignees, no sprint. |
 | **Acceptance Criteria** | 3–5 bullets. Use done-criteria style for observable outputs ("The opt-in prompt appears in clarifying questions") and BDD style (Given/When/Then) for behavioral outcomes. Use whichever style is clearest per bullet — do not force all into one style. |
 | **User Stories** | From `unit-of-work-story-map.md`, three lists: **Primary for**, the stories this unit is the primary unit of; **Contributes to**, the stories it contributes to; **Completes**, the stories whose last unit, in build order (Section 5), is this one. A list with no stories reads "None". When User Stories did not run, the field reads "None (User Stories not run)" |
 | **Initiative Ticket** | A reference to the initiative ticket (Section 2) |
@@ -107,20 +107,20 @@ Every unit ticket MUST include a `How to Start Development` section. This sectio
 
 Tickets are generated at the end of Inception, so Construction has not yet started for any unit. Always use the **Start Construction prompt** below.
 
-**Always resolve all template tokens** (`{functional_area}`, `{feature}`, `{unit-name}`, `{INITIATIVE_ROOT}` path, project repo name from `aidlc-state.md`) before writing the ticket. Never leave placeholder tokens in the final output.
+**Always resolve all template tokens** (`{functional_area}`, `{feature}`, `{unit-name}`, `{INITIATIVE_ROOT}` path, project repo name from `{{build-state-file}}`) before writing the ticket. Never leave placeholder tokens in the final output.
 
 **Start Construction prompt**:
 
 ```
-Using AI-DLC, resume the {feature} initiative in the {functional_area} area.
+Using {{build-method-name}}, resume the {feature} initiative in the {functional_area} area.
 
-aidlc-state.md is at: {INITIATIVE_ROOT}/aidlc-state.md
+{{build-state-file}} is at: {INITIATIVE_ROOT}/{{build-state-file}}
 Project repo: {repo-name}
 
 Intent: Start Construction for unit "{unit-name}". Inception is complete.
 Please load all Inception artifacts and begin the Construction phase for this unit.
 
-Follow all AI-DLC approval gates. Stop after each phase, present the completion
+Follow all {{build-method-name}} approval gates. Stop after each phase, present the completion
 message, and wait for my explicit approval before proceeding. Do not execute
 end-to-end without my confirmation at each gate.
 ```
@@ -148,7 +148,7 @@ end-to-end without my confirmation at each gate.
 ````markdown
 # Tickets — {functional_area} / {feature}
 
-> Generated by the AI-DLC tickets extension at end of Inception phase.
+> Generated by the {{build-method-name}} tickets extension at end of Inception phase.
 > Initiative artifacts: [relative path to {INITIATIVE_ROOT}]
 
 ---
@@ -228,7 +228,7 @@ records their references in `## Tickets`.
 
 ## Section 7: Recording Completion
 
-Whichever target, write to `{INITIATIVE_ROOT}/aidlc-state.md`:
+Whichever target, write to `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 ```markdown
 ## Tickets

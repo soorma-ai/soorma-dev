@@ -16,8 +16,8 @@ read in full)
 ## Existing Artifacts
 
 When `{INITIATIVE_ROOT}/inception/reverse-engineering/` already holds artifacts, never rerun
-the stage from scratch. Diff the code outside `aidlc-docs/` from the commit they describe
-(*Analyzed at*, under `## Reverse Engineering Status` in `aidlc-state.md`) to the current
+the stage from scratch. Diff the code outside `{{build-docs-folder}}/` from the commit they describe
+(*Analyzed at*, under `## Reverse Engineering Status` in `{{build-state-file}}`) to the current
 commit. Leave out commits this initiative's own Code Generation made: its design artifacts
 already describe them.
 
@@ -56,8 +56,8 @@ say so. Read every source artifact at the base commit (`git show {base}:{path}`)
 amendments made in place after a source completed, and close-out records not yet on the
 default branch, are included.
 
-A **source** is another initiative root in this repository (`aidlc-docs/*/*/`) that is
-complete: its `aidlc-state.md` at the base commit says so, **or** the code host shows the
+A **source** is another initiative root in this repository (`{{build-docs-folder}}/*/*/`) that is
+complete: its `{{build-state-file}}` at the base commit says so, **or** the code host shows the
 last PR its records name as merged
 (`gh pr view {n} --repo {owner}/{repo} --json state,mergeCommit`).
 Make the code-host check before excluding any initiative as in progress, and record, for every initiative, where the answer came from. On the default
@@ -73,7 +73,7 @@ its own records say it changed.
 For each source, find **covered to**, the commit its artifacts are known to describe: the
 merge commit of its last code PR.
 
-1. Read it from `aidlc-state.md` (*Current Stage*, or `## Merge`)
+1. Read it from `{{build-state-file}}` (*Current Stage*, or `## Merge`)
 2. If the record names the PR but no merge commit, ask the code host
    (`gh pr view {n} --repo {owner}/{repo} --json state,mergeCommit`), and record that the
    commit came from there
@@ -93,10 +93,10 @@ its source.
 | Use | Artifacts in the source root |
 |---|---|
 | **Baseline**: describes what exists | `inception/reverse-engineering/` (if it holds a `baseline.md`, follow that to its own sources); `inception/application-design/`; for each unit, `functional-design/`, `nfr-requirements/`, `nfr-design/`, `infrastructure-design/` and `code/`, except coverage matrices; in `construction/build-and-test/`, `build-instructions.md` and every `*-test-instructions.md`; and any shared file directly under `construction/` |
-| **Context**: read, not adopted | `requirements/`, `user-stories/`, `prd-intake/`, gap files, `test-cases/`, coverage matrices, every other file in `construction/build-and-test/` (such as `build-and-test-summary.md` and handovers), and the open obligations in `aidlc-state.md` (deferred questions, open gaps, open obligations). Adopting any of them into this initiative's scope is a Requirements Analysis decision |
+| **Context**: read, not adopted | `requirements/`, `user-stories/`, `prd-intake/`, gap files, `test-cases/`, coverage matrices, every other file in `construction/build-and-test/` (such as `build-and-test-summary.md` and handovers), and the open obligations in `{{build-state-file}}` (deferred questions, open gaps, open obligations). Adopting any of them into this initiative's scope is a Requirements Analysis decision |
 | **Trail**: read on demand | `audit.md`, to settle why a recorded decision was made |
 
-A source whose committed records are only `aidlc-state.md` and `audit.md` has no Baseline
+A source whose committed records are only `{{build-state-file}}` and `audit.md` has no Baseline
 artifacts. Read both as context: they explain its changes, which Step 0.3 re-derives.
 
 ### 0.3 Scope the Delta
@@ -123,11 +123,11 @@ not known to describe it.
   changed is covered only if one of those artifacts mentions it: names its path, or names a
   directory above it. Any other file the commit changed counts as uncovered
 - **Uncovered**: anything else, such as dependency updates, documentation, work done outside
-  AI-DLC, or the PR of a source whose committed records are only `aidlc-state.md` and
+  {{build-method-name}}, or the PR of a source whose committed records are only `{{build-state-file}}` and
   `audit.md`. Such a source covers nothing: its records are read as context to explain the
   change, and the commit's files are re-derived
 
-The **delta** is the files outside `aidlc-docs/` that uncovered commits changed. Reverse
+The **delta** is the files outside `{{build-docs-folder}}/` that uncovered commits changed. Reverse
 engineer only those. For each, record what changed and which baseline statement it
 supersedes, by artifact path and section, verified against the code at the base commit. A
 file that no baseline artifact describes, such as a contributor document, gets one line.
@@ -156,11 +156,11 @@ Create `{INITIATIVE_ROOT}/inception/reverse-engineering/baseline.md`:
 
 | Source | Scope | Covered to | Found from | Reused | Amended after covered-to |
 |---|---|---|---|---|---|
-| `aidlc-docs/{area}/{feature}/` | {whole repository, or what it changed} | `{sha}` | {aidlc-state.md, code host (PR #{n}), or user} | Baseline: {paths or globs}. Context: {paths} | {path}: `{sha}`, by {initiative}; or none |
+| `{{build-docs-folder}}/{area}/{feature}/` | {whole repository, or what it changed} | `{sha}` | {{{build-state-file}}, code host (PR #{n}), or user} | Baseline: {paths or globs}. Context: {paths} | {path}: `{sha}`, by {initiative}; or none |
 
 ## Delta
 
-| Commit | PR | Attributed to | Files changed outside `aidlc-docs/` |
+| Commit | PR | Attributed to | Files changed outside `{{build-docs-folder}}/` |
 |---|---|---|---|
 
 ## Delta Analysis
@@ -184,7 +184,7 @@ stage: {artifact}, {section}: {what the code shows} ({stage}, {date}).
 ## As-Built Context
 
 Later stages load the **as-built context**. What it holds depends on the mode recorded under
-`## Reverse Engineering Status` in `aidlc-state.md`:
+`## Reverse Engineering Status` in `{{build-state-file}}`:
 
 | Mode | Load |
 |---|---|
@@ -454,7 +454,7 @@ Create `{INITIATIVE_ROOT}/inception/reverse-engineering/reverse-engineering-time
 # Reverse Engineering Metadata
 
 **Analysis Date**: [ISO timestamp]
-**Analyzer**: AI-DLC
+**Analyzer**: {{build-method-name}}
 **Workspace**: [Workspace path]
 **Total Files Analyzed**: [Number]
 
@@ -470,7 +470,7 @@ Create `{INITIATIVE_ROOT}/inception/reverse-engineering/reverse-engineering-time
 
 ## Step 10: Update State Tracking
 
-Update `{INITIATIVE_ROOT}/aidlc-state.md`:
+Update `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
 ```markdown
 ## Reverse Engineering Status
