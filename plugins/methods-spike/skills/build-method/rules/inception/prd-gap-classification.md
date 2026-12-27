@@ -22,6 +22,11 @@ tag. A question that contract does not settle is a **contract-backed question**.
 answer belongs to the contract's owner, not to a PRD, so it has its own route and
 statuses (Step 1, *Contract-backed*).
 
+**The hand-off contract defines the form of both**: `contract/contract.md` in the copy has
+the fields of a gap entry, its statuses and what each means, the issue that raises it, and
+what differs for a contract-backed question. If this session hasn't read it in full, or was
+compacted since, read it before Step 2.
+
 ## When This Fires
 
 From **PRD Intake** on, at any Inception or Construction stage, wherever a question
@@ -155,10 +160,10 @@ decision, and is discovered much later.
 
 Where the entry goes depends on when the gap is found:
 
-| Found | ID | File |
-|---|---|---|
-| In Inception, before Units Generation assigns units | `GAP-INT-{nnn}` | `{INITIATIVE_ROOT}/inception/prd-intake/specification-gaps.md` |
-| In a unit | `GAP-{unit-abbrev}-{nnn}` | `{INITIATIVE_ROOT}/construction/{unit-name}/prd-gaps/specification-gaps.md` |
+| Found | File |
+|---|---|
+| In Inception, before Units Generation assigns units | `{INITIATIVE_ROOT}/inception/prd-intake/specification-gaps.md` |
+| In a unit | `{INITIATIVE_ROOT}/construction/{unit-name}/prd-gaps/specification-gaps.md` |
 
 A gap's ID and file depend on whether units exist yet, not on which stage found it. The
 entry's **Stage** field records where it was found, such as `PRD Intake` or
@@ -168,41 +173,45 @@ A contract-backed question goes in the same file and register, under the same ID
 scheme. The file records what the build discovered that planning missed, whoever owns
 the answer. In this rule, *gap* covers both kinds unless a sentence names one.
 
-Create or append to the file:
+Create or append to the file. The contract says what each field holds:
 
-<!-- soorma:in-fence id=gap-entry-owner kind=architecture text="the PRD or plane that owns the answer" -->
 ```markdown
-## GAP-{id}: {one-line summary}
+## GAP-{id}: {summary}
 
-**Raised**: {ISO timestamp via `date -u +"%Y-%m-%dT%H:%M:%SZ"`}
-**Stage**: {stage where it surfaced}
-**Raised against**: {key} — {repo}/{path} @ `{tag}` *(from `## PRD Intake` in {{build-state-file}})*
-**PRD section**: {key} §{n}, {key} FR-{n} *(or "no section addresses this")*
-**Owner**: {the PRD or plane that owns the answer}
-**Unit**: {unit-name | (pre-unit), until Units Generation assigns it}
-**Issue**: {URL, once raised}
-**Resolved by**: — *(later: {key} @ `{tag}` §{n})*
+**Raised**: {time}
+**Stage**: {stage}
+**Raised against**: {PRD at its tag}
+**PRD section**: {sections and requirements}
+**Owner**: {owner}
+**Unit**: {unit}
+**Issue**: {address}
+**Resolved by**: {key, tag and section}
 
 ### What the build needs
-{The specific decision required, and what is blocked without it.}
+{decision}
 
 ### What the PRD says
-{Quote it, or state plainly that nothing addresses this.}
+{quotation}
 
 ### Why this is specification, not technology
-{Against the Step 1 test: what makes one answer required rather than free?}
+{reason}
 
 ### Options considered
-{If there are viable readings, state them and their consequences. This is the most
-useful part for whoever resolves it — it converts an open question into a decision.
-The reading you would choose is one option here, not the answer.}
+{options}
 
 ### Blocked
-{Stage and unit that cannot complete — at intake, the *done when* items and the
-requirements it blocks.}
+{stage, unit and requirements}
 
-**Status**: {see below}
+**Status**: {status}
 ```
+
+- **Raised**: take the time from `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+- **Raised against**: take the PRD, its path and its tag from `## PRD Intake` in
+  `{{build-state-file}}`
+- **Why this is specification, not technology**: answer against the Step 1 test
+- **Options considered**: this is the most useful part for whoever resolves it. It converts
+  an open question into a decision
+- **Blocked**: at intake, name the *done when* items and the requirements it blocks
 
 <!-- soorma:begin id=gap-raised-against kind=architecture -->
 **Raised against** is the PRD whose requirement the build cannot satisfy, at the tag
@@ -213,33 +222,17 @@ cited PF §7a, which assigns human principals elsewhere), and **Owner** names th
 plane that owns it.
 <!-- soorma:end id=gap-raised-against -->
 
-**For a contract-backed question**, five parts of the entry read differently:
+**For a contract-backed question**, five parts of the entry differ. The contract gives them
+under *The contract-backed question*.
 
-| Field | Becomes |
-|---|---|
-| **Raised against** | The contract: ``{owning-repo}/{contract-path} @ `{contract-tag}` ``. Fixed when raised, as for a PRD |
-| **PRD section** | **Contract section**: the file and section that should settle it, or "no section addresses this" |
-| **Owner** | The contract's owning repository |
-| **What the PRD says** | **What the contract says** |
-| **Why this is specification, not technology** | **Why this is contract-backed, not technology** |
+**Statuses**: the contract gives them all. On the build side, note two things:
 
-**Status values**:
+- A gap that waits for a PRD which isn't approved yet can't be moved from here. Link it to
+  the issue. It is resolved when that PRD is approved
+- A contract-backed question stays `Open — contract` while the contract's owner raises a gap
+  of its own against a PRD
 
-<!-- soorma:begin id=gap-status-awaiting-plane kind=architecture -->
-| Status | Meaning |
-|---|---|
-| `Open` | Raised; the owning PRD exists and has not yet answered |
-| `Awaiting PRD: {plane}` | Raised; the answer belongs to a plane with no approved PRD yet. Linked to the issue. Nothing on the build side can move it: it is resolved when that plane's PRD is approved |
-| `Open — contract` | A contract-backed question, raised against the contract's owning repository and not yet answered by a contract revision. It stays `Open — contract` while the owner raises a gap of its own against a PRD |
-| `Resolved — PRD amended` | The PRD it was raised against was amended to answer it. `Resolved by` cites the tag and section |
-| `Resolved — answered elsewhere` | Another PRD answers it. `Resolved by` cites that PRD, tag and section |
-| `Resolved — contract amended` | The owner revised the contract to answer it, and this repository re-pinned at that tag. `Resolved by` cites the contract tag, file and section |
-| `Resolved — clarified, no PRD change` | The user decided it under option B; the build diverges from the PRD of record |
-| `Reclassified as technology` | Decided under option C, with the rationale recorded |
-<!-- soorma:end id=gap-status-awaiting-plane -->
-
-A gap worked around under option D keeps its `Open`, `Awaiting PRD` or
-`Open — contract` status. The
+A gap worked around under option D keeps the status it has. The
 entry records what was left unbuilt or how it was worked around.
 
 `specification-gaps.md` is a **Team artifact** — it is committed. It is the record
@@ -280,28 +273,26 @@ D) Work around it — I continue on everything not blocked by this gap and leave
 [Answer]:
 ```
 
-<!-- soorma:begin id=gap-route-spec-gap-label kind=convention -->
 **On A**:
 1. **Check for an existing issue first.** Another session building from the same
    brief may already have raised it:
-   `gh issue list --repo {prd-repo} --label spec-gap --state open`. If an open issue
-   covers this gap, add the entry to it as a comment instead of opening another. A
-   later gap from the same initiative against the same PRD may also be added to an
-   open issue
+   `gh issue list --repo {prd-repo} --label {label} --state open`. The label is the one
+   that the contract gives a gap issue. If an open issue covers this gap, add the entry to
+   it as a comment instead of opening another. A later gap from the same initiative against
+   the same PRD may also be added to an open issue
 2. **Commit the gap entry**, so the issue can link to it at a fixed commit. Check the
    commit message under `common/content-validation.md`, *Closing Keywords in Text
    Posted to GitHub*
 3. Open the issue with
-   `gh issue create --repo {prd-repo} --label spec-gap`, titled
-   `Specification gap from build: {summary} ({GAP ids})`. The body states the PRD key,
-   path and tag it is raised against, contains the gap entry verbatim, and links its
-   context **by permalink, pinned to the commit that raised it** —
+   `gh issue create --repo {prd-repo} --label {label}`, with the title that the contract
+   gives a gap issue. The body states the PRD key, path and tag it is raised against,
+   contains the gap entry verbatim, and links its context **by permalink, pinned to the commit that raised it** —
    `https://github.com/{owner}/{repo}/blob/{sha}/{path}#{anchor}`. **Never link by
    branch**: a branch link shows a newer state than the issue describes once the file
    changes
-4. Record the issue URL in the gap entry and the register. Set the status to `Open`,
-   or `Awaiting PRD: {plane}` if the owner has no approved PRD
-<!-- soorma:end id=gap-route-spec-gap-label -->
+4. Record the issue URL in the gap entry and the register. Set the status that the
+   contract gives for it: the one for a gap whose owner has an approved PRD, or
+   `Awaiting PRD: {subject}` if there is none yet
 
 **On B**: record the user's decision in the gap entry as
 `Resolved — clarified, no PRD change`, **and** note in the unit's design artifacts
@@ -354,13 +345,11 @@ repository's tests.
 2. **Commit the entry**, so the issue can link to it at a fixed commit. Check the
    commit message under `common/content-validation.md`, *Closing Keywords in Text
    Posted to GitHub*
-<!-- soorma:begin id=gap-contract-no-label kind=convention -->
-3. Open the issue on {owning-repo}, titled
-   `Contract question from {this-repo}: {summary} ({GAP ids})`, without the
-   `spec-gap` label: it is not a specification gap. The body states the contract's
-   path, tag, file and section, contains the entry verbatim, and links its context by
-   permalink pinned to the commit that raised it, as for a specification gap
-<!-- soorma:end id=gap-contract-no-label -->
+3. Open the issue on {owning-repo}, with the title that the contract gives a
+   contract-backed question, and without a gap's label: it is not a specification gap. The
+   body states the contract's path, tag, file and section, contains the entry verbatim, and
+   links its context by permalink pinned to the commit that raised it, as for a
+   specification gap
 4. Record the issue URL in the entry and the register. Set the status to
    `Open — contract`
 
@@ -381,25 +370,23 @@ specification gap.
 Maintain a register in `{INITIATIVE_ROOT}/{{build-state-file}}`, so gaps cannot be
 forgotten between sessions:
 
-<!-- soorma:in-fence id=gap-register-contract-example kind=history text="soorma-core#34" -->
-<!-- soorma:in-fence id=gap-register-prd-example kind=history text="soorma-prd#12" -->
 ```markdown
 ## PRD Specification Gaps
 
 | ID | Unit | Summary | Status | Raised Against | Resolved By | Issue |
 |---|---|---|---|---|---|---|
-| GAP-INT-001 | (pre-unit) | {summary} | Awaiting PRD: Identity | PF @ `prd-platform-foundations-v1.1` | — | soorma-prd#12 |
-| GAP-CAC-001 | U1 | {summary} | Open — contract | soorma-core/contract/ @ `contract-v0.1.0` | — | soorma-core#34 |
+| {id} | {unit} | {summary} | {status} | {key} @ `{tag}` | {resolved by} | {repo}#{n} |
+| {id} | {unit} | {summary} | {status} | {owning-repo}/{contract-path} @ `{contract-tag}` | {resolved by} | {repo}#{n} |
 ```
 
 Every gap appears here, contract-backed questions included, and resolved ones too. The
 heading stays `## PRD Specification Gaps`, which existing initiatives and session
-continuity read. At Build and Test, report `Open`, `Awaiting PRD` and `Open — contract`
-entries as **separate counts**. An `Open` gap waits on an existing PRD's amendment; an
-`Awaiting PRD` gap waits on a PRD that does not exist yet; an `Open — contract`
-question waits on another repository's contract revision. Each is a different kind of
-wait and a different conversation. An initiative with any of them is not complete,
-whatever the tests say, unless each records what was deliberately left unbuilt.
+continuity read. At Build and Test, report every entry that is neither resolved nor
+reclassified, with a **separate count** for each status. One waits on an existing PRD's
+amendment, one on a PRD that does not exist yet, and one on another repository's contract
+revision. Each is a different kind of wait and a different conversation. An initiative
+with any of them is not complete, whatever the tests say, unless each records what was
+deliberately left unbuilt.
 
 ---
 

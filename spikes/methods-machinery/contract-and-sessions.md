@@ -7,10 +7,10 @@ build reads through it, and lets real sessions run on the result. It is judged b
 and one run of check 7, all in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
-built: the contract, its templates and its values (block S3c). Nothing else is. The open points of section 5, V-1 to
-V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
-stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
-up in the first part, X-1 to X-8, RV39-Q1 and C-1, is decided at the end of section 5.
+built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
+S3e). Nothing else is. The open points of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where
+a round below depends on one, it names the point. Round 1 stops after each of its four parts (RV37-Q1 A, block S3b), which
+replaces the single stop of reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, and before the second, C-2 to C-9, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -310,3 +310,26 @@ The readings in X-8:
 5. **The new tests are in `test_contract.py`**. `test_package.py` doesn't change in this part, because the head doesn't name
    the contract yet.
 6. **The package's README calls the contract a stub until the fourth part**, which changes that README.
+
+### Decided for round 1's second part
+
+These came up while planning how the rules point at the contract, in block S3d. Block S3e decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| C-2 | What counts as "more than one value of the same field" (V-1 A)? | **A**: no paragraph, list item or table outside the written list holds two values of a field, and no file holds all of them |
+| C-3 | When does a session read the contract? | **A**: at Workspace Detection's Step 0.4, in every session. The places to search for briefs and PRDs are only in the contract. That costs a file of about 20 KB, also without a PRD |
+| C-4 | May the gap rule keep the form of a gap entry? | **A**: yes, as names and blanks only. A test compares it with the contract |
+| C-5 | May the question guide and `workflow.md` name the statuses of a question? | **A**: yes, for the build's own questions, as written exceptions |
+| C-6 | The gap's label is inside two `gh` commands, which wait for the third part. What happens to it? | **A**: only the label becomes a blank, `--label {label}`. The commands stay |
+| C-7 | Is "Walking skeleton" part of the milestone "M1 — Walking skeleton"? | **B**: no. A brief's milestone is the text before the note, here "M1", as the contract's header rule already reads it. In the build sequence, a milestone's entry is the one whose heading has that value before " — ". The example in `workspace-detection.md` becomes "M1". The contract doesn't change |
+| C-8 | What is on V-1 A's written list, besides the lines with soorma's kinds? | **A**: soorma's own examples and IDs in anchored parts: the lines naming `I11`, two tags in `units-generation.md`, and the conversion of old gaps. They leave at the split (D8u). The list is in `test_contract.py` |
+| C-9 | Are the smaller readings below right? | **A**: all of them |
+
+The readings in C-9:
+1. **A `soorma:` anchor goes when nothing of soorma is left inside it.**
+2. **A rule names the contract as `contract/contract.md` in the copy**, not by a link (V-13, reading 6).
+3. **`build-and-test.md` keeps "by plane" until the fourth part**, which changes that file. `session-continuity.md` doesn't
+   change, because the gap rule itself sends the session to the contract.
+4. **The reviews of a PRD are found by all tags of the contract's pattern**, with any version.
+5. **The test finds a value in backticks, in bold or after a field's name.** A status in running prose isn't found.

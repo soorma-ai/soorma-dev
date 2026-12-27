@@ -66,6 +66,13 @@ class Head(unittest.TestCase):
                 folder, source = next(pair for pair in folders.items() if target.startswith(f"{pair[0]}/"))
                 self.assertTrue((PLUGIN / source / target[len(folder) + 1:]).is_file())
 
+    def test_the_head_says_when_to_read_the_contract(self):
+        """The rules point at it from Workspace Detection on (C-3 A), and compaction loses it."""
+        parts = {name: body for name, body in re.findall(r"^## (.+?)$(.*?)(?=^## |\Z)", read(HEAD), re.M | re.S)}
+        self.assertRegex(parts["Load when a stage starts"], r"(?m)^\| Workspace Detection[^|]*\| `COPY/contract/contract\.md` \|$")
+        self.assertIn("`COPY/contract/contract.md`", parts["After compaction or a resume"])
+        self.assertNotIn("contract.md", parts["Load at workflow start"])
+
     def test_the_head_sends_the_session_to_no_rules_but_the_copys(self):
         head = read(HEAD)
         self.assertNotIn("](rules/", head)

@@ -2961,3 +2961,98 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: building part 2, 3 or 4 of round 1 (any change to a rule file under skills/build-method/rules, the adapters, SKILL.md, Step 1a, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd or any other repository except soorma-dev and the assets clone; base.json, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3e, recorded 2026-12-27T23:27:02Z
+
+````text
+D5 spike, round 40 (S3e): slice 3, round 1, part 2: the rules point at the contract; stop after it
+
+You are the working session for D5's spike. The header fix is built as 3e4c6a8. This block answers C-2 to C-9 and builds part 2 as your S3d report planned it. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = 3e4c6a80157edba235df667d297d9fde666cd598. git status --short is empty. CI run 52186365185 on 3e4c6a8 concluded success.
+- The review read the package diff 4d26d55..3e4c6a8. It does what RV39-Q1 A says:
+  - the header-line rule;
+  - other PRD fields;
+  - Version, Status, Kind, Upstream PRDs, with the singular read the same way;
+  - the brief's Kind starts with "Slice brief";
+  - <br/> in both templates;
+  - the blank line before the provenance record.
+- C-7, from the review's reading of soorma-prd at origin/main 34fbc16 and soorma-core at origin/main. You may not read either; these facts are the review's.
+  - Soorma's briefs write **Milestone**: M1, per [build-sequence.md](../aiprd-docs/build-sequence.md)<br/>, and M2 likewise.
+  - build-sequence.md's headings are "### M1 — Walking skeleton" and "### M2 — Self-learning loop (Ready)".
+  - soorma-core's state files record "- **Milestone**: M1, Walking skeleton (from the slice brief; matches `aiprd-docs/build-sequence.md`)".
+  - workspace-detection.md line 167's example, "M1 — Walking skeleton", is inside the soorma part workspace-milestone-example, of kind history.
+  - The review defines C-7 B as follows:
+    - the brief's Milestone is the text before the note, "M1" here, as the header rule already reads it, so contract.md doesn't change;
+    - the build sequence's entry for a milestone is the one whose heading's text before " — " is that value;
+    - workspace-detection.md's example becomes "M1".
+- C-3 A costs a read of contract.md (20,169 bytes) at every Workspace Detection. The seven start files total about 94 KB.
+
+HUMAN DECISION: C-2 A; C-3 A; C-4 A; C-5 A; C-6 A; C-7 B; C-8 A; C-9 A
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3d, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record C-2 to C-9 as the decision line says. If the line differs from this block's recommendations, follow it as sent, and stop before step 3 if a difference leaves part 2 unclear.
+3. Build part 2 as your S3d report's plan has it, with the decisions as sent. Test-first:
+   - the new tests in test_contract.py first: check 3's criterion 1 with V-1 A's written list (C-2 A, C-8 A); the gap entry's form against the contract (C-4 A); the rules name the contract;
+   - then the new test in test_package.py: the head says when to read the contract;
+   - show each failing on today's rules and head, and report its failing assertion; then change the rules until they pass.
+   Foreseen changes:
+   - prd-intake.md, prd-gap-classification.md, workspace-detection.md, question-format-guide.md and workflow.md, as planned;
+   - the build method's SKILL.md: the contract's row and the line after compaction;
+   - test_contract.py and test_package.py, with the new tests;
+   - test_package_base.py: the five changed rule files leave the list of hashes, leaving 34, and engineering AI-DLC leaves the list of names that stay, in two files, with the comments to match.
+   gh commands stay as they are, except the label as C-6 A says. They move in part 3.
+   Any other change is a stop. That includes:
+   - contract.md and the templates;
+   - base.json;
+   - any other rule file;
+   - any other test;
+   - session_start.py and provenance.py.
+4. Run the gate: python3 -I tools/validate.py, then the tests. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - If the two differ, find and run the missing tests before committing.
+   Also assemble the real package with no layer, and with the fixture organization's layer, into a temporary folder:
+   - report that each assembles;
+   - report that the copy's rules hold no token left unfilled;
+   - report that grep finds none of today's contract values (aiprd-docs/, prd-{initiative}-v, spec-gap, backlog/) in the copy's rules outside V-1 A's written list.
+   Commit part 2 as one commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the files touched, with a line or two each on what changed;
+   - V-1 A's written list as committed;
+   - the gate's counts and step 4's assembly results;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources.
+   Don't start part 3.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: parts 3 and 4 of round 1 (host commands and capabilities beyond C-6 A's label, the adapters, Step 1a and build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; contract.md, the templates, base.json, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

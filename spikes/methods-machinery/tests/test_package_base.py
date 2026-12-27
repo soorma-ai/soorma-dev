@@ -34,11 +34,12 @@ CONTRACT_FILES = ["contract/contract.md", "contract/templates/prd-header.md", "c
 
 # The rules as they were at cef2911, before any token (T-2 A). From
 # `git ls-tree -r cef2911:plugins/methods-spike/skills/build-method/rules`. CI's clone doesn't hold that commit.
-# Block S2v respelled six of them in US English, in 18 places: question-format-guide.md, build-and-test.md,
-# qa-test-cases.md, soorma-platform-invariants.md, prd-gap-classification.md and prd-intake.md. Each has the hash of its
-# text at cef2911 with those words respelled (U-1 C): `git show cef2911:<path>`, the words changed with sed, then
-# `git hash-object --stdin`. assemble.py had no part in it.
-# When a block changes a file's text, the file leaves this list, or gets a hash made in the same way.
+# Block S2v respelled three of them in US English: build-and-test.md, qa-test-cases.md and soorma-platform-invariants.md.
+# Each has the hash of its text at cef2911 with those words respelled (U-1 C): `git show cef2911:<path>`, the words changed
+# with sed, then `git hash-object --stdin`. assemble.py had no part in it.
+# When a block changes a file's text, the file leaves this list, or gets a hash made in the same way. Five have left it in
+# block S3e, which points them at the contract: question-format-guide.md, prd-gap-classification.md, prd-intake.md,
+# workspace-detection.md and workflow.md.
 AS_AT_CEF2911 = """\
 4897c3b5a821349cc98de4c77c989dddcb75a8c4  common/artifact-durability.md
 c05ae6e78bd9accfc1d0c5160b0ccf0f22194536  common/ascii-diagram-standards.md
@@ -47,7 +48,6 @@ c4af491667634e76513b1a0e21c7c8b44f15dc72  common/depth-levels.md
 8954819f68bbd0bf694c6225a4e76d43263fe185  common/error-handling.md
 bc66a39ddcd4734408eae07ec3bb131d52ff9a57  common/overconfidence-prevention.md
 94c2e24be543ff4ef7120b507f93fe8e3d84b21c  common/process-overview.md
-25e5b3c19bf561a18e9113b8a39ef9bddf9e479c  common/question-format-guide.md
 0bad9016de8fb8568a0bf802a6caeacf4ce2158c  common/session-continuity.md
 260953b657de7a03ab68469d4345cfdd48c427be  common/terminology.md
 c958e0055b9b3772ea06555939f6df8edf506603  common/welcome-message.md
@@ -69,29 +69,23 @@ a5897fe204ea26ab2eff861a4c20046ce221e0c2  extensions/soorma-platform-invariants/
 9519d8a5c4793c1c067701b760957443dd33dbbf  extensions/tickets/tickets.md
 5e500d12ef209ceb6a4dda6a8775ffb2c82d86e8  extensions/tickets/tickets.opt-in.md
 46e4d1b5e233c8eaf82ab25bcb835abe647af0cf  inception/application-design.md
-50481f614c5356d138417d729eb8ce4ccdb51a0e  inception/prd-gap-classification.md
-c15d7a9eab6d75dd3066e5f2d9ba23d6d10a9b0e  inception/prd-intake.md
 75c011c0c3400c11c409772dd5283c302db8be38  inception/requirements-analysis.md
 01662a636c84dff512ef946dde4ce20ae0a2438a  inception/reverse-engineering.md
 bde90793ee65b34d3f77bce89710189aaf931270  inception/units-generation.md
 a156e37fdd8a0bfad2788d0baabf4934d5c326a3  inception/user-stories.md
 c06422c399dd016db256319e3c04eec8c8539693  inception/workflow-planning.md
-5be2958e2afe63c8d67b62d09f91d84538459e01  inception/workspace-detection.md
 50d858f97a2875f82ebf9e293e616df87161e0ff  operations/operations.md
-d39ca9d5206cd6291bb9a12ffbdbfd8da0870360  workflow.md
 """
 
-# A name inside a PRD's value, which isn't the method's name (N-1 A, until slice 3's contract defines it).
+# The contract's default name for engineering, which isn't the method's name (N-1 A). No rule holds it.
 OWNER = "engineering AI-DLC"
 # What stays when the names change: N-1 A, and the four that N-5 A lists. By hand, from the rules as at cef2911.
 LONG = "AI-Driven Development Life Cycle"
 STAYS = {
     "common/artifact-durability.md": {"soorma-aidlc": 2, ".aidlc-rule-details": 1},
-    "common/question-format-guide.md": {OWNER: 1},
     "common/terminology.md": {LONG: 1},
     "common/welcome-message.md": {LONG: 1},
     "extensions/pr-checkpoint/pr-checkpoint.md": {"aidlc": 2},  # the branch prefix
-    "inception/prd-intake.md": {OWNER: 1},
     "inception/workspace-detection.md": {"soorma-aidlc": 6},
     "workflow.md": {"soorma-aidlc": 5},
 }
@@ -166,7 +160,7 @@ class PackageBase(unittest.TestCase):
         return folder
 
     def check_default_copy(self):
-        """Build the copy with no layer, and confirm that the rules are those of cef2911, six of them respelled (U-1 C).
+        """Build the copy with no layer, and confirm that the listed rules are those of cef2911, three respelled (U-1 C).
 
         Git makes the hashes.
         """
@@ -180,7 +174,7 @@ class PackageBase(unittest.TestCase):
         return copy
 
     def test_with_no_layer_every_rule_file_is_as_it_was_before_the_tokens(self):
-        """T-2 A."""
+        """T-2 A, for the 34 files whose text hasn't changed since."""
         copy = self.check_default_copy()
         rules = {f"build-method/rules/{path}" for path in files_in(RULES)}
         self.assertEqual(39, len(rules))
@@ -190,7 +184,7 @@ class PackageBase(unittest.TestCase):
     def test_with_other_values_the_names_change_and_nothing_else(self):
         """Assembly's criterion 8. The expected text is the confirmed copy, with the names replaced here.
 
-        The contract's own values are in the contract only, until the rules point there.
+        The contract's own values are in the contract only. The rules point there.
         """
         default = self.check_default_copy()
         (self.root / "copy").rename(self.root / "default")

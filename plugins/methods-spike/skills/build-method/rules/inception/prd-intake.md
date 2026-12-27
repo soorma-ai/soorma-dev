@@ -32,23 +32,34 @@ decide which build-time questions flow back to the PRD and which do not.
 
 ## What a Slice Brief Is and Is Not
 
-<!-- soorma:begin id=intake-brief-location kind=convention -->
-A slice brief (`backlog/{slug}.md` in `soorma-prd`) is the entry point for one
-milestone. It names the developer-visible outcome and its *done when* checks, the
-PRDs the slice **draws on** at their tags, which of their requirements land in this
-slice, and, per repository, what that repository builds, owns, consumes, and proves.
-<!-- soorma:end id=intake-brief-location -->
+A slice brief is the entry point for one milestone. It names the developer-visible
+outcome and its *done when* checks, the PRDs the slice **draws on** at their tags, which
+of their requirements land in this slice, and, per repository, what that repository
+builds, owns, consumes, and proves.
 
 A brief **specifies nothing**. It decides delivery scope only: *which* requirements
 land first, never *what* they say. Where a brief appears to conflict with a PRD, the
 PRD wins and the conflict is a defect in the brief.
 
-**{{build-method-name}} never edits a brief.** Its status (Draft → Ready → In build → Done) is moved
-by a human. {{build-method-name}} reads it, reports it, and at Build and Test reports which of this
+**{{build-method-name}} never edits a brief.** Its status is moved by a human.
+{{build-method-name}} reads it, reports it, and at Build and Test reports which of this
 repository's *Proves* items pass so the human can move it.
 
 One slice that lands in several repositories runs as **one initiative per
 repository**, each started from the same brief.
+
+## The Contract Defines Both (MANDATORY)
+
+The hand-off contract, `contract/contract.md` in the copy, says where PRDs and briefs
+are, which fields they have, what each field may hold, and how a line of a header is
+read. This file doesn't repeat it. Workspace Detection reads it in full. If this session
+hasn't, or was compacted since, read it now, before Step 1.
+
+- **A required field that is missing**: halt, name the field, and ask
+- **An optional field that is missing**: infer it as the contract says. Ask at once about
+  a value that changes the work: a PRD's `Kind`, or a brief's `Status`. List every other
+  inferred value, such as *none*, in the Step 7 message. The user confirms those by
+  approving it
 
 ---
 
@@ -62,11 +73,8 @@ code. In a multi-root workspace, scan every workspace root — not just
 
 1. **If the user referenced a slice brief or a PRD**, that reference wins over
    discovery
-<!-- soorma:begin id=intake-search-paths kind=convention -->
-2. Otherwise search each workspace root for:
-   - slice briefs: `backlog/*.md` whose header reads `**Kind**: Slice brief`
-   - PRDs: `aiprd-docs/{initiative}/requirements/prd.md` (soorma-prd convention)
-<!-- soorma:end id=intake-search-paths -->
+2. Otherwise search each workspace root for slice briefs and PRDs, in the places that
+   the contract gives. A file is a brief only if its `Kind` says so
 3. **If briefs are found and the user named none**: list those whose status is not
    `Done` and ask which applies, or whether this build starts from a single PRD
    instead. Never guess
@@ -91,13 +99,11 @@ and so a later change to it can be detected (Step 9).
    git -C {prd-repo} show {sha}:{brief-path}
    ```
 2. Record the SHA. All reads of the brief in this initiative use it
-3. Read `**Status**:` from the header:
-
-| Brief status | Action |
-|---|---|
-| `Ready` or `In build` | Proceed |
-| `Draft`, or field absent | **Warn and ask** (below). The scope has not been reviewed |
-| `Done` | **Halt and ask.** The slice has already been delivered |
+3. Read `Status` from the header, and act on it:
+   - `Draft`, or no such field: **warn and ask** (below). The scope has not been reviewed
+   - `Done`: **halt and ask.** The slice has already been delivered
+   - any other status that the contract gives a brief: proceed. A status that it doesn't
+     give: halt and ask
 
 A brief's status is **not** an approval gate — the PRDs carry approval. A Draft
 brief is a warning about scope, not a block on specification:
@@ -156,12 +162,11 @@ Log the answer in `audit.md` and record it beside the brief in `{{build-state-fi
 
 ### 1.4 Record the milestone
 
-1. Read `**Milestone**:` from the brief's header
-<!-- soorma:begin id=intake-build-sequence kind=convention -->
-2. Check it against `aiprd-docs/build-sequence.md` in the PRD repository: the
-   milestone exists, its *Slice brief* link points at this brief, and the PRD tags it
-   names match the brief's *Draws on*
-<!-- soorma:end id=intake-build-sequence -->
+1. Read `Milestone` from the brief's header. Its value ends where the line's note begins
+2. If the PRD repository has a build sequence, where the contract says, check the
+   milestone against it. The milestone's entry is the one whose heading has that value,
+   alone or before " — ". Its link to a slice brief points at this brief, and the PRD
+   tags it names match the brief's *Draws on*. With no build sequence, record that
 3. **On a mismatch**: report it and ask which governs. Record the answer. Do not
    resolve it silently
 4. Record the milestone in `{{build-state-file}}` under `## Project Information`. With no
@@ -175,14 +180,11 @@ Every PRD therefore gets a **key**:
 - from the `Key` column of the brief's *Draws on* table
 - otherwise, and always when there is no brief, the PRD's initiative name
 
-<!-- soorma:begin id=intake-qualified-ids kind=convention -->
 **Every PRD-scoped ID {{build-method-name}} writes is qualified by its key**: requirements
-(`PF FR-016`), sections (`ID §4`), open questions (`PF OQ-3`), and risks (`PF R-2`).
-This applies even with a single PRD, so a second can be added later without making
-earlier artifacts ambiguous. IDs that are global across PRDs stay unqualified:
-cross-PRD obligations (`OB-n`, from `plane-obligations.md`) and the platform
-invariants (`I1`–`I11`).
-<!-- soorma:end id=intake-qualified-ids -->
+(`{key} FR-n`), sections (`{key} §n`), open questions (`{key} OQ-n`), and risks
+(`{key} R-n`). This applies even with a single PRD, so a second can be added later
+without making earlier artifacts ambiguous. IDs that are global across PRDs stay
+unqualified. The contract names them.
 
 ---
 
@@ -197,25 +199,24 @@ Run 2.1–2.4 for **every** PRD the entry point lists. Then run 2.5 across them.
 ### 2.1 Read the approval state
 
 Read the PRD header — **at the brief's tag** when the entry point is a brief
-(`git show {tag}:{path-to-prd}`). Look for a `**Status**:` field.
+(`git show {tag}:{path-to-prd}`). Look for its `Status`.
 
-| Status | Action |
-|--------|--------|
-| `Approved` | Proceed to 2.2 |
-| `Draft`, or any non-approved value | **HALT** — see 2.4 |
-| Field absent | **HALT** — see 2.4. Do not infer approval from the file's existence |
+- `Approved`: proceed to 2.2
+- Any other value, or no such field: **HALT** — see 2.4. Do not infer approval from the
+  file's existence
 
 ### 2.2 Resolve the approved version
 
 The input is **the approved version**, not the file at `HEAD`. A file on a branch
 may be mid-revision even when its header still says `Approved`.
 
-**When the entry point is a brief**, the brief's *Draws on* table gives the tag.
-Verify it:
+**When the entry point is a brief**, the brief's *Draws on* table gives the tag. **If it
+gives none for a PRD: HALT**, name the PRD, and ask. Never look for a tag yourself, and
+never read the default branch in its place. Otherwise verify the tag:
 
 1. The tag exists: `git tag -l {tag}`
-2. The `**Version**:` in the PRD **at that tag** matches the version in the tag name
-3. The `**Kind**:` at that tag matches the brief's Kind column (if the PRD declares
+2. The `Version` in the PRD **at that tag** matches the version in the tag name
+3. The `Kind` at that tag matches the brief's Kind column (if the PRD declares
    none, Step 3 infers it)
 
 Any mismatch means the brief is defective, and the PRD wins: **HALT**, report what
@@ -223,16 +224,15 @@ differs, and ask the user how to proceed. Do not correct the brief.
 
 **When the entry point is a single PRD**, resolve the tag from its header:
 
-<!-- soorma:begin id=intake-tag-form kind=convention -->
-1. Read the `**Version**:` field from the header (e.g. `1.1`)
-2. Find the matching tag: `git tag -l "prd-{initiative}-v{version}"`
-   (e.g. `prd-platform-foundations-v1.1`)
+1. Read `Version` from the header
+2. Put the initiative and that version into the tag's pattern, which the contract gives,
+   and look for the tag: `git tag -l "{tag}"`
 3. **If the tag exists**: this is the version to build against. Read the PRD content
-   **at that tag**, not at `HEAD` —
-   `git show prd-{initiative}-v{version}:{path-to-prd}`
-4. **If no tag exists**: fall back to the merge commit named in the `Status` field
-   (e.g. `via PR #4`). Resolve it with `gh pr view {n} --json mergeCommit`
-<!-- soorma:end id=intake-tag-form -->
+   **at that tag**, not at `HEAD` — `git show {tag}:{path-to-prd}`
+4. **If no tag exists**: fall back to the merge commit of the review named in the note of
+   the `Status` field (e.g. `via PR #4`). Ask the code host for it: this is the capability
+   *a change request's merge commit*. Resolve it with `gh pr view {n} --json mergeCommit`.
+   A brief has no such fallback
 5. **If neither resolves**: HALT. Report that the PRD claims approval but the
    approved version cannot be identified, and ask the user to confirm which commit
    or tag to build against. Do not default to `HEAD`
@@ -255,12 +255,12 @@ review PR, so a PRD at v1.3 has been reviewed four times.
 #5, #19 and #21. A version tag is on its merge commit, so each tag leads to its PR:
 
 ```
-git -C {prd-repo} tag -l "prd-{initiative}-v*" --sort=v:refname
+git -C {prd-repo} tag -l "{the tag's pattern, with * for the version}" --sort=v:refname
 gh pr list --repo {prd-repo} --search $(git -C {prd-repo} rev-list -n1 {tag}) --state merged
 ```
 
-- **Full intake**: read the PR for every `prd-{initiative}-v*` tag up to and including
-  the one built against
+- **Full intake**: read the PR for every tag of this PRD, by that pattern, up to and
+  including the one built against
 - **Delta intake** (Step 9.3): read the PRs for the tags after the old one, up to and
   including the new one
 <!-- soorma:end id=intake-review-prs -->
@@ -305,14 +305,11 @@ Run these when the entry point lists more than one PRD, or a PRD's header names 
 upstream PRD. They report and ask; neither halts. Record each result in the coverage
 map, and each answer in `audit.md` and beside the PRD in `{{build-state-file}}`.
 
-<!-- soorma:begin id=intake-upstream-example kind=history -->
-**Upstream consistency.** A PRD may name an upstream PRD at a tag (for example
-`**Upstream PRD**: platform-foundations at prd-platform-foundations-v1.3`). If the
-brief draws on that upstream PRD at a different tag, the two were approved against
-different versions of each other. That is often harmless — an additive amendment to
-the upstream PRD does not require re-tagging the downstream one — but it is not
-{{build-method-name}}'s to judge:
-<!-- soorma:end id=intake-upstream-example -->
+**Upstream consistency.** A PRD may name one or more upstream PRDs, each at a tag
+(`Upstream PRDs`). Check each one. If the brief draws on that upstream PRD at a different
+tag, the two were approved against different versions of each other. That is often
+harmless — an additive amendment to the upstream PRD does not require re-tagging the
+downstream one — but it is not {{build-method-name}}'s to judge:
 
 ```markdown
 **⚠️ PRD versions disagree**
@@ -328,13 +325,11 @@ B) Wait — the PRDs need reconciling in {prd-repo} first
 [Answer]:
 ```
 
-<!-- soorma:begin id=intake-newer-tag kind=convention -->
-**Newer approved tag.** If the PRD repository has a newer `prd-{initiative}-v*` tag
-than the brief cites, report it and ask. **Never upgrade silently.** A PR that amends
-a PRD re-cites the briefs that use it, so a brief citing an older tag is stale, or
+**Newer approved tag.** If the PRD repository has a newer tag of a PRD, by the contract's
+pattern, than the brief cites, report it and ask. **Never upgrade silently.** A PR that
+amends a PRD re-cites the briefs that use it, so a brief citing an older tag is stale, or
 the newer version is deliberately not part of this slice. Options: build against the
 brief's tag, or wait for the brief to be re-cited.
-<!-- soorma:end id=intake-newer-tag -->
 
 ---
 
@@ -343,7 +338,7 @@ brief's tag, or wait for the brief to be re-cited.
 Different kinds of PRD imply different unit decompositions and different NFR
 profiles. Do not assume one shape.
 
-1. Read a `**Kind**:` field from the PRD header if present
+1. Read `Kind` from the PRD header if present. The contract lists the kinds
 2. **If absent**, infer from structure and **confirm with the user before relying
    on it** — never proceed on an unconfirmed inference:
 
@@ -366,8 +361,8 @@ profiles. Do not assume one shape.
    - `tenant-agentic-system` → neither applies; units follow ordinary decomposition
 <!-- soorma:end id=intake-kind-effects -->
 
-This list is **open**. A kind not listed here is not an error — record it, treat it
-as `generic`, and note that its stage mapping is undefined.
+The contract's list is **open**. A kind that isn't in it is not an error — record it, treat
+the PRD as ordinary requirements input, and note that its stage mapping is undefined.
 
 ---
 
@@ -406,7 +401,6 @@ For each Inception stage, decide what the PRDs together already settle. Create
 `{INITIATIVE_ROOT}/inception/prd-intake/prd-coverage-map.md`:
 
 <!-- soorma:in-fence id=intake-map-invariant kind=architecture text="(I11)" -->
-<!-- soorma:in-fence id=intake-map-build-sequence kind=convention text="build-sequence.md" -->
 ```markdown
 # PRD Coverage Map
 
@@ -428,9 +422,9 @@ For each Inception stage, decide what the PRDs together already settle. Create
 
 | Check | Result | Decision |
 |---|---|---|
-| Upstream consistency, per PRD that names an upstream | Consistent / Differs: {detail} | {answer, if asked} |
+| Upstream consistency, per PRD and each upstream it names | Consistent / Differs: {detail} | {answer, if asked} |
 | Newer approved tag than the brief cites | None / {key}: `{tag}` | {answer, if asked} |
-| Milestone against `build-sequence.md` | Matches / {mismatch} | {answer, if asked} |
+| Milestone against the build sequence | Matches / {mismatch} / No build sequence | {answer, if asked} |
 
 ## Slice Scope for This Repository
 
@@ -533,23 +527,20 @@ the rest as context.
 
 ### 1. Open questions deferred to engineering
 
-<!-- soorma:begin id=intake-open-questions kind=convention -->
-Scan every `open-questions.md` under the PRD's initiative (framing and
-plane-analysis). For each entry:
+Scan the PRD's open questions lists, in every file that the contract names. For each
+question:
 
-| PRD status | Deferred to | Action |
-|---|---|---|
-| `Answered` | — | Nothing to import — it is settled, and the PRD carries the decision |
-| `Deferred` | `engineering AI-DLC` | **Import.** Add to `## Deferred Questions` in `{{build-state-file}}` with its PRD ID qualified by key (`PF OQ-7`), deferred to the stage or unit that must answer it |
-| `Deferred` | a later layer or another initiative | Not {{build-method-name}}'s. Record in the coverage map as context only |
-| `Awaiting Answer` | — | **Anomaly — halt and ask.** An unanswered question blocks the PRD's own approval gate, so an `Approved` PRD should contain none. Do not answer it yourself |
-<!-- soorma:end id=intake-open-questions -->
+- **`Deferred`, to engineering** under the name that the contract gives: **import it.** Add
+  it to `## Deferred Questions` in `{{build-state-file}}` with its PRD ID qualified by key
+  (`{key} OQ-n`), deferred to the stage or unit that must answer it
+- **`Deferred`, to anything else**, such as a later layer or another initiative: not
+  {{build-method-name}}'s. Record it in the coverage map as context only
+- **`Awaiting Answer`**: **anomaly — halt and ask.** An unanswered question blocks the PRD's
+  own approval gate, so an approved PRD should contain none. Do not answer it yourself
+- **Any other**: nothing to import. It is settled, and the PRD carries the decision
 
-<!-- soorma:begin id=intake-status-shared kind=convention -->
-The status values are shared with `soorma-prd` deliberately — see
-`common/question-format-guide.md`. A question imported here behaves exactly like
-one {{build-method-name}} deferred itself.
-<!-- soorma:end id=intake-status-shared -->
+These statuses mean the same as in `common/question-format-guide.md`, deliberately. A
+question imported here behaves exactly like one {{build-method-name}} deferred itself.
 
 ### 2. Decisions left to technical design
 
@@ -605,14 +596,12 @@ them not on the brief's list.
 
 **Each question gets exactly one outcome**:
 
-<!-- soorma:begin id=intake-outcomes-label kind=convention -->
 | Outcome | Meaning | Action |
 |---|---|---|
 | **Answered by a PRD** | Read closely, a PRD this slice draws on settles it | Cite the key-qualified section. Not a gap. Recorded so the reasoning stays visible |
 | **Technology** | Two competent engineers could answer differently without either being wrong | Record the decision, its rationale, and any constraint a PRD still places on it. Confirmed at Requirements Analysis |
-| **Specification** | One answer is required and no PRD gives it | Classify and route by [prd-gap-classification.md](prd-gap-classification.md), as an intake gap (`GAP-INT-{nnn}`) |
-| **Erratum** | A PRD is internally inconsistent, but its normative content is unambiguous and the build is unaffected | Report it on the PRD repository without the `spec-gap` label. It rides that PRD's next amendment |
-<!-- soorma:end id=intake-outcomes-label -->
+| **Specification** | One answer is required and no PRD gives it | Classify and route by [prd-gap-classification.md](prd-gap-classification.md), as an intake gap |
+| **Erratum** | A PRD is internally inconsistent, but its normative content is unambiguous and the build is unaffected | Report it on the PRD repository without a gap's label. It rides that PRD's next amendment |
 
 Apply the classification test in
 [prd-gap-classification.md](prd-gap-classification.md), Step 1, including its
@@ -703,6 +692,7 @@ code generation instead of planning is the failure this step prevents.
 - **Handed over**: {n} deferred questions, {n} technical-design decisions, {n} open risks recorded
 - **Classified at intake**: {n} answered by a PRD, {n} technology, {n} specification gaps, {n} errata
 - **L1 domain sources registered**: {count} sections
+- **Inferred, because the field was missing**: {field} of {brief | key}: {value}, … | none
 - **Divergence assessment**: after Reverse Engineering *(brownfield only; Step 6)*
 
 Artifacts:
@@ -751,7 +741,7 @@ And add:
 - **Built against**: `{tag}` (commit `{sha}`)
 - **Kind**: {kind} ({declared | inferred, confirmed by the user})
 - **Status verified**: Approved ({source})
-- **Upstream check**: {none declared | declares {key} @ `{tag}`: consistent | declares {key} @ `{tag}`, brief draws on `{tag}`: accepted, see audit {timestamp}}
+- **Upstream check**: {none declared | for each: declares {key} @ `{tag}`: consistent | declares {key} @ `{tag}`, brief draws on `{tag}`: accepted, see audit {timestamp}}
 - **L1 sources**: {key} §n, …
 
 ### Intake History
@@ -826,22 +816,20 @@ Re-run Steps 1.2–1.5 at the brief's new pin, including the status check.
 
 ### 9.3 Re-intake each PRD
 
-<!-- soorma:begin id=intake-delta-path kind=convention -->
 | Case | Action |
 |---|---|
 | A PRD new to the initiative | Full intake: Steps 2–5.6 |
-| A PRD at a new tag | Delta intake: Step 2 at the new tag, including the review PRs for each tag after the old one (Step 2.3); read the Amendment sections added between the tags and `git diff {old-tag} {new-tag} -- aiprd-docs/{initiative}/`; re-assess only the coverage-map rows they touch, and re-run Step 5.5 for anything new |
+| A PRD at a new tag | Delta intake: Step 2 at the new tag, including the review PRs for each tag after the old one (Step 2.3); read the Amendment sections added between the tags and `git diff {old-tag} {new-tag} -- {the initiative's folder, by the contract}`; re-assess only the coverage-map rows they touch, and re-run Step 5.5 for anything new |
 | A PRD at an unchanged tag | Nothing |
 | A PRD no longer in *Draws on* | Remove its rows from scope. Its subsection moves to Intake History; gaps raised against it are kept |
-<!-- soorma:end id=intake-delta-path -->
 
 Then re-run the cross-PRD checks (Step 2.5) across all PRDs.
 
 ### 9.4 Re-assess every gap not yet resolved
 
-For each gap in `## PRD Specification Gaps` whose status is not `Resolved`,
-`Reclassified` or `Open — contract` (a contract-backed question waits on a contract
-tag, not a PRD tag, and is resolved by re-pinning: see
+For each gap in `## PRD Specification Gaps` that is neither resolved nor reclassified,
+and isn't a contract-backed question (that waits on a contract tag, not a PRD tag, and is
+resolved by re-pinning: see
 [prd-gap-classification.md](prd-gap-classification.md), *Where Resolution Happens*):
 
 1. Read the section claimed to answer it — an issue comment usually links it — **at

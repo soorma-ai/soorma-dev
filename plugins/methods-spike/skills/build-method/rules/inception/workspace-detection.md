@@ -77,17 +77,16 @@ the milestone, the PRDs it draws on at their tags, and what each repository buil
 Briefs and PRDs normally live in a **different repository** from the application
 code. Scan **every workspace root**, not just `{TARGET_REPO_ROOT}`:
 
-<!-- soorma:begin id=workspace-brief-search kind=convention -->
-1. Search each root for slice briefs (`backlog/*.md` with `**Kind**: Slice brief`)
-   and PRDs (`aiprd-docs/{initiative}/requirements/prd.md`), plus any path the user
-   named explicitly (an explicit reference wins over discovery). See
+1. Read the hand-off contract in full: `contract/contract.md` in the copy. It says where
+   slice briefs and PRDs are, and what each field in them may hold. No rule repeats that
+2. Search each root for slice briefs and PRDs in the places that the contract gives, plus
+   any path the user named explicitly (an explicit reference wins over discovery). See
    [prd-intake.md](prd-intake.md), Step 1.1, for choosing between them
-<!-- soorma:end id=workspace-brief-search -->
-2. **If none found**: record `PRD Intake: Not applicable — no PRD found` in
+3. **If none found**: record `PRD Intake: Not applicable — no PRD found` in
    `{{build-state-file}}` and continue normally. This is the common case, not an error
-3. **If found**: execute [prd-intake.md](prd-intake.md) in full before Requirements
+4. **If found**: execute [prd-intake.md](prd-intake.md) in full before Requirements
    Analysis. Its Step 2 is blocking — a PRD that is not `Approved` is not an input
-4. Log the outcome in `audit.md`
+5. Log the outcome in `audit.md`
 
 ## Step 1: Check for Existing {{build-method-name}} Project
 
@@ -156,7 +155,7 @@ stops fitting a full read, stop and propose Reverse Engineering.
 
 Create `{INITIATIVE_ROOT}/{{build-state-file}}`:
 
-<!-- soorma:in-fence id=workspace-milestone-example kind=history text="M1 — Walking skeleton" -->
+<!-- soorma:in-fence id=workspace-milestone-example kind=history text="M1" -->
 ```markdown
 # {{build-method-name}} State Tracking
 
@@ -164,7 +163,7 @@ Create `{INITIATIVE_ROOT}/{{build-state-file}}`:
 - **Project Type**: [Greenfield/Brownfield]
 - **Start Date**: [ISO timestamp]
 - **Current Stage**: INCEPTION - Workspace Detection
-- **Milestone**: [From the slice brief, e.g. "M1 — Walking skeleton", or "none (no slice brief)"]
+- **Milestone**: [From the slice brief, e.g. "M1", or "none (no slice brief)"]
 
 ## Workspace State
 - **Existing Code**: [Yes/No]

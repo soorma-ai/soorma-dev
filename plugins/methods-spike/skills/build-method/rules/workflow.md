@@ -134,10 +134,11 @@ edits a brief.**
 
 **Execution**:
 1. **MANDATORY**: Log any user input during this stage in audit.md
-2. Load all steps from `inception/prd-intake.md`
+2. Load all steps from `inception/prd-intake.md`. The form of PRDs and briefs is in the
+   hand-off contract, `contract/contract.md` in the copy, which Workspace Detection read
 3. Resolve the entry point - a slice brief, or a single PRD. Pin the brief to its
-   commit on the PRD repository's `main`. A brief that is not `Ready` or `In build`
-   is a warning: ask before proceeding
+   commit on the PRD repository's `main`. Its status can mean a warning or a halt: ask
+   before proceeding
 4. With a brief: scope intake to the brief's section for the target repository, and
    record the milestone. The rest of the brief is context, not scope
 5. **BLOCKING**, for **each** PRD the brief lists: verify approval state. A PRD whose
@@ -557,7 +558,7 @@ inside Code Generation, before its completion message, and is never the next sta
    - Performance test instructions (if applicable)
    - Additional test instructions as needed (contract tests, security tests, e2e tests)
 4. Create instruction files in build-and-test/ subdirectory: build-instructions.md, unit-test-instructions.md, integration-test-instructions.md, performance-test-instructions.md, build-and-test-summary.md
-5. Report open obligations: `Open`, `Awaiting PRD` and `Open — contract` gaps as separate counts, and, if the entry point is a slice brief, which of this repository's *Proves* items pass. {{build-method-name}} never edits the brief; the report is what lets a human move it to `Done`
+5. Report open obligations: every gap that is neither resolved nor reclassified, with a separate count for each status, and, if the entry point is a slice brief, which of this repository's *Proves* items pass. {{build-method-name}} never edits the brief; the report is what lets a human move it to `Done`
 6. **Wait for Explicit Approval**: Ask: "**Build and test instructions complete. Ready to proceed to Operations stage?**" - DO NOT PROCEED until user confirms
 7. **MANDATORY**: Log user's response in audit.md with complete raw input
 

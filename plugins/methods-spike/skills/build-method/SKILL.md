@@ -65,6 +65,7 @@ Read a stage's file in full when the stage starts, not from memory of an earlier
 | Stage | File |
 |---|---|
 | Workspace Detection | `COPY/build-method/rules/inception/workspace-detection.md` |
+| Workspace Detection, Step 0.4: the hand-off contract | `COPY/contract/contract.md` |
 | PRD Intake | `COPY/build-method/rules/inception/prd-intake.md` |
 | A question a PRD or a consumed contract leaves open | `COPY/build-method/rules/inception/prd-gap-classification.md` |
 | Reverse Engineering | `COPY/build-method/rules/inception/reverse-engineering.md` |
@@ -114,4 +115,5 @@ The session received a new index and a new record. Use the copy that this index 
 record into `audit.md` if it is due.
 
 Read the files under *Load at workflow start* again, then the file of the stage in progress and of
-each enabled extension. Then resume as `COPY/build-method/rules/common/session-continuity.md` says.
+each enabled extension. If the work uses a PRD, a slice brief or another repository's contract, read
+`COPY/contract/contract.md` again too. Then resume as `COPY/build-method/rules/common/session-continuity.md` says.

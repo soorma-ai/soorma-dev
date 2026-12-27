@@ -18,6 +18,7 @@ from pathlib import Path
 PACKAGE = Path(__file__).resolve().parents[3] / "plugins" / "methods-spike"
 CONTRACT = PACKAGE / "contract" / "contract.md"
 TEMPLATES = PACKAGE / "contract" / "templates"
+RULES = PACKAGE / "skills" / "build-method" / "rules"
 
 NEEDED, IF_DEFERRED, OPTIONAL = "Required", "Required if the status is `Deferred`", "Optional"
 # Each artifact's section, with its fields in order (X-3 A). The brief's names are those of soorma's briefs (X-4 C). A
@@ -103,6 +104,52 @@ HEADERS = {
 **Status**: **Ready**, 2026-11-24 — ...<br/>
 """, {"Kind": "Slice brief. Not a PRD", "Status": "Ready"}),
 }
+# Check 3, criterion 1, as V-1 A and C-2 A read it. What gives away one of today's configured values in a rule: a piece of
+# it, or a tag in its pattern. The method's own tokens aren't among them, but the contract's are.
+CONFIGURED = re.compile(r"aiprd-docs|prd-\{initiative\}|\bprd-[a-z-]+-v[\d*{]|backlog/|build-sequence\.md|engineering AI-DLC"
+                        r"|spec-gap|Specification gap from build|`(?:plane|tenant-agentic-system|generic)`|\bOB-n\b|\bI11\b"
+                        r"|\{\{(?:prd-|brief-|build-sequence|engineering-|gap-|global-)")
+# Each field with a list of values. A longer value stands before one that it begins with.
+VALUES_OF = {
+    "a PRD's status": ["Draft", "Approved"],
+    "a PRD's kind": ["plane", "tenant-agentic-system", "generic"],
+    "a question's status": ["Awaiting Answer", "Answered", "Deferred"],
+    "a brief's status": ["Draft", "Ready", "In build", "Done"],
+    "a gap's status": ["Open — contract", "Open", "Awaiting PRD", "Resolved — PRD amended", "Resolved — answered elsewhere",
+                       "Resolved — contract amended", "Resolved — clarified, no PRD change", "Reclassified as technology"],
+}
+# V-1 A's written list: every place in a rule that may still state such a value, by a piece of its text.
+INVARIANTS = "extensions/soorma-platform-invariants/soorma-platform-invariants"
+WRITTEN_LIST = {
+    # Soorma's kinds of PRD, in its anchored parts, until the split (D8u).
+    "workflow.md": ["**Platform and PRD-backed work**: the unit shape follows",
+                    # The build's own questions (C-5 A).
+                    "- **Question status** — `Awaiting Answer` blocks a gate"],
+    "inception/units-generation.md": [
+        "on. A PRD's kind says what the PRD is.", "| Server-side operations of a plane's data or control face",
+        "kind `plane`, but a `plane` PRD does not make every unit a plane face. Kind still",
+        # Soorma's own examples of a tag (C-8 A).
+        "| NFR profile source | PF §9 NFR Profile @", "| NFR profile source | PF §11 *Harness Surface*"],
+    "inception/prd-intake.md": [
+        "| Plane specifications (data plane / control plane)", "| A tenant's agentic system built **on** the platform",
+        "| Neither matches |", "- any PRD of kind `plane`", "not the kind. A plane face needs a PRD of kind `plane`",
+        "`plane` PRD does not make every unit a plane face. A unit that would build", "- `tenant-agentic-system` → neither",
+        "For a `plane` PRD these are typically:",
+        # Soorma's own ID, and its conversion of old gaps (C-8 A).
+        "| Technology selection | — (I11) |", "5. Convert `## PRD Specification Gaps` to the register format"],
+    f"{INVARIANTS}.md": ["**Inherited from the approved PRD, never re-decided here.**", "**With several `plane` PRDs**",
+                         "### I11 — No technology selection", "| I11 | Addressed |"],
+    f"{INVARIANTS}.opt-in.md": ["signal is any PRD whose kind is `plane`", "(PRD kind `tenant-agentic-system`)"],
+    # The build's own questions (C-5 A).
+    "common/question-format-guide.md": ["| `Awaiting Answer` | Not yet answered |"],
+}
+# The files that may hold every value of a field, and why.
+MAY_HOLD_ALL = {
+    ("common/question-format-guide.md", "a question's status"): "the build's own questions (C-5 A)",
+    ("inception/prd-intake.md", "a PRD's kind"): "soorma's table of kinds, in an anchored part (V-1 A)",
+    ("inception/prd-intake.md", "a PRD's status"): "`Draft` is a brief's status there, and `Approved` a PRD's",
+    ("inception/prd-intake.md", "a question's status"): "**Answered** is what became of a gap there, not a question's status",
+}
 OF_AN_ARCHITECTURE = ["prd-kinds", "global-ids"]  # D8b takes these two from architecture deltas
 
 
@@ -161,6 +208,40 @@ def fields_in_template(text):
         if not line.startswith("|"):
             head = None
     return found
+
+
+def rule_files():
+    return {path.relative_to(RULES).as_posix(): path.read_text(encoding="utf-8") for path in sorted(RULES.rglob("*.md"))}
+
+
+def blocks(text):
+    """The text's paragraphs, list items and tables (C-2 A). A line with only a comment ends one too."""
+    found, table = [[]], False
+    for line in text.splitlines():
+        start = re.match(r"\s*(?:[-*]|\d+\.) ", line)
+        if not line.strip() or line.lstrip().startswith("<!--") or start or line.lstrip().startswith("|") != table:
+            found.append([])
+        table = line.lstrip().startswith("|")
+        if line.strip() and not line.lstrip().startswith("<!--"):
+            found[-1].append(line)
+    return ["\n".join(block) for block in found if block]
+
+
+def values_in(text, values):
+    """Which of a field's values a text gives: in backticks, in bold, or after a name and a colon (C-9 A, reading 5)."""
+    text, found = " ".join(text.split()), set()
+    for value in values:
+        text, count = re.subn(rf"(`|\*\*|: ){re.escape(value)}(?![\w-])", r"\1", text)
+        if count:
+            found.add(value)
+    return found
+
+
+def stated(text):
+    """Every place in a rule that states a configured value, or two values of a field."""
+    places = [line.strip() for line in text.splitlines() if CONFIGURED.search(line) and not line.lstrip().startswith("<!--")]
+    return places + [block.strip() for block in blocks(text)
+                     if any(len(values_in(block, values)) > 1 for values in VALUES_OF.values())]
 
 
 def plain(value):
@@ -326,6 +407,44 @@ class Contract(unittest.TestCase):
         self.assertEqual(chosen, {name: entry["value"] for name, entry in values.items() if entry["from"] == "example"})
         for value in chosen.values():
             self.assertIn(value, self.section("## The PRD", copy))
+
+    def test_no_rule_states_a_value_of_the_contract_outside_the_written_list(self):
+        """Check 3, criterion 1, by V-1 A and C-2 A. The list holds nothing that is gone, either."""
+        files = rule_files()
+        self.assertLessEqual(set(WRITTEN_LIST), set(files))
+        for name, text in files.items():
+            listed, places = WRITTEN_LIST.get(name, []), stated(text)
+            with self.subTest(rule=name):
+                self.assertEqual([], [place for place in places if not any(piece in place for piece in listed)])
+                self.assertEqual([], [piece for piece in listed if not any(piece in place for place in places)])
+
+    def test_no_rule_file_holds_every_value_of_a_field(self):
+        """C-2 A."""
+        found = {(name, field) for name, text in rule_files().items() for field, values in VALUES_OF.items()
+                 if values_in(text, values) == set(values)}
+        self.assertEqual(set(MAY_HOLD_ALL), found)
+
+    def test_the_gap_rule_has_the_entrys_fields_in_order_and_only_blanks(self):
+        """C-4 A."""
+        form = re.search(r"^```markdown\n(## GAP-.*?)^```$", rule_files()["inception/prd-gap-classification.md"], re.S | re.M)[1]
+        lines = [line for line in form.splitlines() if line]
+        self.assertEqual("## GAP-{id}: {summary}", lines[0])
+        found = ["ID", "Summary", *(match[1] or match[2] for line in lines[1:]
+                                    if (match := re.match(r"\*\*(.+?)\*\*:|### (.+)", line)))]
+        self.assertEqual([row[0].strip("`") for row in self.fields("## The gap entry")], found)
+        self.assertEqual([], [line for line in lines[1:]
+                              if not re.fullmatch(r"\*\*[^*]+\*\*: \{[^{}]+\}|### [^{}]+|\{[^{}]+\}", line)])
+
+    def test_the_rules_that_need_the_contract_name_it(self):
+        """V-13, reading 6, and C-3 A: by its place in the copy, and before Workspace Detection searches."""
+        files, place = rule_files(), "`contract/contract.md`"
+        for name in ("workflow.md", "inception/workspace-detection.md", "inception/prd-intake.md",
+                     "inception/prd-gap-classification.md"):
+            with self.subTest(rule=name):
+                self.assertIn(place, files[name])
+        self.assertEqual([], [name for name, text in files.items() if "contract.md)" in text])
+        step = section(files["inception/workspace-detection.md"], "### Step 0.4: Detect a Slice Brief or PRD (ALWAYS EXECUTE)")
+        self.assertRegex(step, r"(?sm)^1\. .*?`contract/contract\.md`.*?^2\. .*?[Ss]earch")
 
 
 if __name__ == "__main__":
