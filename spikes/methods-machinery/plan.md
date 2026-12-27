@@ -5,7 +5,7 @@
 **Status**: decided, in block S2b, with four points added in block S2c ([the
 record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2's
 three rounds are done too: [assembly](assembly.md), [the session start](session-start.md), and [the names and the
-fixtures](names-and-fixtures.md).
+fixtures](names-and-fixtures.md). Slice 3 has its own plan: [the contract and the sessions](contract-and-sessions.md).
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds

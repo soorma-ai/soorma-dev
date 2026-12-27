@@ -865,7 +865,8 @@ class Form(Case):
 
     def test_the_record_has_the_form_that_the_contract_gives(self):
         """ST7 A: the fields, their order and their words come from the contract's own table."""
-        table = (self.plugin / "contract" / "contract.md").read_text(encoding="utf-8")
+        contract = (self.plugin / "contract" / "contract.md").read_text(encoding="utf-8")
+        table = contract.partition("\n## The provenance record\n")[2].partition("\n## ")[0]
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in table.splitlines() if line.startswith("| `")]
         fields = {row[0].strip("`"): row for row in rows}
         words = {name: re.findall(r"`([^`]+)`", fields[name][1]) for name in ("start", "rebuild", "copy", "input")}

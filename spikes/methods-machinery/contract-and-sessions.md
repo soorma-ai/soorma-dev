@@ -6,8 +6,11 @@ Slice 2 built the machinery and judged it by script. This slice writes the hand-
 build reads through it, and lets real sessions run on the result. It is judged by the regression, checks 3, 4, 5 and 8,
 and one run of check 7, all in [the plan](plan.md), section 5.
 
-**Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Nothing is built. Section 5 holds the
-open points, V-1 to V-13. Where a round below depends on one, it is written as recommended and names the point.
+**Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
+built: the contract, its templates and its values (block S3c). Nothing else is. The open points of section 5, V-1 to
+V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
+stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
+up in the first part, X-1 to X-8, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -170,8 +173,8 @@ intake runs:
 |---|---|
 | A bare `Read` in the allowed tools covers files outside the working folder | Sourced: Claude Code's page `permissions`, read 2026-12-25 ([stage 1's plan](../methods-loading/plan.md), section 1) |
 | It worked for a copy outside the session's folder | Seen: probe 2 read all its rules that way ([the record](../methods-loading/record.md), *The probes' result*). Its command had the same option |
-| It covers the plugin's data folder too, which is by default below Claude Code's own configuration folder | **The working session's understanding, unverified.** No source here says that this folder is treated differently, and no run has read there yet |
-| `Bash(mkdir *)` and `Bash(git *)` allow the setup and the reads at a tag | **The working session's understanding, unverified.** `Bash(date *)` and `Bash(ls *)` have the same form, and worked in stage 1 and in probe 2 |
+| It covers the plugin's data folder too, which is by default below Claude Code's own configuration folder | Sourced: the review read Claude Code's pages `permissions`, `cli-reference` and `plugins-reference` on 2026-12-27 (block S3b). A bare `Read` "matches all Read tool calls", with network paths as the only exception. The folder is `~/.claude/plugins/data/<id>/`, and no read protection for it is documented. No run has read there yet |
+| `Bash(mkdir *)` and `Bash(git *)` allow the setup and the reads at a tag | Sourced: the same reading of the same three pages, on 2026-12-27 (block S3b). A rule like `Bash(git *)` matches `git fetch`, `git log` and `git show`. In a compound command, every part must be allowed. `Bash(date *)` and `Bash(ls *)` have the same form, and worked in stage 1 and in probe 2 |
 
 **Why not only the cache's folder?** A bare `Read` allows more than Z-4 A needs. Stage 1 weighed this for its own runs:
 a rule with a path gains little, because `Grep` and `Glob` still reach everywhere, and a mistake in its form would refuse
@@ -192,6 +195,11 @@ edited copy stays refused.
 - **Any capability that check 6 turns out to need.** A new entry is a finding, and check 5's criteria 1 to 3 run again.
 
 **Slice 5**: check 7's comparison, questions 6 and 7, and the human's decision on the copy's form.
+
+**The split** (D8u): the fallback for a single PRD that is approved but has no tag (X-2 B). FC-1's second core rule says
+that a build reads an approved PRD "at a tag, never a branch head". The contract keeps today's fallback, which reads such
+a PRD at the merge commit that its `Status` names. A merge commit is no branch head, but it is no tag either. The split
+settles which of the two gives way.
 
 **The seams**:
 
@@ -272,3 +280,30 @@ The readings in V-13:
     couldn't make (criterion 10), not a command that it needed.
 12. **The session picks the adapter by the repository's remote**, and uses `manual.md` if the remote is none that it has an
     adapter for. Finding the host by script is HO-3's, and stays out.
+
+### Decided for round 1's first part
+
+These came up while reading for the contract, in block S3b. Block S3c decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| X-1 | May five tests change that section 4 doesn't name? | **A**: yes, and only so. `test_rebuild.py` counts two more files. The two tests of the record's form, in `test_start.py` and `test_package_base.py`, read only the record's section of the contract. In `test_package_base.py`, the test of the copy with no layer and the test of the package's hash list the two templates, and the first compares the contract with the text that the typed defaults give |
+| X-2 | What if a single PRD, with no brief, is approved but has no tag? | **B**: the contract states today's fallback, for a single PRD only: the merge commit of the review that `Status` names, read with the code host's capability "a change request's merge commit". A brief that names a PRD without a tag still halts. The gap to FC-1 waits for the split (section 3) |
+| X-3 | Which fields are required? | **A**: in the PRD's header, `Status` and `Version`. In the brief, all but its `Status`, the key and kind of a PRD, `Initiative docs`, the outcome, the items to decide at intake, the questions to watch, the rules and the order. In the other artifacts all, though an open question has a target and a reason only if it is deferred |
+| X-4 | What are the parts of the brief called? | **C**: by the headings and row names of soorma's two briefs, as they are. The review read them, and block S3c lists them |
+| RV38-Q1 | What do `Owns` and `Consumes` hold when there is nothing? | **A**: "—", as today |
+| X-5 | Where are a PRD's open questions, if an organization changes `prd-path`? | **A**: in the initiative's folder, which is `prd-path` up to and including `{initiative}`. That must be a whole folder name |
+| X-6 | A gap's status is `Awaiting PRD: {plane}` today. Does the contract say "plane"? | **A**: no, it says `Awaiting PRD: {subject}` |
+| X-7 | Which parts are marked as used by no check? | **A**: the build sequence, the contract-backed question, and the steps amendment, re-cite and re-intake |
+| X-8 | Are the smaller readings below right? | **A**: all of them |
+
+The readings in X-8:
+1. **Field names are in backticks in every table**, as in the provenance record's, so a script reads one form.
+2. **The contract-backed question lists only the five fields that differ** from a gap entry. Its issue's title is fixed
+   text, because section 1's table has no value for it.
+3. **Each template is a block to copy**, so the line with the license doesn't end up in somebody's PRD.
+4. **A kind of PRD outside the list counts as ordinary requirements input.** An organization's own list may not hold the
+   word `generic`.
+5. **The new tests are in `test_contract.py`**. `test_package.py` doesn't change in this part, because the head doesn't name
+   the contract yet.
+6. **The package's README calls the contract a stub until the fourth part**, which changes that README.

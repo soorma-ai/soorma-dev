@@ -100,7 +100,7 @@ class Rebuilding(Case):
         shutil.rmtree(self.copy)
         subprocess.run([sys.executable, "-I", str(PACKAGE / "machinery" / "assemble.py"), "--base", str(PACKAGE),
                         "--out", str(self.copy)], check=True, capture_output=True)
-        self.assert_matches(self.check([], PACKAGE), count=40)
+        self.assert_matches(self.check([], PACKAGE), count=42)
         self.edit("build-method/rules/construction/code-generation.md")
         self.assert_says(["mismatched: build-method/rules/construction/code-generation.md was edited"],
                          self.check([], PACKAGE))

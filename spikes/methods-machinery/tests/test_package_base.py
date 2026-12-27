@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Tests for the real package as a base: its version, its base.json, its stub contract and the tokens in its rules.
+"""Tests for the real package as a base: its version, its base.json, its contract's place and the tokens in its rules.
 
 They run the assembly command on plugins/methods-spike as it is in the working tree. Expected hashes come from
-shasum and git, and expected values from D8g, D8p and session-start.md, never from assemble.py.
+shasum and git, and expected values from D8g, D8p, session-start.md and contract-and-sessions.md, never from assemble.py.
 """
 
 import json
@@ -19,9 +19,18 @@ PACKAGE = SPIKE.parents[1] / "plugins" / "methods-spike"
 RULES = PACKAGE / "skills" / "build-method" / "rules"
 SOURCE = "https://github.com/soorma-ai/soorma-dev"
 VALUES = {"build-method-name": "AI-DLC", "build-docs-folder": "aidlc-docs", "build-state-file": "aidlc-state.md",
-          "missing-base": "stop", "base-source": SOURCE}
+          "missing-base": "stop", "base-source": SOURCE,
+          "prd-path": "aiprd-docs/{initiative}/requirements/prd.md", "prd-tag": "prd-{initiative}-v{version}",
+          "prd-kinds": "plane, tenant-agentic-system, generic", "brief-folder": "backlog",
+          "build-sequence": "aiprd-docs/build-sequence.md", "engineering-name": "engineering AI-DLC",
+          "gap-label": "spec-gap", "gap-title": "Specification gap from build: {summary} ({GAP ids})",
+          "global-ids": "OB-n, I1 to I11"}
 OTHERS = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes", "build-state-file": "progress.md",
-          "missing-base": "continue", "base-source": "../a-mirror"}
+          "missing-base": "continue", "base-source": "../a-mirror",
+          "prd-path": "specs/{initiative}/spec.md", "prd-tag": "{initiative}/{version}", "prd-kinds": "service, library",
+          "brief-folder": "slices", "build-sequence": "specs/order.md", "engineering-name": "the build",
+          "gap-label": "open-point", "gap-title": "Open point: {summary} ({GAP ids})", "global-ids": "X-n"}
+CONTRACT_FILES = ["contract/contract.md", "contract/templates/prd-header.md", "contract/templates/slice-brief.md"]
 
 # The rules as they were at cef2911, before any token (T-2 A). From
 # `git ls-tree -r cef2911:plugins/methods-spike/skills/build-method/rules`. CI's clone doesn't hold that commit.
@@ -116,6 +125,14 @@ def shasum_of(data):
     return subprocess.run(["shasum", "-a", "256"], input=data, capture_output=True, check=True).stdout.split()[0].decode()
 
 
+def contract_with(values):
+    """The package's contract, with these typed values in place of its tokens."""
+    text = (PACKAGE / "contract" / "contract.md").read_text(encoding="utf-8")
+    for name, value in values.items():
+        text = text.replace("{{" + name + "}}", value)
+    return text
+
+
 def files_in(folder):
     return {file.relative_to(folder).as_posix(): file.read_bytes() for file in folder.rglob("*") if file.is_file()}
 
@@ -167,16 +184,20 @@ class PackageBase(unittest.TestCase):
         copy = self.check_default_copy()
         rules = {f"build-method/rules/{path}" for path in files_in(RULES)}
         self.assertEqual(39, len(rules))
-        self.assertEqual({*rules, "contract/contract.md", "copy.json"}, set(copy))
-        self.assertEqual((PACKAGE / "contract" / "contract.md").read_bytes(), copy["contract/contract.md"])
+        self.assertEqual({*rules, *CONTRACT_FILES, "copy.json"}, set(copy))
+        self.assertEqual(contract_with(VALUES), copy["contract/contract.md"].decode())
 
     def test_with_other_values_the_names_change_and_nothing_else(self):
-        """Assembly's criterion 8. The expected text is the confirmed copy, with the names replaced here."""
+        """Assembly's criterion 8. The expected text is the confirmed copy, with the names replaced here.
+
+        The contract's own values are in the contract only, until the rules point there.
+        """
         default = self.check_default_copy()
         (self.root / "copy").rename(self.root / "default")
         copy = self.check_built(self.layer("organization", OTHERS))
         self.assertEqual(set(default), set(copy))
-        for path in sorted(set(default) - {"copy.json"}):
+        self.assertEqual(contract_with(OTHERS), copy["contract/contract.md"].decode())
+        for path in sorted(set(default) - {"copy.json", "contract/contract.md"}):
             with self.subTest(path):
                 kept = default[path].decode().split(OWNER)
                 for name in ("build-method-name", "build-docs-folder", "build-state-file"):
@@ -262,13 +283,14 @@ class PackageBase(unittest.TestCase):
                 self.assertEqual(expected[path], copy[path].decode())
 
     def test_the_record_lists_the_replacement_and_the_organizations_four_values(self):
-        """Q-2 A and Q-4 A: the layer leaves missing-base alone, so the package's own default holds."""
+        """Q-2 A and Q-4 A: the layer leaves every other value alone, so the package's own defaults hold."""
         record = json.loads(self.check_built(ORGANIZATION)["copy.json"])
         self.assertEqual([{"layer": "example-org", "name": "opening", "target": "welcome-opening"}], record["replacements"])
         theirs = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes",
                   "build-state-file": "progress.md", "base-source": "../base"}
-        self.assertEqual({**{name: {"value": value, "from": "example-org"} for name, value in theirs.items()},
-                          "missing-base": {"value": "stop", "from": "methods-spike"}}, record["values"])
+        self.assertEqual({**{name: {"value": value, "from": "methods-spike"} for name, value in VALUES.items()},
+                          **{name: {"value": value, "from": "example-org"} for name, value in theirs.items()}},
+                         record["values"])
         layer = json.loads((ORGANIZATION / "layer.json").read_text(encoding="utf-8"))
         self.assertEqual({name: {"value": value, "lock": False} for name, value in theirs.items()}, layer["values"])
         self.assertNotIn("locks", layer)  # No layer comes below this one, so it has nothing to lock.
@@ -279,7 +301,7 @@ class PackageBase(unittest.TestCase):
         copy = self.check_built()
         record = json.loads(copy.pop("copy.json"))
         listed = shasum(self.root / "copy", copy)
-        read = [".claude-plugin/plugin.json", "base.json", "contract/contract.md",
+        read = [".claude-plugin/plugin.json", "base.json", *CONTRACT_FILES,
                 *(f"skills/build-method/rules/{path}" for path in files_in(RULES))]
         self.assertEqual([{"kind": "base", "name": "methods-spike", "version": "0.1.0",
                            "sha256": shasum_of(shasum(PACKAGE, read))}], record["inputs"])
@@ -306,15 +328,20 @@ class PackageBase(unittest.TestCase):
 
     def test_a_team_can_set_only_the_methods_name_and_the_stop(self):
         """D8g keeps folders and state files from teams. D8p lets a team relax the stop."""
+        only = "which only these kinds of layer may set: organization"
         self.check_refused("team", OTHERS, [
-            f'"{name}", which only these kinds of layer may set: organization'
-            for name in ("build-docs-folder", "build-state-file", "base-source")])
+            f'"build-docs-folder", {only}', f'"build-state-file", {only}', f'"base-source", {only}', f'"prd-path", {only}',
+            f'"prd-tag", {only}', f'"prd-kinds", {only}, architecture', f'"brief-folder", {only}',
+            f'"build-sequence", {only}', f'"engineering-name", {only}', f'"gap-label", {only}', f'"gap-title", {only}',
+            f'"global-ids", {only}, architecture'])
 
-    def test_an_architecture_can_set_only_the_stop(self):
+    def test_an_architecture_can_set_only_the_stop_the_kinds_and_the_global_ids(self):
+        """D8b takes a PRD's kinds and the global IDs from architecture deltas."""
         only = "which only these kinds of layer may set: organization"
         self.check_refused("architecture", OTHERS, [
             f'"build-method-name", {only}, team', f'"build-docs-folder", {only}', f'"build-state-file", {only}',
-            f'"base-source", {only}'])
+            f'"base-source", {only}', f'"prd-path", {only}', f'"prd-tag", {only}', f'"brief-folder", {only}',
+            f'"build-sequence", {only}', f'"engineering-name", {only}', f'"gap-label", {only}', f'"gap-title", {only}'])
 
     def test_the_stop_can_only_stop_or_continue(self):
         self.check_refused("organization", {"missing-base": "wait"}, [
@@ -324,7 +351,7 @@ class PackageBase(unittest.TestCase):
         """ST7 A, in HC-4's fixed form: name, values, required or optional, writer, reader."""
         place = PACKAGE / "contract" / "contract.md"
         self.assertTrue(place.is_file(), "the package has no contract")
-        text = place.read_text(encoding="utf-8")
+        text = place.read_text(encoding="utf-8").partition("\n## The provenance record\n")[2].partition("\n## ")[0]
         rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in text.splitlines() if line.startswith("|")]
         self.assertEqual(["Field", "Values", "Required", "Writer", "Reader"], rows[0])
         fields = ["start", "plugin", "copy", "contract", "input", "rebuild"]
