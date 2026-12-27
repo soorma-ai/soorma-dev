@@ -25,7 +25,11 @@ OTHERS = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes
 
 # The rules as they were at cef2911, before any token (T-2 A). From
 # `git ls-tree -r cef2911:plugins/methods-spike/skills/build-method/rules`. CI's clone doesn't hold that commit.
-# When a block changes a file's text, the file leaves this list. Six did in block S2v, for their spelling.
+# Block S2v respelled six of them in US English, in 18 places: question-format-guide.md, build-and-test.md,
+# qa-test-cases.md, soorma-platform-invariants.md, prd-gap-classification.md and prd-intake.md. Each has the hash of its
+# text at cef2911 with those words respelled (U-1 C): `git show cef2911:<path>`, the words changed with sed, then
+# `git hash-object --stdin`. assemble.py had no part in it.
+# When a block changes a file's text, the file leaves this list, or gets a hash made in the same way.
 AS_AT_CEF2911 = """\
 4897c3b5a821349cc98de4c77c989dddcb75a8c4  common/artifact-durability.md
 c05ae6e78bd9accfc1d0c5160b0ccf0f22194536  common/ascii-diagram-standards.md
@@ -34,10 +38,12 @@ c4af491667634e76513b1a0e21c7c8b44f15dc72  common/depth-levels.md
 8954819f68bbd0bf694c6225a4e76d43263fe185  common/error-handling.md
 bc66a39ddcd4734408eae07ec3bb131d52ff9a57  common/overconfidence-prevention.md
 94c2e24be543ff4ef7120b507f93fe8e3d84b21c  common/process-overview.md
+25e5b3c19bf561a18e9113b8a39ef9bddf9e479c  common/question-format-guide.md
 0bad9016de8fb8568a0bf802a6caeacf4ce2158c  common/session-continuity.md
 260953b657de7a03ab68469d4345cfdd48c427be  common/terminology.md
 c958e0055b9b3772ea06555939f6df8edf506603  common/welcome-message.md
 a397c7c74f27318f07d32e07130340d3114fcb1b  common/workflow-changes.md
+6ab6e34190b89f7fdaa67c85f0fd21809eafa2ef  construction/build-and-test.md
 34fa5599887352b6c92a6aa7756136d520dd23c2  construction/code-generation.md
 7a7c373121b9a40036c771a0d2f1ffee284cbf4b  construction/functional-design.md
 31362f0895312ec5ad347cbcbd1ae4403838cf91  construction/infrastructure-design.md
@@ -45,13 +51,17 @@ a397c7c74f27318f07d32e07130340d3114fcb1b  common/workflow-changes.md
 6096396dd27d36b7973a4f7663318f3e4dd3f235  construction/nfr-requirements.md
 251dff692908d7b8b5fa77246b2c74fd08ee8e0b  extensions/pr-checkpoint/pr-checkpoint.md
 5de1f9af10690dec11b36e46a0b4d03d03878ca3  extensions/pr-checkpoint/pr-checkpoint.opt-in.md
+e100f3b70f4d6ff6cf6426a5da20762569a0c4f8  extensions/qa-test-cases/qa-test-cases.md
 deb76409ed2d1c526ad6d64f9a717348c351bfbb  extensions/qa-test-cases/qa-test-cases.opt-in.md
 3314b3ef41ad0adbc5c307eac465c438d6718193  extensions/security/baseline/security-baseline.md
 e83b9f4ac88f7f8edccec8ca865af48a0518e73d  extensions/security/baseline/security-baseline.opt-in.md
+a5897fe204ea26ab2eff861a4c20046ce221e0c2  extensions/soorma-platform-invariants/soorma-platform-invariants.md
 7b69d964bcd77f55a682a7611361ae5a144051d0  extensions/soorma-platform-invariants/soorma-platform-invariants.opt-in.md
 9519d8a5c4793c1c067701b760957443dd33dbbf  extensions/tickets/tickets.md
 5e500d12ef209ceb6a4dda6a8775ffb2c82d86e8  extensions/tickets/tickets.opt-in.md
 46e4d1b5e233c8eaf82ab25bcb835abe647af0cf  inception/application-design.md
+50481f614c5356d138417d729eb8ce4ccdb51a0e  inception/prd-gap-classification.md
+c15d7a9eab6d75dd3066e5f2d9ba23d6d10a9b0e  inception/prd-intake.md
 75c011c0c3400c11c409772dd5283c302db8be38  inception/requirements-analysis.md
 01662a636c84dff512ef946dde4ce20ae0a2438a  inception/reverse-engineering.md
 bde90793ee65b34d3f77bce89710189aaf931270  inception/units-generation.md
@@ -122,7 +132,10 @@ class PackageBase(unittest.TestCase):
         return folder
 
     def check_default_copy(self):
-        """Build the copy with no layer, and confirm that the listed rules are those of cef2911. Git makes the hashes."""
+        """Build the copy with no layer, and confirm that the rules are those of cef2911, six of them respelled (U-1 C).
+
+        Git makes the hashes.
+        """
         copy = self.check_built()
         expected = {path: digest for digest, path in (line.split("  ") for line in AS_AT_CEF2911.splitlines())}
         folder = self.root / "copy" / "build-method" / "rules"

@@ -2309,3 +2309,88 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: group 2 and later (the index, the head, SKILL.md's description, the anchors, the organization's layer, make_fixtures.py); any change beyond spelling and the renames it needs; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; slice 3; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S2w, recorded 2026-12-27T01:29:11Z
+
+````text
+D5 spike, round 32 (S2w): restore the hash check on the six respelled rule files, then group 2 (the names outside the copy); stop after group 2
+
+You are the working session for D5's spike. S2v is done. This block first fixes U-1 in a small commit of its own, then runs group 2 of names-and-fixtures.md. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = 238844a02b6ec2c2afadbf0417f622ebb3bd7c76. git status --short is empty. CI run 52031365832 succeeded on it.
+- The review converted the British spellings in each changed file as it was at 2b57e65 and compared the result with 238844a. They match, except for the disclosed README row, the S2v entries, the hash list in test_package_base.py, the new input hashes in the two copy.json files, and the appended block. The review re-made both of those input hashes with shasum, and they match.
+- Six rule files left the hash list, not five. The review's count in S2v was wrong.
+- U-1, what the review found: check_default_copy hashes the built copy, in which the default values are filled in. git ls-tree at 238844a gives hashes of the source files, which still hold their tokens, so none of the six would match.
+  - The review built the copy with no layer. Each of the six built files equals its text at cef2911 with the S2v spelling changes applied.
+  - The six files hold 42 tokens.
+- names-and-fixtures.md, section 4: the sentence "and 33 stay on it:" is followed by the six files that left.
+- U-1 options:
+  - A = the six go back on the list, with hashes from git ls-tree at 238844a (this would never pass, as found above);
+  - B = they stay off;
+  - C = they go back on the list, each with the hash of its text at cef2911 after the S2v spelling changes. Make the hashes with git show cef2911:<path>, the word changes and git hash-object --stdin, never with assemble.py. Write them into the test with a comment that says how they were made.
+
+HUMAN DECISION: U-1 C
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2v, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. U-1 C, test-first.
+   - Before the change: show that putting the six back with their cef2911 hashes, not respelled, makes the test fail, and report the failing assertion.
+   - Then add the respelled hashes, made as C says. Show that a wrong token in one of the six (for example, the folder's token where the state file's belongs) makes the test fail, then undo it.
+   - Fix the sentence in section 4 of names-and-fixtures.md. Add a line to section 1, under "How expected values stay independent", on how the six hashes are made.
+   - Foreseen changes: in test_package_base.py, the six lines, the comment and the docstring. No other assertion changes.
+   - Run the gate, commit, push, and watch CI to its end, as in step 6.
+3. Read group 2 through: names-and-fixtures.md sections 1, 2, 4 and 5, with P-1 B, P-2 A and P-3 A as recorded there, together with session-start.md and the files section 5 names for group 2. Where the plan or the sources are silent or contradictory on a case, stop once with every open point, most critical first, each with options and your recommendation, before any group 2 change.
+4. Build group 2, test-first. Each new test is shown failing first on its own assertion, against a stub with the final interface where the code is new, and its failing assertion is reported. Then make it pass.
+   - The changes foreseen are those section 5 names for group 2:
+     - session_start.py: the index;
+     - provenance.py: one addition;
+     - SKILL.md: the state file's name, the head, and the description (P-2 A);
+     - the new tests in test_start.py, test_session_start.py and test_package.py, and the setup change in test_session_start.py that section 5 names;
+     - the package README's "Naming a copy".
+   - Any other change to earlier code, tests or fixtures is a stop.
+   - Group 2's tests show what section 1 says:
+     - an organization's three values reach the session at all five starts;
+     - the head states none of them itself;
+     - without a copy, the index gives the default name;
+     - with P-1 B, a name other than the default adds the line that asks.
+   - Expected values come from the plan, the human's decisions and fixtures written by hand, never from the code under test.
+   - Break the new code deliberately, and report any break the tests miss.
+5. Don't start group 3.
+6. For each commit: run the gate (python3 -I tools/validate.py, python3 -I tools/run_tests.py, each in the foreground). Commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+7. Stop and report:
+   - each commit's SHA and CI run ID, with its conclusion;
+   - each new test's failing assertion before its change;
+   - the breaks tried and any missed;
+   - the files touched;
+   - git status --short;
+   - anything you decided without asking;
+   - your open points for group 3, each with options and your recommendation.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that the block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports. The guard test keeps it (the human's, 2026-12-26; RV31-Q2 A).
+- A stop after each group (RV10-Q6 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The tests use no network.
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: group 3 and later (the anchors, the organization's layer, make_fixtures.py); rebuild.py, cache.py, the gate, hooks.json, contract.md, base.json and the assembly fixtures (section 5's "Not changed"); plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; slice 3; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

@@ -37,6 +37,8 @@ choice, so they are apart and can be reviewed differently.
 **How expected values stay independent**:
 - The hashes at `cef2911` come from `git ls-tree` and are written into the test, because CI's clone doesn't hold that
   commit.
+- Six rule files were respelled in block S2v. Each has the hash of its text at `cef2911` with those words changed, made
+  with `git show`, `sed` and `git hash-object --stdin`, never with the assembler (U-1 C).
 - For other values, the test takes the copy that those hashes have confirmed and replaces the names in it itself. It
   then compares every file.
 - Commits, tags and hashes of the fixtures are read with git and `shasum`.
@@ -199,9 +201,9 @@ The readings in N-6:
 
 **US English, also in block S2v**: the package and the spikes were respelled before group 2, and
 `tests/test_us_english.py` keeps them so. `copy.json` stays at format 1 (RV31-Q1 A), because nothing is released. Six
-rule files changed their spelling, so they left the list of hashes at `cef2911`, and 33 stay on it: `prd-intake.md`,
-`prd-gap-classification.md`, `question-format-guide.md`, `build-and-test.md`, `qa-test-cases.md` and
-`soorma-platform-invariants.md`.
+rule files changed their spelling: `prd-intake.md`, `prd-gap-classification.md`, `question-format-guide.md`,
+`build-and-test.md`, `qa-test-cases.md` and `soorma-platform-invariants.md`. They left the list of hashes, and block S2w
+put them back with the hashes of their respelled text (U-1 C), so the list has all 39 again.
 
 ## 5. Changes to earlier work, to be named as foreseen
 
