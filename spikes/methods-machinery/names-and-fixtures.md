@@ -7,8 +7,9 @@ today's values written in. This round puts tokens there, gives the same values t
 repositories that slice 3's runs need. It is judged by criterion 8 of *Assembly* and by check 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 4 is decided, in blocks S2t to S2y ([the record](../methods-loading/record.md)). All four groups
-are built.
+**Status**: section 4 is decided, in blocks S2t to S2z ([the record](../methods-loading/record.md)). All four groups
+are built. What only a session can show waits for slices 3 and 4: the list is below section 1's table.
+**This round is closed**: commit `3b3e2fc`, CI run 52074567390, success.
 
 **What it rests on**: [assembly.md](assembly.md) for tokens and anchors, and [session-start.md](session-start.md) for
 the check at a session's start. Among the decisions, D8g has the names and paths, D8l and D8p the stop on a missing

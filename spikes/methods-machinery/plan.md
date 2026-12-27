@@ -3,9 +3,9 @@
 # Methods-machinery spike: plan for stage 2
 
 **Status**: decided, in block S2b, with four points added in block S2c ([the
-record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2
-has begun: its first two rounds, [assembly](assembly.md) and [the session start](session-start.md), are done. Its third is
-planned in [names-and-fixtures.md](names-and-fixtures.md).
+record](../methods-loading/record.md)). Slice 1 is done: both [probes](probes.md) ran and passed. Slice 2's
+three rounds are done too: [assembly](assembly.md), [the session start](session-start.md), and [the names and the
+fixtures](names-and-fixtures.md).
 
 **Question**: can a session run the build method from **one copy**, assembled from the base and a
 layer's changes, when that copy is checked and recorded at every start, and when the PRDs it builds
