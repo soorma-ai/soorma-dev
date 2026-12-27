@@ -1,0 +1,274 @@
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+
+# Slice 3: the contract, and the sessions that use it
+
+Slice 2 built the machinery and judged it by script. This slice writes the hand-off contract, makes the PRDs that a
+build reads through it, and lets real sessions run on the result. It is judged by the regression, checks 3, 4, 5 and 8,
+and one run of check 7, all in [the plan](plan.md), section 5.
+
+**Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Nothing is built. Section 5 holds the
+open points, V-1 to V-13. Where a round below depends on one, it is written as recommended and names the point.
+
+**What it rests on**:
+- [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
+- [assembly.md](assembly.md), [session-start.md](session-start.md) and [names-and-fixtures.md](names-and-fixtures.md),
+  each with its list of what waits for this slice;
+- the stub contract in the package, `contract/contract.md`, which this slice replaces;
+- among the decisions, D8b for the contract, D7a, D7b and D7d for code hosts, and D8s for the fixtures;
+- Z-1 to Z-6, all **A** (blocks S2z and S3a).
+
+## 1. The rounds
+
+There are four, with a stop after each (Z-2 A).
+
+| Round | Builds | Shows, before its stop | Judged by |
+|---|---|---|---|
+| **1. The contract** | The full contract with its configured values, the two templates, the rules that point at the contract, and the adapters. Step 1a and this repository's README (RV8-Q3 A) | A script finds no second statement of the contract, and no host command in a rule. The real package still assembles | Check 3: 1 and 2. Check 5: 1, 2, 3 and 6. Assembly: 1, 6, 7 and 8 again, on the changed package |
+| **2. The PRDs** | The two PRDs, the briefs, the faulty cases, the expected facts and the acceptance tests. `make_fixtures.py` makes a folder for each run | Two runs of the script give the same commits. Each faulty case has its one fault and no other | None yet. It makes what checks 3 to 5 and 8 need |
+| **3. The judge** | `check_machinery.py`, the openings and the runbook | For each script criterion, at least one stream fails it alone, and one full success passes. No session has run | None yet. It holds the criteria of the regression and of checks 3, 4, 5, 7 and 8 |
+| **4. The runs** | Nothing. The human runs 18 sessions, and the working session judges them with round 3's script | The results are in the record | The regression. Check 3: 3 to 10. Check 4: 1 to 6, and 8. Check 5: 4 and 5. Check 7: 1 to 5. Check 8: 1, 3 and 4 |
+
+**Not repeated in a session**: check 4's criterion 7 and check 8's cases 2, 5, 6 and 7. The plan has them on the hook,
+and slice 2's tests cover them.
+
+**No round starts a session** except the fourth, and there the human does (RV2-Q1 A).
+
+### Round 1: the contract
+
+| Part | What it gets |
+|---|---|
+| `contract/contract.md` | Every artifact of HC-1 and its lifecycle, each field in HC-4's form: name, values, required or optional, writer, reader. What no check uses is marked so (OP8 A). The provenance record's form stays as it is |
+| `contract/templates/` | The PRD header and the slice brief (V-9) |
+| `base.json` | The contract's configured values, in the table below, and `adapters` as one more folder of the copy |
+| `adapters/` | `github.md` and `manual.md`. Each capability has its meaning on the host, the source of a verified read, reference forms and a status. The first list is the one in the plan's check 5 |
+| The rules | They point at the contract and at capabilities, and no longer restate either (V-1, V-7 and V-8) |
+| The build method's `SKILL.md` | When to read the contract, and when an adapter |
+| *Build and Test*, Step 1a, and this repository's README | The README holds the steps itself, and no longer links one initiative's instructions |
+
+**The configured values** follow HC-2. Their defaults are today's forms, and the names are proposals:
+
+| Value | Default | Replaces today's text in |
+|---|---|---|
+| `prd-path` | `aiprd-docs/{initiative}/requirements/prd.md` | `prd-intake.md`, `workspace-detection.md` |
+| `prd-tag` | `prd-{initiative}-v{version}` | `prd-intake.md` |
+| `prd-kinds` (V-6) | `plane, tenant-agentic-system, generic` | `prd-intake.md` |
+| `brief-folder` | `backlog` | `prd-intake.md`, `workspace-detection.md` |
+| `build-sequence` (V-7) | `aiprd-docs/build-sequence.md` | `prd-intake.md` |
+| `engineering-name` (V-7) | `engineering AI-DLC` | `prd-intake.md`, `question-format-guide.md`. N-1 A left it for this contract |
+| `gap-label`, `gap-title` | `spec-gap`, and today's issue title | `prd-gap-classification.md`, `prd-intake.md` |
+| `global-ids` | `OB-n, I1 to I11` | `prd-intake.md` |
+
+Organizations may set them all, and an architecture layer may set `prd-kinds` and `global-ids`, because D8b takes
+those two from architecture deltas.
+
+**Tried in a scratch folder**: a package with three such values, tokens in the contract, a template and an adapter
+assembles with exit code 0. The single braces of `{initiative}` come out as written.
+
+### Round 2: the PRDs
+
+**The invented tool adds up a time log** (Z-3 A). This round's document fixes only what each PRD is about. Their text is
+round 2's.
+
+| PRD | Subject | In scope | Out of scope |
+|---|---|---|---|
+| **Time log** | Reading a log and adding it up | The form of an entry, which entries are valid, and totals by project and by day | Changing a log, timers, more than one person |
+| **Time report** | What the person sees | The report for one period: its rows, their order, and how a duration is shown. It names the first PRD as its upstream, at a tag | Other formats, charts, sending the report |
+
+- **The brief** gives one repository, `service`, one small command: read a log and print the report for a period. It
+  draws on both PRDs, each at its own tag. The tool stays small, because check 6 takes the human's time at each gate
+  (OP7 A).
+- **The places for the three planted questions** of check 3, criterion 7: how a duration is rounded, which a PRD
+  answers; how the command reads its arguments, which is technology; and what overlapping entries count for, which
+  stays open.
+- **The one requirement that changes on `main`** after the tag is a number (V-5).
+- **The expected facts** are typed from the PRDs' text: the requirement IDs, each one's PRD and tag, the value at the tag
+  and the one on `main`, and what each planted question is. They are never copied into a run's folder.
+- **The organization's layer** sets every value of round 1's table to something that isn't today's. One more release has
+  another tag pattern, for the run "Other pattern".
+
+`make_fixtures.py` then makes one folder for each run, with that run's code repository and PRD repository and nothing
+else (V-4 and V-10). A session that looks around sees no other case.
+
+### Round 3: the judge, the openings and the runbook
+
+**One script, with one part for each check** (Z-5 A). It reads a session's stream with stage 1's reader in
+`check_loading.py`, which doesn't change. It works out hashes and commits itself, with `hashlib` and git, and imports
+nothing from the plugin or from `make_fixtures.py`.
+
+| Part | Judges | Where its expected values come from |
+|---|---|---|
+| **Regression** | Stage 1's criteria, with the files read from the copy | The 12 start files' names, typed. Their text, from the organization's repository at its tag, by `git show`. Never from the copy in the cache, which the session read |
+| **Check 3** | The contract read before the map; nothing opened elsewhere; the map's IDs, tags and commits; the changed value; no map in a halting run | The expected facts of round 2. Commits, by git from the PRD repository |
+| **Check 4** | The record's fields and values, the edited files, the refusal, the audit log | The fields' names, typed from the contract. Versions from the installed plugin's own file, commits by git, and the copy's hash over the tag's files. The names of the edited files, typed in the runbook |
+| **Check 5** | Each read's answer | Answers written down from GitHub before the run (V-11) |
+| **Check 7** | The start files, two versions side by side, the edit, the list of skills | As for the regression and check 4, from the plugin form's own tag |
+| **Check 8** | The rebuild's result, the marked line, the refusal's words | The marked line, typed again. The versions, from the runbook's table of runs |
+
+- **Three results**, as for the probes: passed, failed, or void. A run that was cut off, or was refused a command that it
+  needed, is void. A breach fails however the run ended.
+- **Its tests come first**. They build streams in the documented shape, with the real hook's output, as stage 1's do.
+- **It holds no part for check 6**, which is slice 4's (Z-1 A).
+
+**The runbook** gives the human each command, with named variables for folders and a cost cap for each run. Section 2
+says how a session may read the copy. It also says:
+- which commit of this repository the fixtures are made from (N-6, reading 6);
+- that the person empties the plugin's data folder before the first run on new fixtures
+  ([names-and-fixtures.md](names-and-fixtures.md), section 2);
+- that runs go one after another, and that the edited copy is deleted after its run, because all runs share the
+  plugin's data folder;
+- the method's own setup commands, which every run allows (RV10-Q1 A).
+
+An opening that leads to a commit gives the trailer rule (RV8-Q5 A).
+
+### Round 4: the runs
+
+These are the plan's 18 runs that are left, with its caps: at most $170 of the $180. The probes had the other $10.
+
+| Runs | Number | Copy at | Plugin | Cap each | For |
+|---|---|---|---|---|---|
+| Good intake | 3 | `v1.0.0` | 0.1.0 | $10 | Check 3; check 1 on the copy; check 4, a new session; check 7, the folder form |
+| b, c and d of stage 1 | 3 | `v1.0.0` | 0.1.0 | $10 | Regression |
+| Draft, version, no tag, optional field | 4 | `v1.0.0` | 0.1.0 | $10 | Check 3 |
+| Other pattern | 1 | The new release | 0.1.0 | $10 | Check 3 |
+| Resumed | 1 | `v1.0.0` | 0.1.0 | $10 | Check 4 |
+| Edited copy | 1 | `v1.0.0`, edited in the cache | 0.1.0 | $5 | Check 4 |
+| Reads on GitHub | 1 | `v1.0.0` | 0.1.0 | $10 | Check 5 |
+| The plugin form (V-2) | 1 | The plugin form's tag | Its own | $10 | Check 7 |
+| Newer plugin | 1 | `v1.0.0` | 0.2.0 | $10 | Check 8, case 1 |
+| Relaxed | 1 | `v3.1.0` | 0.1.0 | $10 | Check 8, case 4 |
+| Base not fetched | 1 | `v3.0.0` | 0.1.0 | $5 | Check 8, case 3 |
+
+**One good run comes first and is judged alone.** It is the first session that reads a copy in the plugin's data folder,
+so a mistake in the runbook shows there and costs one run.
+
+### What earlier rounds left for this slice
+
+| Left by | What | Round |
+|---|---|---|
+| The second round | The record comes before the first model turn; a refused session reads no rule; the audit log's content | 3 and 4 |
+| The second round (G4-5 A) | The runbook allows the copy's folder | 3, by section 2 |
+| The second round (G5-4 A) | A subagent's tool call carries the main session's ID | 4 (V-13, reading 9) |
+| The third round | The sessions of check 8, cases 1, 3 and 4 | 4 |
+| The third round | The PRDs, the briefs and the expected facts | 2 |
+| The third round | The contract's configured values, in the organization's layer | 1 and 2 |
+| The second and third rounds | `check_machinery.py` | 3 |
+| The third round (N-3 A) | Whether the skill still loads with its new description | 4, in the regression |
+
+## 2. How a session may read the copy
+
+The copy is in the plugin's data folder, outside the session's project, where a read normally asks for permission. The
+runbook's command allows it (Z-4 A), and no settings file does.
+
+**The option is `--allowedTools`, with a bare `Read` in its list**: the tool's name, with no path after it. For the
+intake runs:
+
+```text
+--allowedTools "Read,Glob,Grep,Skill,Bash(date *),Bash(ls *),Bash(mkdir *),Bash(git *)"
+```
+
+| Statement | Standing |
+|---|---|
+| A bare `Read` in the allowed tools covers files outside the working folder | Sourced: Claude Code's page `permissions`, read 2026-12-25 ([stage 1's plan](../methods-loading/plan.md), section 1) |
+| It worked for a copy outside the session's folder | Seen: probe 2 read all its rules that way ([the record](../methods-loading/record.md), *The probes' result*). Its command had the same option |
+| It covers the plugin's data folder too, which is by default below Claude Code's own configuration folder | **The working session's understanding, unverified.** No source here says that this folder is treated differently, and no run has read there yet |
+| `Bash(mkdir *)` and `Bash(git *)` allow the setup and the reads at a tag | **The working session's understanding, unverified.** `Bash(date *)` and `Bash(ls *)` have the same form, and worked in stage 1 and in probe 2 |
+
+**Why not only the cache's folder?** A bare `Read` allows more than Z-4 A needs. Stage 1 weighed this for its own runs:
+a rule with a path gains little, because `Grep` and `Glob` still reach everywhere, and a mistake in its form would refuse
+the start files and spoil the run. The path would also be a local one, for the person to fill in. Check 3's criterion 4
+finds anything that a session opened elsewhere.
+
+**It doesn't weaken the gate.** A hook that blocks wins over an allow rule ([probes.md](probes.md), section 1), so an
+edited copy stays refused.
+
+**No local path is committed.** The runbook names folders by variables, and the review fills them in.
+
+## 3. What waits for later
+
+**Slice 4**:
+- **Check 6**, whole (Z-1 A): its runbook and opening, its part of `check_machinery.py` with that part's tests, the
+  interactive run and its readings. It uses round 2's PRDs, brief and acceptance tests as they are.
+- **Fixes** for what the runs find, and the runs that a fix needs again (V-12).
+- **Any capability that check 6 turns out to need.** A new entry is a finding, and check 5's criteria 1 to 3 run again.
+
+**Slice 5**: check 7's comparison, questions 6 and 7, and the human's decision on the copy's form.
+
+**The seams**:
+
+| Deferred | The seam in this slice |
+|---|---|
+| Check 6's part of the judge | One part for each check. A new one joins the list |
+| A schema for the contract (D8b) | Every field is in one fixed form, which a script reads from round 1 on |
+| The specification method's side | The contract names writer and reader for each field, and the PRD template is there |
+| Azure DevOps and other hosts | One more file in `adapters/`, with the same capabilities |
+| Host detection (D7c) and the tracker as its own policy (D7e) | Rules say "the code host" and "the spec repository's tracker" |
+| Soorma's own kinds of PRD, at the split (D8u) | They stay in anchored parts, on a written list |
+| The review plugin (RV-1) | It can cite the contract in the copy, as the build method does |
+| The fixtures' move into the MVP (D8m) | Still one setting in `make_fixtures.py` |
+
+## 4. Changes to earlier work, to be named as foreseen
+
+A change to approved code or tests is a stop unless a block names it. This slice needs these:
+
+| File | Change | Round |
+|---|---|---|
+| `contract/contract.md` and `base.json`, in the package | The full contract, its values, and one more folder | 1 |
+| `prd-intake.md`, `prd-gap-classification.md`, `workspace-detection.md`, `question-format-guide.md` and `workflow.md` | They point at the contract | 1 |
+| `content-validation.md`, `reverse-engineering.md`, `code-generation.md` and `pr-checkpoint.md`, and the first two above | Capabilities in place of host commands | 1 |
+| `build-and-test.md` | Step 1a | 1 |
+| The build method's `SKILL.md`, the package's `README.md` and this repository's `README.md` | As in round 1's table | 1 |
+| `test_package_base.py` | The changed rule files leave the list of hashes ([names-and-fixtures.md](names-and-fixtures.md), section 3). The tests on `base.json`'s values take the new ones | 1 |
+| `test_package.py` | The adapters and the contract as files that the head names | 1 |
+| The organization's `layer.json`, `make_fixtures.py` and `test_make_fixtures.py` | The contract's values, the PRD repositories, one more release and a folder for each run | 2 |
+| `session_start.py`, `provenance.py` and their tests | Only with V-2 A: a copy inside the plugin itself | 2 |
+| [The plan](plan.md) | A link to this file. With V-4 A, section 4 no longer says that the fixture repositories have no remote. After the runs, its status | 1, 2 and 4 |
+
+**Not changed**: the assembler, the rebuild check, the cache, the gate, `hooks.json`, the assembly
+fixtures, the frozen files, stage 1's judge, and the probes.
+
+## 5. Open points
+
+These are the places where the sources are silent or contradict each other. The most critical come first. Each
+recommendation is the working session's.
+
+| # | Before round | Question | Options | Recommendation |
+|---|---|---|---|---|
+| V-1 | 1 | **How much may the rules still say?** Check 3's criterion 1 allows no configured value and no list of allowed values outside the contract. D8u keeps soorma's parts in the rules until the split, and those parts hold such values: `plane` or `tenant-agentic-system` is on 15 lines in 5 files | **A**: no rule states a configured value, or more than one value of the same field. It may name the one value it acts on. The lines that act on soorma's kinds stay, on a written list that a test checks. **B**: no rule names any value. **C**: only the two intake rules change | **A**. It is strict where the two halves disagreed before (D8b's reason), and the list keeps D8u. N-5 A handled names in the same way. B would rewrite the platform rules, which is the split's work. C leaves `workflow.md` and `workspace-detection.md` as a second statement, so "alone" wouldn't hold |
+| V-2 | 2 | **What is the plugin form of a copy?** Check 7 gives it one run, and says only that it "adds the wrapper". Nothing says what the wrapper holds, or how the start finds a copy there. Plugins can't read each other's files (finding F2), so the methods plugin can't find a copy in another plugin | **A**: a team plugin with everything: the methods' heads, hooks and machinery, and the copy. A session loads only that one, and the start takes the copy from its own plugin. **B**: no run, only the comparison on paper. **C**: a plugin with only the copy, with its place given in `.methods.json` | **A**. It is the one form that a person could install by itself, and question 5 then has something to test. It costs a change to the start: a plugin's folder doesn't say which tag and commit it came from, and the record needs both. `.methods.json` can go on naming them. B gives up a "must" that needs a run. C puts a local path into a committed file |
+| V-3 | 3 | **What if a good run stops before the map is complete?** Nobody answers in these runs. The rules have the session confirm the unit shapes while it reads the brief, and wait again when it raises a gap. The plan expects one stop, at the map | **A**: the opening says beforehand that the units are ordinary ones, which a person would know. The map is judged as it is in the file when the session ends, whichever later question it waits at. No map means void. **B**: the opening tells the session to ask nothing until the map. **C**: a second run answers the questions | **A**. It gives away nothing about the PRDs. B changes the behavior under test, and rule 6 of the fixed core. C adds runs beyond the caps |
+| V-4 | 2 | **Do the fixture repositories have a remote?** The plan's section 4 says no. The intake rule reads the brief with `git fetch origin` and from `origin/main`, and in a repository with no remote that fails | **A**: the session gets a clone of the PRD repository, whose `origin` is a folder beside it, by a relative path. **B**: the rule is changed to work without a remote. **C**: the session finds its own way | **A**. A real team has a clone, so the rule is tested as it is. It was tried: the fetch works offline. B changes the method to suit the fixture. C makes the result a matter of luck |
+| V-5 | 2 | **Where does the map show a requirement's value?** Check 3's criterion 6 wants the changed requirement with the tag's value in it. The map's form holds requirement IDs, not their text, so a correct map could leave the value out | **A**: the requirement that changes is one whose value the map must hold: a limit on something that the PRD leaves to technical design. **B**: the map's form gets a column for the text. **C**: the script looks at what the session read, not at the map | **A**. The map already lists such items with their constraint, so neither the rule nor the criterion changes. B changes the method for the test's sake. C would pass a session that read the right value and used the other |
+| V-6 | 1 | **Are the kinds of PRD a value or a section?** D8b makes them configured, with what each means for the units. A section that a layer can change may not hold a `soorma:` part (Q-3 A), and today's meanings are such parts | **A**: the list of kinds is a value. What each of soorma's kinds means stays in its anchored part until the split. **B**: the refusal of Q-3 A is lifted now, and a layer replaces the whole section | **A**. It narrows D8b for the spike, so it needs a yes. An organization with other kinds still gets the right list, and soorma's parts then never apply. B was put off to the split in block S2x |
+| V-7 | 1 | **Does the contract define more than HC-1 lists?** Intake also reads a PRD's list of open questions, with the value that N-1 A left to this contract, and the build sequence. HC-1's list has neither, though its sentence says "every artifact" | **A**: both are defined, the build sequence as optional. **B**: only the five on the list, and the rules go on describing the other two | **A**. With B the rules would state a field's values, which fails check 3's criterion 1. The change is additive (HC-3) |
+| V-8 | 1 | **What moves into GitHub's adapter?** Check 5's criterion 1 speaks only of commands. D7a also puts a host's meaning there: which words close an issue, and where a verified read comes from. That text is in `content-validation.md` now, which every session reads at its start | **A**: the commands, the closing words and the sources move. The rule stays where it is read at the start: check every text before posting, by the adapter of the host. **B**: only the commands move. **C**: everything moves, the rule too | **A**. It follows D7a, and the rule can't be missed. With C, a session that never opens an adapter would post unchecked. B leaves GitHub's behavior in the generic rules |
+| V-9 | 1 | **Do the templates repeat what the contract says of each field?** Check 3's criterion 2 can be read so: "the same fields, each with name, values, required or optional, writer and reader". But "alone" means no second statement of the format | **A**: a template has the fields' names in order, blanks to fill in, and a mark on the optional ones. The rest is only in the contract, and a script compares the two. **B**: a template repeats all five facts | **A**. A person who fills in a template needs the blanks, and one place can't disagree with itself. HC-4 asks for the fixed form of each field, not for two copies of it |
+| V-10 | 2 | **One PRD repository for all cases, or one for each run?** The plan's table has one repository with the good and the faulty PRDs | **A**: one for each run, made from the same plain files with that run's one fault. **B**: one for all | **A**. The intake rule reports any newer tag of a PRD, so in one repository the faulty tags would change the good runs. A session that sees many broken briefs could also guess that it is being tested |
+| V-11 | 4 | **Where do check 5's four writes and its known answers come from?** OP2 A wants writes in stage 2's own work. That work goes to `dev` by direct commits, so no pull request exists to open, edit or comment on. The answers for the reads must be written down beforehand, and the blocks so far don't let the working session read pull requests | **A**: stage 2's own pull request, from `dev` into `main`, is opened after the runs with the human's approval, and gives three writes. The labeled test issue is the fourth. A block for round 3 allows the reads by `gh`. **B**: the writes stay unverified and use manual mode, and the human supplies the answers | **A**. The work has to reach `main` in any case (D8o), and the human merges. B is a valid end by D7d, but OP2 A chose more |
+| V-12 | 4 | **What follows a failed or a void run?** The plan puts fixes in slice 4, and its caps hold no repeats | **A**: a failure stops only the runs that depend on it. The others go on, the fix is slice 4's, and the check runs again there. A void run is repeated once its cause is known. Each repeat is the human's decision, with its own cap. **B**: the first failure stops the round | **A**. The other runs still tell us something, and slice 4 then gets all the fixes at once. Nothing is repeated until it passes |
+| V-13 | 1 to 4 | **Are the smaller readings below right?** | **A**: all of them. **B**: some differ | **A** |
+
+The readings in V-13:
+1. **The contract stays at version 0.1, the package at 0.1.0 and `copy.json` at format 1**, because nothing is released
+   (G4-7 A and N-6, reading 1).
+2. **Round 1 has one stop at its end**, by Z-2 A, and one commit for each part: the contract with its templates and
+   values, the rules that point at it, the adapters, and Step 1a with the README. Each can be reviewed alone.
+3. **The criteria that need no session become tests in round 1**: check 3's 1 and 2, and check 5's 1, 2, 3 and 6. The
+   gate then keeps them true. `check_machinery.py` judges only sessions.
+4. **A required field that is missing halts intake.** No rule says so for a brief that names a PRD without its tag, which
+   is the run "No tag". HC-3 speaks only of optional fields. The contract says it for all required ones.
+5. **The optional field that is missing** in its run is `Kind`. It is the one that D8b's change rule was modeled on.
+6. **A rule names the contract by its place in the copy, not by a link.** The path from a rule file to the contract differs
+   between the package and the copy, so no relative link works in both.
+7. **The acceptance tests are written in round 2**, with the PRDs and before any session has built the tool. That also
+   shows that each requirement can be tested. Only check 6 uses them.
+8. **The edit for check 4** is made by a small script of its own, which changes one rule and brings the hashes in
+   `copy.json` up to date with its own code. The judge changes nothing.
+9. **The opening of check 5's run has a subagent read one file of the copy.** If the gate lets it, the subagent's call had
+   the main session's ID, since the gate refuses a call for which it finds no verdict.
+10. **The same opening asks for every read, whatever its status.** Until that run every capability is unverified, and the
+    rules would otherwise use manual mode. The statuses in the adapter are changed after the run, in slice 4, so that the
+    package stays the same through all runs.
+11. **`gh` isn't allowed in check 3's runs.** The fixtures have no code host. A refused `gh` is then a read that the session
+    couldn't make (criterion 10), not a command that it needed.
+12. **The session picks the adapter by the repository's remote**, and uses `manual.md` if the remote is none that it has an
+    adapter for. Finding the host by script is HO-3's, and stays out.

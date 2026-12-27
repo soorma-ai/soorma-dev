@@ -2618,3 +2618,77 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: slice 3 (its plan document, its sessions, PRDs, briefs, expected facts and check_machinery.py) and acting on Z-2 to Z-6; any change to make_fixtures.py, the package, its rules, base.json or plugin.json; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, contract.md and the fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions, the fixture repositories' own tags in the temporary folder excepted; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3a, recorded 2026-12-27T19:55:41Z
+
+````text
+D5 spike, round 36 (S3a): write the plan for slice 3 as one document, commit it, and stop with its open points
+
+You are the working session for D5's spike. Slice 2 is done. This block plans slice 3 in a single document, the way names-and-fixtures.md planned slice 2's third round. It writes no code, no PRDs and no fixtures. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = dbf4dbafbd1f253c8a4760591b14533613a8803b. git status --short is empty.
+- 3b3e2fc44091c3facd64434762b659ed58b61131 has CI run 52074567390, success. dbf4dbafbd1f253c8a4760591b14533613a8803b has CI run 52075607750, success.
+- The review read the diff 128922c..dbf4dba: only the date comparison in test_make_fixtures.py, names-and-fixtures.md, plan.md and record.md changed. make_fixtures.py is unchanged. The expected 1767225600 +0000 is 2026-01-01T00:00:00Z.
+- The table of slices is in plan.md section 9 (line 464), not section 7 as block S2z said. It puts check 6 in slice 4.
+- Z-2 to Z-6 are the open points from your S2y and S2z reports. Each has options A and B as you defined them there.
+
+HUMAN DECISION: Z-2 A; Z-3 A; Z-4 A; Z-5 A; Z-6 A
+
+STEPS
+1. Record this whole block, as sent, in spikes/methods-loading/record.md, below block S2z, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. Read everything slice 3 depends on before you write:
+   - plan.md, in full: its slice 3 row in section 9, the checks in section 5 that slice 3 runs, and the decisions in sections 6 and 11;
+   - assembly.md, session-start.md and names-and-fixtures.md, with their lists of what waits for slice 3;
+   - contract.md;
+   - the records of earlier decisions that these name.
+   Collect every point where these sources are silent or contradict each other.
+3. Write the plan for slice 3 as one new document in spikes/methods-machinery/. Follow names-and-fixtures.md's form: status, what it rests on, the rounds, and what waits for later. It covers:
+   - Z-2 A: four rounds with a stop after each, what each round builds and proves, and which checks of plan.md section 5 judge it;
+   - Z-3 A: the invented time-log tool. The PRDs' subject and scope only; their text comes in a later round;
+   - Z-4 A: how the runbook's command lets a session read the plugin's cache folder.
+     - Name the exact option or setting.
+     - Give its source if one in the workspace states it. If none does, label it as your understanding, unverified; the review checks it against Claude Code's documentation.
+     - Commit no local path;
+   - Z-5 A: one check_machinery.py with one part per check, and how each part's expected values stay independent of the code it judges;
+   - what slice 3 leaves to slice 4, check 6 included.
+   Where the sources leave a choice open, list it as an open point with an ID, options and your recommendation with its reasoning and sources. Don't decide it in the document.
+4. Run the gate. Z-6 A applies from this block on:
+   - you may run the test files at the same time, within one foreground command, and report each file's result;
+   - add no file under tools/, and don't change run_tests.py;
+   - CI still runs run_tests.py.
+   Commit as documents only, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and CI run ID, with its conclusion;
+   - the new document's path;
+   - how you ran the tests, and each file's result;
+   - git status --short;
+   - the open points, most critical first, each with your recommendation;
+   - anything you decided without asking.
+   Don't start slice 3's first round.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests is a stop (the review's standing clauses);
+  - test-first, red then green, for any later code (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: slice 3's rounds themselves (PRDs, briefs, expected facts, check_machinery.py, the runbook and any session); edits to plan.md, assembly.md, session-start.md, names-and-fixtures.md or contract.md, beyond what this block names; any code, test, fixture or package change; make_fixtures.py, rebuild.py, cache.py, provenance.py, session_start.py, the gate and hooks.json; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````
