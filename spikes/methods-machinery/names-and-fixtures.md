@@ -7,8 +7,8 @@ today's values written in. This round puts tokens there, gives the same values t
 repositories that slice 3's runs need. It is judged by criterion 8 of *Assembly* and by check 8 of
 [the plan](plan.md), section 5.
 
-**Status**: section 4 is decided, in blocks S2t to S2x ([the record](../methods-loading/record.md)). Groups 1 to 3 are
-built. Group 4 isn't.
+**Status**: section 4 is decided, in blocks S2t to S2y ([the record](../methods-loading/record.md)). All four groups
+are built.
 
 **What it rests on**: [assembly.md](assembly.md) for tokens and anchors, and [session-start.md](session-start.md) for
 the check at a session's start. Among the decisions, D8g has the names and paths, D8l and D8p the stop on a missing
@@ -230,6 +230,31 @@ Details filled in while building group 3:
   organization's repository: beside its copy, in `methods/copy/` (ST3 A in [session-start.md](session-start.md)).
 - **It locks nothing**, neither a value nor a section, because no layer comes below it.
 - **The tests are in `test_package_base.py`**, because they start from the copy that its hashes confirm.
+
+**Decided in block S2y, for group 4**: W-1 to W-5, all **A**.
+
+- **The marked line** (W-1 A) is the last line of `common/process-overview.md`, and only in the 0.2.0 base that the script
+  makes: "- Fixture marker: only version 0.2.0 of the test base has this line."
+- **The organization's releases** (W-2 A): the layer's own version follows its tag, and the script also changes the base
+  version in `layer.json` and in the deltas. Only `v3.1.0` adds `missing-base`.
+- **Base 0.3.0** (W-3 A) is made in a temporary folder, as 0.2.0's text with another version number. It appears in neither
+  `base/` nor `installed/`.
+- **A failure leaves nothing** (W-4 A): the script builds beside `OUT`, and moves the result into place at the end.
+- **Smaller readings** (W-5 A): every commit is by `Example <person@localhost>`, with one fixed date. Each repository has one
+  branch, `main`, with one commit for each release. `--tag` takes only the four tags. `installed/` holds the whole plugin as
+  it is at each base tag. `service/` names its source as `../organization`.
+
+Details filled in while building group 4:
+- **An `OUT` that exists is refused even if it is empty**, and so is one whose parent folder doesn't exist.
+- **Git runs with a home folder that doesn't exist**, so that none of the person's settings, ignored files or attributes
+  count, and without the machine's own. One part isn't tested, because a test would have to change the machine:
+  attributes in `/etc/gitattributes`.
+- **A Mac's `.DS_Store` files are left out**, like Python's caches.
+- **The commits belong to one state of the package.** After any change to it, the same script gives other commits. The tests
+  therefore compare two runs, and hold no commit.
+- **`service/` has one commit, which differs with `--tag`**, since `.methods.json` is in it.
+- **The package has to be at version 0.1.0.** At another version the script refuses, because the fixtures' versions and the
+  layer start from that one.
 
 **US English, also in block S2v**: the package and the spikes were respelled before group 2, and
 `tests/test_us_english.py` keeps them so. `copy.json` stays at format 1 (RV31-Q1 A), because nothing is released. Six
