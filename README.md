@@ -58,12 +58,31 @@ soorma.ai.
 
 [`LICENSE`](LICENSE) is authoritative; the above is a summary.
 
+## Working on this repository
+
+There is nothing to build. You need git, bash, Python 3, whose standard library is enough, and
+`shasum`, which macOS and Ubuntu come with. You need
+[Claude Code](https://docs.claude.com/en/docs/claude-code) only to try a plugin.
+
+Get the repository and run its checks, which are the ones that CI runs:
+
+```sh
+git clone https://github.com/soorma-ai/soorma-dev.git
+cd soorma-dev
+python3 -I tools/validate.py
+python3 -I tools/run_tests.py
+```
+
+- **`validate.py`** checks the structure of the repository, and ends with
+  `Validate: N tracked files, no findings.` It reads only the files that git tracks, so run
+  `git add` on a new file first. Otherwise a link to it reads as broken.
+- **`run_tests.py`** runs every test, which takes a few minutes. It ends with `OK`.
+
+Both exit with code 0 if all is well.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Contributions require a signed Contributor License
 Agreement: [`CLA.md`](CLA.md) for individuals, [`CCLA.md`](CCLA.md) for organizations.
-
-How the repository's own checks are run and tested:
-[build and test instructions](aidlc-docs/tooling/validate-structure-checks/construction/build-and-test/build-instructions.md).
 
 For anything security-sensitive, email founders@soorma.ai rather than opening a public issue.

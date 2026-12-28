@@ -13,8 +13,11 @@ name is a working name. The plan, the checks and their pass criteria are in
 |---|---|
 | [`hooks/session_start.py`](hooks/session_start.py) | At every session start, has the repository's copy checked, then prints the provenance record and a short index, or why no method can run. The index names both methods and holds neither one's rules |
 | [`hooks/gate.py`](hooks/gate.py) | Refuses both methods and their rules in a session whose start found no good copy |
-| [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values an organization or a team may set |
-| [`contract/contract.md`](contract/contract.md) | A stub of the hand-off contract. So far it holds only the form of the provenance record |
+| [`base.json`](base.json) | Makes this package a base: which files go into an assembled copy, and which values each kind of layer may set |
+| [`contract/contract.md`](contract/contract.md) | The hand-off contract: every artifact that one method writes for another to read, with its fields and its lifecycle, and the form of the provenance record. The rules point at it, and don't repeat it |
+| [`contract/templates/`](contract/templates/) | Two templates for people who write by hand: a PRD's header and a slice brief |
+| [`adapters/github.md`](adapters/github.md) | What each capability that the rules need from a code host means on GitHub, and how to use it. None is verified yet, so a session uses manual mode for all of them |
+| [`adapters/manual.md`](adapters/manual.md) | Manual mode, for any other host and for what isn't verified: the session writes out a step, a person takes it, and the answer is recorded as attested |
 | [`machinery/assemble.py`](machinery/assemble.py) | Assembles one copy of the rules from a base and its layers. [How it works](../../spikes/methods-machinery/assembly.md) |
 | [`machinery/rebuild.py`](machinery/rebuild.py) | Builds a copy again from its recorded inputs, and names every file that differs |
 | [`machinery/cache.py`](machinery/cache.py) | Gets a base, or a copy with its layers, from a git tag, and keeps it for later sessions |
@@ -96,6 +99,9 @@ The text is unchanged except for these edits:
 | `rules/extensions/tickets/tickets.md` | An example home path is now `<home>/...` |
 | `rules/extensions/tickets/tickets.md`, `rules/inception/prd-intake.md`, `rules/inception/reverse-engineering.md` | Line breaks moved, so that no inline code span is split across two lines (four places) |
 | `rules/common/question-format-guide.md`, `rules/construction/build-and-test.md`, `rules/extensions/qa-test-cases/qa-test-cases.md`, `rules/extensions/soorma-platform-invariants/soorma-platform-invariants.md`, `rules/inception/prd-gap-classification.md`, `rules/inception/prd-intake.md` | US spelling, in 18 places |
+| `rules/workflow.md`, `rules/common/question-format-guide.md`, `rules/inception/workspace-detection.md`, `rules/inception/prd-intake.md`, `rules/inception/prd-gap-classification.md` | They point at the hand-off contract, and no longer state its paths, fields, statuses, labels and tags. Intake stops at a required field that is missing, and at a status that the contract doesn't give |
+| `rules/workflow.md`, `rules/common/content-validation.md`, `rules/inception/prd-intake.md`, `rules/inception/prd-gap-classification.md`, `rules/inception/reverse-engineering.md`, `rules/construction/code-generation.md`, `rules/extensions/pr-checkpoint/pr-checkpoint.md` | They name what they need from a code host as capabilities. GitHub's commands and closing keywords are in its adapter |
+| `rules/construction/build-and-test.md` | Step 1a asks for a README that holds the steps itself, and links no initiative's instructions. The summary counts open gaps by status |
 | Every rule file | Two comment lines on top (license, third-party source), and the anchors below |
 | 35 of the 39 rule files | The method's name, its folder and its state file are tokens: `{{build-method-name}}`, `{{build-docs-folder}}` and `{{build-state-file}}`. A copy has an organization's values there, or the defaults in [`base.json`](base.json): `AI-DLC`, `aidlc-docs` and `aidlc-state.md` |
 

@@ -3261,3 +3261,107 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: part 4 of round 1 (Step 1a, build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading the documentation of GitHub's MCP server (J-6 A); contract.md, the templates, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3h, recorded 2026-12-28T07:53:34Z
+
+````text
+D5 spike, round 43 (S3h): slice 3, round 1, part 4: Step 1a and the READMEs; round 1 ends; stop after it
+
+You are the working session for D5's spike. Part 3 is built as 0287e6c. This block answers your three open points and builds part 4, which ends round 1. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-28)
+- soorma-dev HEAD = origin/dev = 0287e6cc9fd529951400a7351f35f08e3e41574e. git status --short is empty. CI run 52250091382 on 0287e6c concluded success.
+- The review read the diff b7023e1..0287e6c. It holds only part 3's foreseen files and the two documents. workflow.md changed at lines 59 and 604 only, and test_rebuild.py only 42 to 44.
+- The review checked github.md's CLI forms against the help of gh 2.100.0. Every JSON field and every flag that the adapter names exists for its command:
+  - gh pr view and gh pr list: state, mergeCommit, closingIssuesReferences, comments;
+  - gh issue view: state, stateReason, closedAt, comments;
+  - gh run view and gh run list: attempt, conclusion, headSha, databaseId, status;
+  - run list --commit, run rerun --failed, pr checks --watch, issue list --label, --search and --limit.
+  This verifies the forms only. No command was run, and no meaning is verified, so every status stays unverified.
+- Part 4, by contract-and-sessions.md:
+  - round 1's table, line 51: Build and Test's Step 1a, and this repository's README;
+  - section 4: build-and-test.md, Step 1a; the package's README and this repository's README;
+  - E-3 A: build-and-test.md stops counting open gaps "by plane";
+  - S3c's reading 6: the package's README calls the contract a stub until this part;
+  - plan.md's open point 2: RV8-Q3 A.
+
+HUMAN DECISION: RV43-Q1 A; RV43-Q2 A; RV43-Q3 A
+
+The review's questions, defined here. They are your three open points from the S3g report:
+- RV43-Q1: what does round 4's run check in github.md?
+  - A: each read's Meaning against what the session sees, as well as its answer;
+  - B: the answers only.
+- RV43-Q2: the contract says "a change request's merge commit", while the capability is "a change request's state and merge commit". What happens?
+  - A: contract.md stays as it is. The wording is recorded as a later item in contract-and-sessions.md, to change when another change opens the contract;
+  - B: change contract.md now.
+- RV43-Q3: does session-continuity.md name the capability for an issue's state?
+  - A: no, it stays as it is. It sends the session to prd-intake.md, Step 9, which names it;
+  - B: yes, it names it.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3g, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record RV43-Q1 to RV43-Q3 as the decision line says, with RV43-Q2 A's later item. If the line differs from this block's recommendations, follow it as sent, and stop before step 3 if a difference leaves part 4 unclear.
+3. Read part 4 in full before changing anything:
+   - its rows in contract-and-sessions.md;
+   - plan.md's open point 2;
+   - build-and-test.md;
+   - the package's README.md;
+   - this repository's README.md.
+   Collect every open point, including any change that part 4 needs outside the foreseen list below. If there is any, stop once before building, most critical first, each with your recommendation, reasoning and sources.
+4. If step 3 found none, build part 4 test-first: show each new test failing on 0287e6c and report its failing assertion, then change the files until it passes. Foreseen changes:
+   - build-and-test.md: Step 1a, as RV8-Q3 A says, and open gaps counted by status in place of "by plane" (E-3 A);
+   - the package's README.md: the contract is no longer a stub, and it names the adapters;
+   - this repository's README.md: it holds the steps itself, and no longer links one initiative's instructions (RV8-Q3 A);
+   - tests: test_package_base.py, where build-and-test.md leaves the list of hashes; new tests where you need them, in files you name in the report.
+   Any other change is a stop. That includes:
+   - contract.md, the templates and the adapters;
+   - base.json and assemble.py;
+   - any other rule file;
+   - any other test;
+   - plan.md.
+5. Run the gate: python3 -I tools/validate.py, then the tests. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - If the two differ, find and run the missing tests before committing.
+   Also assemble the real package with no layer, and with the fixture organization's layer, into a temporary folder:
+   - report that each assembles, with its file count;
+   - report that the copy's rules hold no token left unfilled;
+   - report that grep finds no host command and none of today's contract values in the copy's rules outside the written lists.
+   Commit part 4 as one commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the files touched, with a line or two each on what changed;
+   - the gate's counts and step 5's assembly results;
+   - git status --short;
+   - round 1 as a whole: for each check in round 1's row of contract-and-sessions.md (check 3's criteria 1 and 2; check 5's criteria 1, 2, 3 and 6; assembly's 1, 6, 7 and 8), which test or command shows it, and its result at this commit;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources, including any that round 2 needs before it starts.
+   Don't start round 2.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: rounds 2 to 4 of slice 3; any change beyond step 4's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; contract.md, the templates, the adapters, base.json, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plan.md; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

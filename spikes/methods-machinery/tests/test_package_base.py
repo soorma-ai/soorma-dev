@@ -35,13 +35,14 @@ ADAPTER_FILES = ["adapters/github.md", "adapters/manual.md"]
 
 # The rules as they were at cef2911, before any token (T-2 A). From
 # `git ls-tree -r cef2911:plugins/methods-spike/skills/build-method/rules`. CI's clone doesn't hold that commit.
-# Block S2v respelled three of them in US English: build-and-test.md, qa-test-cases.md and soorma-platform-invariants.md.
+# Block S2v respelled two of them in US English: qa-test-cases.md and soorma-platform-invariants.md.
 # Each has the hash of its text at cef2911 with those words respelled (U-1 C): `git show cef2911:<path>`, the words changed
 # with sed, then `git hash-object --stdin`. assemble.py had no part in it.
 # When a block changes a file's text, the file leaves this list, or gets a hash made in the same way. Five have left it in
 # block S3e, which points them at the contract: question-format-guide.md, prd-gap-classification.md, prd-intake.md,
 # workspace-detection.md and workflow.md. Four more have left it in block S3g, which has them name a code host's capabilities:
-# content-validation.md, reverse-engineering.md, code-generation.md and pr-checkpoint.md.
+# content-validation.md, reverse-engineering.md, code-generation.md and pr-checkpoint.md. The last is build-and-test.md, in
+# block S3h, for its Step 1a.
 AS_AT_CEF2911 = """\
 4897c3b5a821349cc98de4c77c989dddcb75a8c4  common/artifact-durability.md
 c05ae6e78bd9accfc1d0c5160b0ccf0f22194536  common/ascii-diagram-standards.md
@@ -53,7 +54,6 @@ bc66a39ddcd4734408eae07ec3bb131d52ff9a57  common/overconfidence-prevention.md
 260953b657de7a03ab68469d4345cfdd48c427be  common/terminology.md
 c958e0055b9b3772ea06555939f6df8edf506603  common/welcome-message.md
 a397c7c74f27318f07d32e07130340d3114fcb1b  common/workflow-changes.md
-6ab6e34190b89f7fdaa67c85f0fd21809eafa2ef  construction/build-and-test.md
 7a7c373121b9a40036c771a0d2f1ffee284cbf4b  construction/functional-design.md
 31362f0895312ec5ad347cbcbd1ae4403838cf91  construction/infrastructure-design.md
 6c73249771fac9e1d072dd04a0b09366863c2eb6  construction/nfr-design.md
@@ -158,7 +158,7 @@ class PackageBase(unittest.TestCase):
         return folder
 
     def check_default_copy(self):
-        """Build the copy with no layer, and confirm that the listed rules are those of cef2911, three respelled (U-1 C).
+        """Build the copy with no layer, and confirm that the listed rules are those of cef2911, two respelled (U-1 C).
 
         Git makes the hashes.
         """
@@ -172,7 +172,7 @@ class PackageBase(unittest.TestCase):
         return copy
 
     def test_with_no_layer_every_rule_file_is_as_it_was_before_the_tokens(self):
-        """T-2 A, for the 30 files whose text hasn't changed since."""
+        """T-2 A, for the 29 files whose text hasn't changed since."""
         copy = self.check_default_copy()
         rules = {f"build-method/rules/{path}" for path in files_in(RULES)}
         self.assertEqual(39, len(rules))

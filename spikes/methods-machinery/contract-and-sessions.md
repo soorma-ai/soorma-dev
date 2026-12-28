@@ -8,11 +8,12 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
-S3e). And so is the third: the two adapters, and rules that name capabilities (block S3g). Nothing else is. The open
-points of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one,
-it names the point. Round 1 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of
-reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it,
-RV41-Q1 and E-1 to E-3, and before the third, J-1 to J-7 and RV42-Q1, is decided at the end of section 5.
+S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
+Step 1a and the two READMEs (block S3h), **round 1 is built**. Rounds 2 to 4 aren't. The open points of section 5, V-1 to
+V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
+stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
+up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
+the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -203,6 +204,9 @@ that a build reads an approved PRD "at a tag, never a branch head". The contract
 a PRD at the merge commit that its `Status` names. A merge commit is no branch head, but it is no tag either. The split
 settles which of the two gives way.
 
+**The next change to the contract** (RV43-Q2 A): the name of one capability. The contract says "a change request's merge
+commit", and the adapters call it "a change request's state and merge commit". Until then the adapter's entry names both.
+
 **The seams**:
 
 | Deferred | The seam in this slice |
@@ -371,3 +375,13 @@ The readings in J-7:
 4. **Comments on single lines of code** have a command of their own in `github.md`. That `gh pr view --comments` leaves them
    out is unverified, by the review too. Round 4's run confirms it.
 5. **The tests of the adapters** are in `test_adapters.py`, for check 5's criteria 1, 2, 3 and 6.
+
+### Decided after round 1's third part
+
+These were left open by the report on the third part. Block S3h decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| RV43-Q1 | What does round 4's run check in `github.md`? | **A**: each read's meaning against what the session sees, as well as its answer. The adapter was written without GitHub's documentation. The review has compared its commands with the help of `gh` 2.100.0: every field and flag exists. That verifies no meaning, so every status stays `unverified` |
+| RV43-Q2 | The contract and the adapters name one capability differently. Which changes? | **A**: neither for now. The contract's wording follows when something else changes that file (section 3) |
+| RV43-Q3 | Does `session-continuity.md` name the capability for an issue's state? | **A**: no. It sends the session to `prd-intake.md`, Step 9, which names it |

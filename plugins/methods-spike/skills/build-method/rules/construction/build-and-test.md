@@ -61,8 +61,11 @@ from the repository's README. Every test can pass while the README's own steps f
 2. Where the README falls short of what this stage's own instructions needed, such as
    a missing prerequisite, a service the tests need, or a step out of order, update
    the README so the steps work
-3. The README links this stage's instructions,
-   `{INITIATIVE_ROOT}/construction/build-and-test/`
+3. **The README holds the steps itself**: the prerequisites, and the commands that get,
+   build, run and test the repository. It links no instructions of this stage, nor any
+   other document of one initiative. Those describe the repository as that initiative left
+   it, and the next initiative would have to replace the link. If the README has such a
+   link, move what a newcomer needs into the README, and remove the link
 
 ---
 
@@ -302,7 +305,6 @@ Create `{INITIATIVE_ROOT}/construction/build-and-test/l1-conformance-test-instru
 
 Create `{INITIATIVE_ROOT}/construction/build-and-test/build-and-test-summary.md`:
 
-<!-- soorma:in-fence id=build-gaps-by-plane kind=architecture text="[X], by plane" -->
 ```markdown
 # Build and Test Summary
 
@@ -324,7 +326,7 @@ of its failed runs has an established cause.
 - **Followed from a fresh clone at**: [commit]
 - **Result**: [Pass/Fail], run [#] in *Runs*
 - **README updated**: [Yes: what changed / No]
-- **Links this stage's instructions**: [Yes/No]
+- **Holds the steps itself**, and links no initiative's documents: [Yes/No]
 
 ## Test Execution Summary
 
@@ -358,7 +360,7 @@ of its failed runs has an established cause.
 - **Deferred Questions targeting this initiative, still Open**: [X] — **must be 0**
 - **Deferred Questions targeting other initiatives**: [X] — listed, not blocking
 - **PRD Specification Gaps, Open** *(if a PRD is in play)*: [X] — **must be 0**, or each recorded as deliberately left unbuilt
-- **PRD Specification Gaps, Awaiting PRD** *(if a PRD is in play)*: [X], by plane — counted separately: each waits on a PRD that does not exist yet. **Each must record what was deliberately left unbuilt or how it was worked around**
+- **PRD Specification Gaps, Awaiting PRD** *(if a PRD is in play)*: [X], each with its subject — counted separately: each waits on a PRD that does not exist yet. **Each must record what was deliberately left unbuilt or how it was worked around**
 - **Contract-Backed Questions, Open — contract** *(if a consumed contract left a question open)*: [X], by owning repository — counted separately: each waits on another repository's contract revision. **Each must record what was deliberately left unbuilt or how it was worked around**
 - **Carried security obligations** *(security baseline, `local-only`)*: [X], listed by rule and clause from `## Carried Security Obligations`. Not blocking; owed by the first hosted deployment
 - **Status**: [Pass/Fail]
