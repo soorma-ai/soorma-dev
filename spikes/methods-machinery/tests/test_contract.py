@@ -148,7 +148,7 @@ MAY_HOLD_ALL = {
     ("common/question-format-guide.md", "a question's status"): "the build's own questions (C-5 A)",
     ("inception/prd-intake.md", "a PRD's kind"): "soorma's table of kinds, in an anchored part (V-1 A)",
     ("inception/prd-intake.md", "a PRD's status"): "`Draft` is a brief's status there, and `Approved` a PRD's",
-    ("inception/prd-intake.md", "a question's status"): "**Answered** is what became of a gap there, not a question's status",
+    ("inception/prd-intake.md", "a question's status"): "one item for each, so that any other status stops intake (RV41-Q1 A, E-1 A)",
 }
 OF_AN_ARCHITECTURE = ["prd-kinds", "global-ids"]  # D8b takes these two from architecture deltas
 
@@ -445,6 +445,22 @@ class Contract(unittest.TestCase):
         self.assertEqual([], [name for name, text in files.items() if "contract.md)" in text])
         step = section(files["inception/workspace-detection.md"], "### Step 0.4: Detect a Slice Brief or PRD (ALWAYS EXECUTE)")
         self.assertRegex(step, r"(?sm)^1\. .*?`contract/contract\.md`.*?^2\. .*?[Ss]earch")
+
+    def test_intake_acts_on_each_status_of_a_question_and_stops_at_any_other(self):
+        """RV41-Q1 A."""
+        text = section(rule_files()["inception/prd-intake.md"], "### 1. Open questions deferred to engineering")
+        items = [" ".join(block.split()) for block in blocks(text) if block.startswith("- ")]
+        for status, action in {"Awaiting Answer": "halt and ask", "Answered": "It is settled", "Deferred": "import it"}.items():
+            with self.subTest(status=status):
+                self.assertIn(action, " ".join(item for item in items if item.startswith(f"- **`{status}`")))
+        self.assertRegex(items[-1], "^- \\*\\*Any other")
+        self.assertIn("halt and ask", items[-1])
+        self.assertNotIn("settled", items[-1])
+
+    def test_the_question_guide_names_engineering_by_the_contract(self):
+        """RV41-Q1 A."""
+        named = re.findall(r"\{engineering, by ([^}]*)\}", rule_files()["common/question-format-guide.md"])
+        self.assertEqual(["the name that the contract gives"], named)
 
 
 if __name__ == "__main__":

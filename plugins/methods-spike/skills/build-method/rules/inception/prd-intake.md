@@ -537,7 +537,9 @@ question:
   {{build-method-name}}'s. Record it in the coverage map as context only
 - **`Awaiting Answer`**: **anomaly — halt and ask.** An unanswered question blocks the PRD's
   own approval gate, so an approved PRD should contain none. Do not answer it yourself
-- **Any other**: nothing to import. It is settled, and the PRD carries the decision
+- **`Answered`**: nothing to import. It is settled, and the PRD carries the decision
+- **Any other status**, or none: **halt and ask.** The contract doesn't give it, so the
+  question may still be open
 
 These statuses mean the same as in `common/question-format-guide.md`, deliberately. A
 question imported here behaves exactly like one {{build-method-name}} deferred itself.

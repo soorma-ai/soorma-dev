@@ -10,7 +10,8 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
 S3e). Nothing else is. The open points of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where
 a round below depends on one, it names the point. Round 1 stops after each of its four parts (RV37-Q1 A, block S3b), which
-replaces the single stop of reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, and before the second, C-2 to C-9, is decided at the end of section 5.
+replaces the single stop of reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the
+second, C-2 to C-9, and after it, RV41-Q1 and E-1 to E-3, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -333,3 +334,14 @@ The readings in C-9:
    change, because the gap rule itself sends the session to the contract.
 4. **The reviews of a PRD are found by all tags of the contract's pattern**, with any version.
 5. **The test finds a value in backticks, in bold or after a field's name.** A status in running prose isn't found.
+
+### Decided after round 1's second part
+
+The review found RV41-Q1 in the second part, and E-1 to E-3 were left open by its report. Block S3f decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| RV41-Q1 | `prd-intake.md` took any other status of an open question as settled, so a misspelled one would have dropped the question without a word. Is that fixed before the third part? | **A**: yes, in a commit of its own. A question that is `Answered` is settled. A status that the contract doesn't give a question halts and asks, as Step 1.3 does for a brief. The question guide's example names engineering by the contract, not by the PRD |
+| E-1 | May `prd-intake.md` hold every status of a question? | **A**: yes, as a written exception in `test_contract.py` |
+| E-2 | Which inferred values does the build ask about at once? | **A**: only a PRD's `Kind` and a brief's `Status`. The intake summary lists the others |
+| E-3 | `build-and-test.md` counts the open gaps "by plane", and `workflow.md` by status. When does the first change? | **A**: in the fourth part, which changes that file (C-9, reading 3) |

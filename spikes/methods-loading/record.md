@@ -3056,3 +3056,112 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: parts 3 and 4 of round 1 (host commands and capabilities beyond C-6 A's label, the adapters, Step 1a and build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; contract.md, the templates, base.json, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3f, recorded 2026-12-28T01:41:59Z
+
+````text
+D5 spike, round 41 (S3f): fix the open-question fallback, then slice 3, round 1, part 3: the adapters; stop after it
+
+You are the working session for D5's spike. Part 2 is built as c5a8275. This block fixes one reading in it, answers your three open points, and goes on to part 3. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-27)
+- soorma-dev HEAD = origin/dev = c5a827554f7e8b19c4031f65301b1bd9f5d2d446. git status --short is empty. CI run 52188789661 on c5a8275 concluded success.
+- The review read the package diff 3e4c6a8..c5a8275 and the new tests. Part 2 does what the S3d plan and C-2 to C-9 say.
+- Finding 1, a fail-open reading:
+  - Where: prd-intake.md, section "### 1. Open questions deferred to engineering", the last item: "- **Any other**: nothing to import. It is settled, and the PRD carries the decision".
+  - contract.md line 59 gives a question's Status as `Awaiting Answer`, `Answered` or `Deferred`, and says nothing of any other value.
+  - So a misspelled status would drop a question without a word.
+  - By contrast, Step 1.3 halts and asks on a brief status the contract doesn't give.
+- Finding 2, wording: question-format-guide.md's register example says "{engineering, by the PRD's own name for it}". The name is the contract's (contract.md line 60, Deferred to). prd-intake.md says "under the name that the contract gives".
+- Part 3, by contract-and-sessions.md:
+  - round 1's table: adapters/github.md and manual.md, with base.json's adapters folder;
+  - section 4: capabilities in place of host commands in content-validation.md, reverse-engineering.md, code-generation.md, pr-checkpoint.md, prd-intake.md and prd-gap-classification.md;
+  - the head says when to read an adapter;
+  - test_package.py: the adapters as files that the head names;
+  - V-7 A and V-8 A;
+  - S3a's readings 10 and 12.
+
+HUMAN DECISION: RV41-Q1 A; E-1 A; E-2 A; E-3 A
+
+The review's questions, defined here:
+- RV41-Q1: fix finding 1 now?
+  - A: yes, with finding 2, as its own commit before part 3. In prd-intake.md, a question that is `Answered` is settled, as the contract says, and a status the contract doesn't give a question halts and asks, as Step 1.3 does for a brief. In question-format-guide.md, the example names engineering by the contract.
+  - B: leave both for part 4.
+- E-1, E-2 and E-3 are your three open points from the S3e report, each A as you recommended:
+  - E-1 A: keep the question-status exception in prd-intake.md;
+  - E-2 A: ask at once only about a PRD's Kind and a brief's Status;
+  - E-3 A: build-and-test.md keeps "by plane" until part 4.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3e, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record RV41-Q1 and E-1 to E-3 as the decision line says. If the line differs from this block's recommendations, follow it as sent, and stop before step 3 if a difference leaves the next steps unclear.
+3. If RV41-Q1 is A, make the fix test-first:
+   - first, a test that fails on c5a8275's prd-intake.md for treating an unlisted question status as settled; report its failing assertion;
+   - then change prd-intake.md and question-format-guide.md until it passes. If MAY_HOLD_ALL's reason for prd-intake.md and question statuses no longer fits, change that reason; that change is foreseen;
+   - run the gate as in step 6, then commit as one commit, push to origin dev, and watch the CI run to its end. A red run is a stop, as in step 6.
+   If RV41-Q1 is B, skip this step.
+4. Read part 3 in full before changing anything:
+   - its rows in contract-and-sessions.md, with V-7, V-8 and readings 10 to 12;
+   - check 5 in plan.md section 5;
+   - contract.md's capability names;
+   - every rule file that part 3 changes.
+   Collect every open point: where the sources are silent or contradictory, any capability that the rules need and check 5's list lacks, and any change that part 3 needs outside the foreseen list below. If there is any, stop once before building, most critical first, each with your recommendation, reasoning and sources.
+5. If step 4 found none, build part 3 test-first: show each new test failing on the code and rules before the change and report its failing assertion, then change them until it passes. Foreseen changes:
+   - new: adapters/github.md and adapters/manual.md in the package;
+   - base.json: the adapters folder;
+   - content-validation.md, reverse-engineering.md, code-generation.md, pr-checkpoint.md, prd-intake.md and prd-gap-classification.md: capabilities in place of host commands. By V-8 A, the check of every text before it is posted stays in content-validation.md;
+   - the build method's SKILL.md: when to read an adapter;
+   - tests: test_package.py, for the adapters as files that the head names; test_package_base.py, where the changed rule files leave the list of hashes, and the tests on base.json take the new folder; and new tests of the adapters, in a file you choose and report.
+   Any other change is a stop. That includes:
+   - contract.md and the templates;
+   - assemble.py and the assembly fixtures;
+   - any other rule file;
+   - any other test;
+   - session_start.py and provenance.py.
+6. Run the gate: python3 -I tools/validate.py, then the tests. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - If the two differ, find and run the missing tests before committing.
+   Also assemble the real package with no layer, and with the fixture organization's layer, into a temporary folder:
+   - report that each assembles, with its file count;
+   - report that the copy's rules hold no token left unfilled;
+   - report that grep finds no gh command in the copy's rules outside the adapters.
+   Commit part 3 as one commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+7. Stop and report:
+   - for each commit, its SHA and the CI run ID with its conclusion;
+   - each new test's failing assertion;
+   - the files touched, with a line or two each on what changed;
+   - each adapter's list of capabilities, with each capability's status;
+   - the gate's counts and step 6's assembly results;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources.
+   Don't start part 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  - Writing an adapter needs no network: it states the commands, and nothing runs them.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 4 of round 1 (Step 1a, build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's fix, step 5's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; contract.md, the templates, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

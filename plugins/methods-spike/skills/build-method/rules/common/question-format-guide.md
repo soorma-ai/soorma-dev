@@ -269,7 +269,7 @@ When a question becomes `Deferred`, append it to `{INITIATIVE_ROOT}/{{build-stat
 | ID | Question | Deferred To | Reason | Source | Status |
 |---|---|---|---|---|---|
 | RA-Q4 | {title} | Functional Design | {reason} | requirement-verification-questions.md | Open |
-| PF OQ-7 | {title} | {engineering, by the PRD's own name for it} | {reason} | soorma-prd PF @ {tag} | Open |
+| PF OQ-7 | {title} | {engineering, by the name that the contract gives} | {reason} | soorma-prd PF @ {tag} | Open |
 ```
 
 <!-- soorma:begin id=question-id-example kind=history -->
