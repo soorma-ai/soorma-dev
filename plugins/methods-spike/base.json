@@ -1,7 +1,8 @@
 {
   "folders": {
     "build-method/rules": "skills/build-method/rules",
-    "contract": "contract"
+    "contract": "contract",
+    "adapters": "adapters"
   },
   "contract": "contract/contract.md",
   "values": {

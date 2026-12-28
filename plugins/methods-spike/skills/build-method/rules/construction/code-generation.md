@@ -140,10 +140,10 @@ This stage generates code for each unit of work through two integrated parts:
 ## Step 12a: Gate, Commit, Push (per commit group)
 - [ ] When a commit group's steps are done, run its pre-commit gate (Step 2)
 - [ ] Commit only when the gate passes
-- [ ] Check the commit message before committing, under `common/content-validation.md`, *Closing Keywords in Text Posted to GitHub*: no closing keyword before an issue reference, negated or not, or across a line break. Refer to an issue as *for #N*
-- [ ] Push, and wait for the push's CI run when the repository has CI. Read it with the host's CLI when one is available and authenticated (for example `gh run watch`); otherwise ask the developer for the result
+- [ ] Check the commit message before committing, under `common/content-validation.md`, *Closing Keywords in Text Posted to a Code Host*: no closing keyword before an issue reference, negated or not, or across a line break. Refer to an issue as *for #N*
+- [ ] Push, and wait for the push's CI run when the repository has CI (the capability *a push's CI run*)
 - [ ] A red run is fixed before the next group starts, never worked around or left to a later group. A fix the plan did not foresee is added to the plan as a step before it is made, and recorded
-- [ ] A red run caused by the CI infrastructure rather than the change, such as a runner, network or registry failure, may be rerun once its cause is recorded per *Recording Runs* in `build-and-test.md`. Any other red run is fixed, never rerun until it passes
+- [ ] A red run caused by the CI infrastructure rather than the change, such as a runner, network or registry failure, may be rerun once its cause is recorded per *Recording Runs* in `build-and-test.md` (the capability *rerun a CI run or check*). Any other red run is fixed, never rerun until it passes
 - [ ] The gate's own runs follow *Recording Runs* in `build-and-test.md`: a failed gate run is recorded with its cause, setup steps' exit codes are checked, and their output is never discarded
 
 ## Step 13: Continue or Complete Generation
@@ -164,7 +164,7 @@ This stage generates code for each unit of work through two integrated parts:
         - **Greenfield**: List created files with paths (e.g., "• Created: `src/services/user-service.ts`")
         - List tests, documentation, deployment artifacts with paths
         - Keep factual, no workflow instructions
-     3. **Gate and Checks** (mandatory): every commit group with its commit and its CI run's result, then the code PR's link, every check's result and its `closingIssuesReferences` (`common/content-validation.md`, *Closing Keywords in Text Posted to GitHub*) (without `pr-checkpoint`, the last push's run; without CI, each group's gate results). Every failed run is listed with its cause (*Recording Runs*). This message is presented only when every check is green
+     3. **Gate and Checks** (mandatory): every commit group with its commit and its CI run's result, then the code PR's link, every check's result and the issues it will close (`common/content-validation.md`, *Closing Keywords in Text Posted to a Code Host*) (without `pr-checkpoint`, the last push's run; without CI, each group's gate results). Every failed run is listed with its cause (*Recording Runs*). This message is presented only when every check is green
      4. **Changes to Earlier Units' Tests** (mandatory): every change made to an earlier unit's assertion, as a before/after diff with its class and the design item or decision behind it, or "None" (see *Changes to an Earlier Unit's Tests*)
      5. **Formatted Workflow Message** (mandatory): Always end with this exact format:
 

@@ -86,6 +86,8 @@ Read these when their case comes up:
 
 | Case | File |
 |---|---|
+| Before the first commit message, any other text for a code host, or the first use of a capability: a repository on GitHub | `COPY/adapters/github.md` |
+| The same, for any other repository. Also manual mode, for a capability that isn't verified | `COPY/adapters/manual.md` |
 | Choosing how deep a stage goes | `COPY/build-method/rules/common/depth-levels.md` |
 | A diagram in a file | `COPY/build-method/rules/common/ascii-diagram-standards.md` |
 | Deciding whether to ask | `COPY/build-method/rules/common/overconfidence-prevention.md` |
@@ -116,4 +118,6 @@ record into `audit.md` if it is due.
 
 Read the files under *Load at workflow start* again, then the file of the stage in progress and of
 each enabled extension. If the work uses a PRD, a slice brief or another repository's contract, read
-`COPY/contract/contract.md` again too. Then resume as `COPY/build-method/rules/common/session-continuity.md` says.
+`COPY/contract/contract.md` again too. Read each repository's adapter again before the next commit
+message, other text for a code host, or use of a capability. Then resume as
+`COPY/build-method/rules/common/session-continuity.md` says.

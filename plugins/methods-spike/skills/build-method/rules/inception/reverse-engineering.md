@@ -59,7 +59,7 @@ default branch, are included.
 A **source** is another initiative root in this repository (`{{build-docs-folder}}/*/*/`) that is
 complete: its `{{build-state-file}}` at the base commit says so, **or** the code host shows the
 last PR its records name as merged
-(`gh pr view {n} --repo {owner}/{repo} --json state,mergeCommit`).
+(the capability *a change request's state and merge commit*).
 Make the code-host check before excluding any initiative as in progress, and record, for every initiative, where the answer came from. On the default
 branch, the newest finished initiative normally still reads "PR open", because its close-out
 rides with the next PR. An initiative in progress by both tests is not a source: its
@@ -74,9 +74,8 @@ For each source, find **covered to**, the commit its artifacts are known to desc
 merge commit of its last code PR.
 
 1. Read it from `{{build-state-file}}` (*Current Stage*, or `## Merge`)
-2. If the record names the PR but no merge commit, ask the code host
-   (`gh pr view {n} --repo {owner}/{repo} --json state,mergeCommit`), and record that the
-   commit came from there
+2. If the record names the PR but no merge commit, ask the code host by the same
+   capability, and record that the commit came from there
 3. Otherwise, ask the user
 
 Verify it with `git merge-base --is-ancestor {covered-to} {base}`. Never take *covered to*
@@ -108,8 +107,8 @@ first-parent history from the anchor to the base commit
 **Attribution**: a merge belongs to the source that records it as its own: a line in its
 records saying that its PR merged as that SHA, or its `## Merge` section. If no source does,
 look up the merge's PR on the code host, qualified by repository
-(`gh pr list --repo {owner}/{repo} --state merged --search {sha} --json number`), and
-attribute the merge to the source whose records name that PR as its own. A bare `#N` that a
+(the capability *the change request that brought in a commit*), and attribute the merge to
+the source whose records name that PR as its own. A bare `#N` that a
 record uses for another repository's issue or PR does not count, and a SHA mentioned only in
 passing attributes nothing. Record, for each attributed merge, which of the two ways found
 it. This test decides *covered* below.

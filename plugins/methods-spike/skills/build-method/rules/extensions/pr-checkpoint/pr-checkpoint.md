@@ -18,7 +18,7 @@ When enabled, this extension adds team collaboration review gates at three point
 
 **Enforcement**: All rules in this file are hard constraints. Non-compliance is a blocking finding.
 
-**Closing keywords**: every PR description, comment and commit message this extension writes is checked under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. The check lives in the common rules because it applies whether or not this extension is enabled.
+**Closing keywords**: every PR description, comment and commit message this extension writes is checked under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host*. The check lives in the common rules because it applies whether or not this extension is enabled.
 
 ---
 
@@ -89,7 +89,7 @@ Do NOT proceed with any branch name until the developer explicitly confirms or p
 
 ## Section 3A: Closing Keywords
 
-Defined in [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*: check every PR description, comment and commit message before posting it, on the text as is and with its line breaks joined, and show `closingIssuesReferences` before any gate. The sections below cite it where this extension writes or presents a PR. §4.3's rule against platform tooling covers the instruction files, not this check.
+Defined in [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host*: check every PR description, comment and commit message before posting it, on the text as is and with its line breaks joined, and show the issues that the PR will close before any gate. The sections below cite it where this extension writes or presents a PR. §4.3's rule against platform tooling covers the instruction files, not this check.
 
 ---
 
@@ -126,11 +126,11 @@ The PR description must include the following sections. All artifact references 
 
 Resolve all `{INITIATIVE_ROOT}` tokens to actual repo-root-relative paths before writing.
 
-Check the description under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub* before writing it into the instruction file.
+Check the description under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host* before writing it into the instruction file.
 
 ### 4.3 Build Instruction Steps
 
-Generate numbered steps. Git commands must be wrapped in code blocks. Non-git steps (e.g., opening a PR on the git host) must be described as clear logical instructions — do NOT use `gh` CLI or any platform-specific tooling:
+Generate numbered steps. Git commands must be wrapped in code blocks. Non-git steps (e.g., opening a PR on the git host) must be described as clear logical instructions — do NOT use a host's CLI or any platform-specific tooling. Fill in where the host shows a PR's linked issues from the host's adapter:
 
 ```
 1. Stage inception artifacts:
@@ -145,8 +145,8 @@ Generate numbered steps. Git commands must be wrapped in code blocks. Non-git st
 4. Open a pull request on your git host from `{confirmed_branch}` targeting `main` (or your default branch).
    Use the PR Title and PR Description provided below.
 
-5. Before merging, check that the PR closes no issue: its *Development* section on the
-   git host lists none, unless the PR is meant to close it.
+5. Before merging, check that the PR closes no issue, unless it is meant to: {where the
+   host shows a PR's linked issues} lists none.
 
 6. Share the PR with your team:
    - Scrum master / EM: review initiative scope, unit-of-work, story map, and tickets (if generated)
@@ -199,7 +199,7 @@ Present the following blocking message. Do NOT proceed to Construction until the
 ### 4.7 On Confirmation
 
 When the developer confirms PR approved:
-1. Ask for the PR's link. When the host's CLI is available, show its `closingIssuesReferences` under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. A non-empty result blocks the confirmation
+1. Ask for the PR's link. Show the issues it will close under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host*. A non-empty result blocks the confirmation
 2. Update `{{build-state-file}}` `## PR Checkpoint State` Inception entry:
    - `Status`: `APPROVED`
    - `Approved`: `{ISO8601 timestamp}`
@@ -253,7 +253,7 @@ Always include all four design stage entries. Use N/A when a stage was not execu
 - NFR Design: `` `{resolved-path}/construction/{unit-name}/nfr-design/...` `` OR `N/A — not applicable for this unit`
 - Infrastructure Design: `` `{resolved-path}/construction/{unit-name}/infrastructure-design/...` `` OR `N/A — not applicable for this unit`
 
-Check the description under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub* before writing it into the instruction file.
+Check the description under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host* before writing it into the instruction file.
 
 ### 5.4 Build Instruction Steps
 
@@ -270,8 +270,8 @@ Check the description under [content-validation.md](../../common/content-validat
 4. Open a pull request on your git host from `{confirmed_branch}` targeting `main` (or your default branch).
    Use the PR Title and PR Description provided below.
 
-5. Before merging, check that the PR closes no issue: its *Development* section on the
-   git host lists none, unless the PR is meant to close it.
+5. Before merging, check that the PR closes no issue, unless it is meant to: {where the
+   host shows a PR's linked issues} lists none.
 
 6. Share the PR with your engineering team for design review before code generation begins.
 ```
@@ -319,7 +319,7 @@ Write to `{{build-state-file}}` under `## PR Checkpoint State`:
 ### 5.8 On Confirmation
 
 When the developer confirms PR approved:
-1. Ask for the PR's link. When the host's CLI is available, show its `closingIssuesReferences` under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. A non-empty result blocks the confirmation
+1. Ask for the PR's link. Show the issues it will close under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host*. A non-empty result blocks the confirmation
 2. Update `{{build-state-file}}` `## PR Checkpoint State` entry for this unit:
    - `Status`: `APPROVED`
    - `Approved`: `{ISO8601 timestamp}`
@@ -331,18 +331,18 @@ When the developer confirms PR approved:
 
 ### 5A.1 Open the Code PR
 - Confirm the branch with the developer (Section 3)
-- Open the unit's code PR from the confirmed branch to the default branch. When the host's CLI is available and authenticated (for example `gh pr create`), the session opens it. Otherwise, write `{INITIATIVE_ROOT}/construction/working/{unit-name}-code-pr-instructions.md` in Section 4.4's structure, and ask the developer to open the PR and give its link
-- The PR description lists the unit, its commit groups with their commits, and the changes to earlier units' tests (`code-generation.md`, *Changes to an Earlier Unit's Tests*). Check it, and every commit message the PR carries, under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub* before opening the PR, and pass the description with `--body-file`
+- Open the unit's code PR from the confirmed branch to the default branch, with the capability *open a change request*. In manual mode, write `{INITIATIVE_ROOT}/construction/working/{unit-name}-code-pr-instructions.md` in Section 4.4's structure, and ask the developer to open the PR and give its link
+- The PR description lists the unit, its commit groups with their commits, and the changes to earlier units' tests (`code-generation.md`, *Changes to an Earlier Unit's Tests*). Check it, and every commit message the PR carries, under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host* before opening the PR, and post the file that was checked
 
-Section 4.3's rule against platform tooling applies to the instruction files of the Inception and Construction Design gates. The Code PR may use the host's CLI, because Code Generation cannot complete without the check results.
+Section 4.3's rule against platform tooling applies to the instruction files of the Inception and Construction Design gates. The Code PR may use the host's tools, because Code Generation cannot complete without the check results.
 
 ### 5A.2 Leave It Unmerged
 Merging is the developer's. The session never merges the code PR.
 
 ### 5A.3 Wait for Its Checks
-- Wait for every check on the PR: with the host's CLI (for example `gh pr checks --watch`) when available, otherwise by asking the developer for the results
+- Wait for every check on the PR (the capability *a change request's checks*)
 - A red check is fixed, pushed, and waited for again, under `code-generation.md` Step 12a's rules: a CI-infrastructure failure may be rerun once its cause is recorded; any other red check is fixed, never rerun until it passes
-- When every check is green, show `closingIssuesReferences` under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to GitHub*. Code Generation then presents its completion message, with the PR link, the check results and `closingIssuesReferences`
+- When every check is green, show the issues that the PR will close under [content-validation.md](../../common/content-validation.md), *Closing Keywords in Text Posted to a Code Host*. Code Generation then presents its completion message, with the PR link, the check results and those issues
 
 ### 5A.4 Persist Code PR State
 
@@ -358,7 +358,7 @@ Write to `{{build-state-file}}` under `## PR Checkpoint State`:
 - **Merged**: —
 ```
 
-`CHECKS_GREEN` is recorded when every check passes. `MERGED` is recorded only when the developer confirms it or the host shows the PR merged, never assumed.
+`CHECKS_GREEN` is recorded when every check passes. `MERGED` is recorded only when the developer confirms it or the host shows the PR merged (the capability *a change request's state and merge commit*), never assumed.
 
 ---
 

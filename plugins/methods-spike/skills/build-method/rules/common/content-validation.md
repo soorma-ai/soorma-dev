@@ -83,17 +83,44 @@ Phase 1: INCEPTION
 3. **Continue workflow**: Don't block on content validation failures
 4. **Inform user**: Mention simplified content was used due to parsing constraints
 
-## Closing Keywords in Text Posted to GitHub
+## Using a Code Host
+
+The rules say what they need from a code host as a **capability**, and never as a command:
+for example, the capability *an issue's state*. The adapters in the copy's `adapters/`
+folder say what each capability means on a host, what counts as a verified read, and how to
+use it.
+
+**Choose the adapter for each repository**, by its remote, or by its address if it isn't
+cloned here. The code and the PRDs can be on different hosts:
+
+- **A repository on GitHub**: `adapters/github.md`
+- **Any other repository**, or one with no remote: `adapters/manual.md`
+
+An issue goes to the tracker of its repository. If that isn't the host's own, use
+`adapters/manual.md` for it.
+
+**Read the adapter in full** before the session's first commit message, before any other text
+for a code host, and before the first use of a capability. Then act by the capability's
+**Status** there:
+
+- **`verified`**: use it with any tool that reads the source which the adapter names, and
+  record what was read
+- **Any other status**, or no tool for it: use **manual mode**, as `adapters/manual.md`
+  describes. A person does it and reports the result. Record what they report as
+  **attested**, never as verified
+
+A session that can't make a read says so. It never fills in the answer.
+
+## Closing Keywords in Text Posted to a Code Host
 
 **This check blocks.** *Validation Failure Handling* above does not apply to it: a hit
 is reworded before the text is posted, never worked around.
 
-GitHub closes an issue when a pull request whose description references it with a
-closing keyword merges into the default branch, and when a commit whose message does
-so lands there. The keywords are `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`,
-`resolve`, `resolves` and `resolved`, in any case, before `#N`, `owner/repo#N` or an
-issue URL. **Negation does not stop it**: `doesn't close #37` closes #37. Nor does a
-line break between the keyword and the reference.
+A code host can close an issue by itself: when a PR merges whose description puts a
+closing keyword before a reference to the issue, or when a commit whose message does so
+reaches the default branch. The host's adapter gives its keywords, the forms of a reference
+and a pattern to search for. **Negation does not stop it**, nor does a line break between
+the keyword and the reference.
 
 <!-- soorma:begin id=closing-keywords-evidence kind=history -->
 *Evidence*: soorma-prd#25, a specification gap still open, was closed by the merge of
@@ -105,25 +132,27 @@ were reworded by hand before merging.
 writes, **whether or not the `pr-checkpoint` extension is enabled**: the PR
 descriptions that extension writes, Code Generation's commits
 (`construction/code-generation.md` Step 12a), the commits that record {{build-method-name}}
-artifacts (`audit.md`, `{{build-state-file}}`, gap entries), and anything else posted with
-the host's CLI.
+artifacts (`audit.md`, `{{build-state-file}}`, gap entries), and anything else posted to
+the host, by the session or by a person in manual mode.
 
 ### Check the Text Before Posting
 
-Write the text to a file, check it, and post that file (`gh pr create --body-file`,
-`gh pr comment --body-file`, `git commit -F`), so what is posted is what was checked.
-Check it twice: as it is, and with its line breaks joined, since a keyword at the end
-of one line and a reference at the start of the next still close the issue:
+Write the text to a file, check it, and post that file, so what is posted is what was
+checked. That holds for `git commit -F`, and for every capability that posts text, such as
+the capability *comment on a change request*. Check it twice: as it is, and with its line
+breaks joined, since a keyword at the end of one line and a reference at the start of the
+next still close the issue:
 
 ```bash
-P='(close[sd]?|fix(e[sd])?|resolve[sd]?)[^[:alnum:]#/]{0,3}(([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+|https?://github\.com/[^[:space:]]+/issues/[0-9]+)'
+P='{the pattern that the adapter gives}'
 grep -inE "$P" {file}
 tr '\n' ' ' < {file} | grep -oiE "$P"
 ```
 
 Both print nothing when the text is clean.
 
-- Reword every hit, negated or not. Refer to an issue as **for #N**
+- Reword every hit, negated or not. Refer to an issue as **for #N**. In a PR that is
+  already open, use the capability *edit a change request's description*
 - Close an issue by keyword only when the user asked for that close
 - Before a PR is opened, check every commit message it carries the same two ways:
   `git log --format=%B {base}..{head} > {file}`. A commit that reaches the default
@@ -132,16 +161,12 @@ Both print nothing when the text is clean.
 
 ### Show What a PR Will Close Before a Gate
 
-Before presenting any PR gate or stop, and before any merge, run
-
-```bash
-gh pr view {N} --json closingIssuesReferences
-```
-
-and show the result. Anything other than an empty list blocks the gate, unless every
-issue listed is one the user asked to close: reword, run it again, and show it again.
-The result may not reflect commit messages, which is why they are checked separately.
+Before presenting any PR gate or stop, and before any merge, use the capability *the
+issues a change request will close*, and show the result. Anything other than an empty list
+blocks the gate, unless every issue listed is one the user asked to close: reword, read it
+again, and show it again. The result may not reflect commit messages, which is why they are
+checked separately.
 
 Where the developer opens the PR (the `pr-checkpoint` extension's Inception and
 Construction Design gates), its instruction file carries this check as a step before
-merging, and the session runs it on confirmation when the host's CLI is available.
+merging, and the session makes it again on confirmation.

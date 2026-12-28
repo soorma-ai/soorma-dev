@@ -8,10 +8,11 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
-S3e). Nothing else is. The open points of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where
-a round below depends on one, it names the point. Round 1 stops after each of its four parts (RV37-Q1 A, block S3b), which
-replaces the single stop of reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the
-second, C-2 to C-9, and after it, RV41-Q1 and E-1 to E-3, is decided at the end of section 5.
+S3e). And so is the third: the two adapters, and rules that name capabilities (block S3g). Nothing else is. The open
+points of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one,
+it names the point. Round 1 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of
+reading 2 in V-13. What came up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it,
+RV41-Q1 and E-1 to E-3, and before the third, J-1 to J-7 and RV42-Q1, is decided at the end of section 5.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -345,3 +346,28 @@ The review found RV41-Q1 in the second part, and E-1 to E-3 were left open by it
 | E-1 | May `prd-intake.md` hold every status of a question? | **A**: yes, as a written exception in `test_contract.py` |
 | E-2 | Which inferred values does the build ask about at once? | **A**: only a PRD's `Kind` and a brief's `Status`. The intake summary lists the others |
 | E-3 | `build-and-test.md` counts the open gaps "by plane", and `workflow.md` by status. When does the first change? | **A**: in the fourth part, which changes that file (C-9, reading 3) |
+
+### Decided for round 1's third part
+
+These came up while reading for the adapters, in block S3f. Block S3g decided them, and the review added RV42-Q1.
+
+| # | Question | Decided |
+|---|---|---|
+| J-1 | `workflow.md` lists GitHub's closing keywords, which V-8 A moves to the adapter, but section 4 doesn't name the file for this. May it change? | **A**: yes, in its two lines on closing keywords. They keep the rule and point to `content-validation.md` |
+| RV42-Q1 | What is that file's section called, now that the rule holds for any host? | **A**: "Closing Keywords in Text Posted to a Code Host" |
+| J-2 | May `test_rebuild.py` count 44 files in the copy instead of 42? | **A**: yes, that number and nothing else |
+| J-3 | Which capabilities are on the list? The plan's check 5 calls its own a first draft, and the rules need five things that it lacks | **A**: nine reads and six writes. Added are an issue's state, its comments, a comment on an issue, and a rerun of CI. Open issues can also be found by words, and an issue can be filed without a label. The `tickets` rules stay as they are, because the tracker is a policy of its own (D7e) |
+| J-4 | When does a session read an adapter, and which rule says which one? | **A**: before its first commit message, before any other text for a code host and before the first use of a capability, and again after compaction. The head says so. `content-validation.md`, which every session reads at its start, says how the adapter is chosen, for each repository |
+| J-5 | D7a puts the manual form into each host's adapter, and the plan has a `manual.md`. Which holds what? | **A**: `manual.md` holds the general way, with the status `manual`, which is never verified. `github.md` adds only the place on GitHub's pages. All its capabilities are `unverified` until the run of check 5, so sessions use manual mode until then |
+| J-6 | Does `github.md` name the tools of GitHub's MCP server? | **A**: no. Any tool that reads the named source will do |
+| J-7 | Are the smaller readings below right? | **A**: all of them |
+
+The readings in J-7:
+1. **A host's command** is any `gh` command, `closingIssuesReferences` or an address on `github.com`. A git command isn't one.
+   "GitHub" may stay as an example in the `tickets` rules.
+2. **Closing keywords and the forms of links have their own section in an adapter**, without a status, because nobody runs
+   them. The search pattern is there too. Checking a text twice, blocking on a hit and writing "for #N" stay in the rule.
+3. **Soorma's evidence** about closed issues stays in its anchor in `content-validation.md`.
+4. **Comments on single lines of code** have a command of their own in `github.md`. That `gh pr view --comments` leaves them
+   out is unverified, by the review too. Round 4's run confirms it.
+5. **The tests of the adapters** are in `test_adapters.py`, for check 5's criteria 1, 2, 3 and 6.

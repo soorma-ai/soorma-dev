@@ -3165,3 +3165,99 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: part 4 of round 1 (Step 1a, build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's fix, step 5's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; contract.md, the templates, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3g, recorded 2026-12-28T07:35:20Z
+
+````text
+D5 spike, round 42 (S3g): slice 3, round 1, part 3: build the adapters; stop after it
+
+You are the working session for D5's spike. The open-question fix is built as b7023e1, and you stopped before part 3 with J-1 to J-7. This block answers them and builds part 3. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-28)
+- soorma-dev HEAD = origin/dev = b7023e1262249cef0785b569b6d693d8cf6bc35e. git status --short is empty. CI run 52204327741 on b7023e1 concluded success.
+- The review read the package diff c5a8275..b7023e1. It does what RV41-Q1 A says.
+- The heading "Closing Keywords in Text Posted to GitHub" is cited in the package only by:
+  - workflow.md;
+  - prd-gap-classification.md;
+  - pr-checkpoint.md;
+  - content-validation.md;
+  - code-generation.md.
+- spikes/methods-machinery/tests/test_rebuild.py line 103 expects count=42.
+- J-7.4 is unverified by the review as well. gh pr view --help gives only "-c, --comments  View pull request comments". The soorma-ai repositories have no comments on single lines to test it with. State it in github.md as unverified, for round 4's run to confirm.
+
+HUMAN DECISION: J-1 A; RV42-Q1 A; J-2 A; J-3 A; J-4 A; J-5 A; J-6 A; J-7 A
+
+The review's question, defined here:
+- RV42-Q1: what does the section heading of J-1 A become?
+  - A: "Closing Keywords in Text Posted to a Code Host", which keeps GitHub's own term and drops only the host's name.
+  - B: "Closing Words in Text for a Code Host", as your J-1 A proposed.
+- J-1 to J-7 are your own, as your S3f report defines them.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3f, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record J-1 to J-7 and RV42-Q1 as the decision line says. If the line differs from this block's recommendations, follow it as sent, and stop before step 3 if a difference leaves part 3 unclear.
+3. Build part 3 as your S3f report and the decisions as sent have it. Test-first: show each new test failing on b7023e1's package and report its failing assertion, then change the package until it passes. Foreseen changes:
+   - new: adapters/github.md and adapters/manual.md in the package (J-3, J-5, J-6, J-7);
+   - base.json: the adapters folder;
+   - content-validation.md, reverse-engineering.md, code-generation.md, pr-checkpoint.md, prd-intake.md and prd-gap-classification.md: capabilities in place of host commands (V-8 A, J-7.1, J-7.2). Soorma's evidence stays in its anchor (J-7.3). The section heading changes as RV42-Q1 says, in it and wherever it is cited;
+   - workflow.md: lines 59 and 604 only, plus the heading where it is cited (J-1 A);
+   - the build method's SKILL.md: when to read an adapter, and again after compaction (J-4 A);
+   - tests:
+     - test_package.py: the adapters as files that the head names;
+     - test_package_base.py: the changed rule files leave the list of hashes, and the tests on base.json take the new folder;
+     - test_rebuild.py: the number 42 at line 103 becomes 44, and nothing else (J-2 A);
+     - new: spikes/methods-machinery/tests/test_adapters.py, for check 5's criteria 1, 2, 3 and 6 (J-7.5).
+   Any other change is a stop. That includes:
+   - contract.md and the templates;
+   - assemble.py and the assembly fixtures;
+   - any other rule file, or any other line of workflow.md;
+   - any other test;
+   - session_start.py and provenance.py.
+   If a capability that the rules need turns out to be missing from J-3 A's list, that is a stop.
+4. Run the gate: python3 -I tools/validate.py, then the tests. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - If the two differ, find and run the missing tests before committing.
+   Also assemble the real package with no layer, and with the fixture organization's layer, into a temporary folder:
+   - report that each assembles, with its file count;
+   - report that the copy's rules hold no token left unfilled;
+   - report that grep finds no gh command, no closingIssuesReferences and no github.com address in the copy's rules, outside the adapters and J-7.1's exceptions; list each exception that grep finds.
+   Commit part 3 as one commit, push to origin dev, and watch the new CI run to its end. If it fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the files touched, with a line or two each on what changed;
+   - each adapter's list of capabilities, with each capability's status and the source of its verified read;
+   - the gate's counts and step 4's assembly results;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources.
+   Don't start part 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING);
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output goes only to a temporary folder outside the repository, and is never committed (S2k).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - writing an adapter needs no network: it states the commands, and nothing runs them.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 4 of round 1 (Step 1a, build-and-test.md, the package's README and this repository's README) and rounds 2 to 4; any change beyond step 3's foreseen list and the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading the documentation of GitHub's MCP server (J-6 A); contract.md, the templates, the organization's layer, make_fixtures.py and its tests; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

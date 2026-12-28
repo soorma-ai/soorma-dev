@@ -230,9 +230,8 @@ differs, and ask the user how to proceed. Do not correct the brief.
 3. **If the tag exists**: this is the version to build against. Read the PRD content
    **at that tag**, not at `HEAD` — `git show {tag}:{path-to-prd}`
 4. **If no tag exists**: fall back to the merge commit of the review named in the note of
-   the `Status` field (e.g. `via PR #4`). Ask the code host for it: this is the capability
-   *a change request's merge commit*. Resolve it with `gh pr view {n} --json mergeCommit`.
-   A brief has no such fallback
+   the `Status` field (e.g. `via PR #4`). Ask the code host for it, with the capability
+   *a change request's state and merge commit*. A brief has no such fallback
 5. **If neither resolves**: HALT. Report that the PRD claims approval but the
    approved version cannot be identified, and ask the user to confirm which commit
    or tag to build against. Do not default to `HEAD`
@@ -252,12 +251,15 @@ review PR, so a PRD at v1.3 has been reviewed four times.
 **Find the PRs from the tags, not from the header.** The `Status` field's
 `via PR #n` names the PR that first approved the PRD, and an amendment leaves
 `Status` alone. `platform-foundations` at v1.3 still names PR #4, which would miss
-#5, #19 and #21. A version tag is on its merge commit, so each tag leads to its PR:
+#5, #19 and #21. A version tag is on its merge commit, so each tag leads to its PR. List
+the tags, and take each one's commit:
 
 ```
 git -C {prd-repo} tag -l "{the tag's pattern, with * for the version}" --sort=v:refname
-gh pr list --repo {prd-repo} --search $(git -C {prd-repo} rev-list -n1 {tag}) --state merged
+git -C {prd-repo} rev-list -n1 {tag}
 ```
+
+Then find its PR with the capability *the change request that brought in a commit*.
 
 - **Full intake**: read the PR for every tag of this PRD, by that pattern, up to and
   including the one built against
@@ -265,11 +267,8 @@ gh pr list --repo {prd-repo} --search $(git -C {prd-repo} rev-list -n1 {tag}) --
   including the new one
 <!-- soorma:end id=intake-review-prs -->
 
-Then fetch each (one PR may approve several PRDs; read it once):
-
-```
-gh pr view {n} --repo {prd-repo} --comments
-```
+Then read each one's discussion, with the capability *a change request's review comments*
+(one PR may approve several PRDs; read it once).
 
 Read it for constraints, rejected alternatives, and caveats that never made it into
 the PRD body. Summarize anything that changes how the specification should be
@@ -603,7 +602,7 @@ them not on the brief's list.
 | **Answered by a PRD** | Read closely, a PRD this slice draws on settles it | Cite the key-qualified section. Not a gap. Recorded so the reasoning stays visible |
 | **Technology** | Two competent engineers could answer differently without either being wrong | Record the decision, its rationale, and any constraint a PRD still places on it. Confirmed at Requirements Analysis |
 | **Specification** | One answer is required and no PRD gives it | Classify and route by [prd-gap-classification.md](prd-gap-classification.md), as an intake gap |
-| **Erratum** | A PRD is internally inconsistent, but its normative content is unambiguous and the build is unaffected | Report it on the PRD repository without a gap's label. It rides that PRD's next amendment |
+| **Erratum** | A PRD is internally inconsistent, but its normative content is unambiguous and the build is unaffected | Report it on the PRD repository, with the capability *file an issue* and without a gap's label. It rides that PRD's next amendment |
 
 Apply the classification test in
 [prd-gap-classification.md](prd-gap-classification.md), Step 1, including its
@@ -775,7 +774,8 @@ the initiative keeps building against the version that had the gap.
 - the brief at `origin/main` differs from the recorded pin, and its *Draws on* or
   this repository's scope changed (checked on resume — see
   `common/session-continuity.md`)
-- a gap's issue was closed, or a comment on it links an answer
+- a gap's issue was closed, or a comment on it links an answer (the capability *an issue's
+  state* and the capability *an issue's comments*)
 - the user asks
 
 ### 9.1 Convert legacy state
@@ -843,8 +843,8 @@ resolved by re-pinning: see
    - `Resolved — answered elsewhere` — the answer is in another PRD
 3. **Answered by a PRD this slice does not draw on**: report it. The build cannot rely
    on that PRD until the brief draws on it. Leave the status unchanged
-4. **Not answered**: leave the status unchanged, and comment on the issue saying what
-   is still missing
+4. **Not answered**: leave the status unchanged, and say what is still missing, with the
+   capability *comment on an issue*
 5. **A gap that was worked around** (option D): its resolution changes requirements.
    The work-around comes out and the requirement is built as the PRD now states. Carry
    it into 9.6

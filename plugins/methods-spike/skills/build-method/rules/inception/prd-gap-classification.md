@@ -275,21 +275,19 @@ D) Work around it — I continue on everything not blocked by this gap and leave
 
 **On A**:
 1. **Check for an existing issue first.** Another session building from the same
-   brief may already have raised it:
-   `gh issue list --repo {prd-repo} --label {label} --state open`. The label is the one
-   that the contract gives a gap issue. If an open issue covers this gap, add the entry to
-   it as a comment instead of opening another. A later gap from the same initiative against
-   the same PRD may also be added to an open issue
+   brief may already have raised it. Look on {prd-repo} with the capability *open issues*,
+   by the label that the contract gives a gap issue. If an open issue covers this gap, add
+   the entry to it instead of opening another, with the capability *comment on an issue*. A
+   later gap from the same initiative against the same PRD may also be added to an open issue
 2. **Commit the gap entry**, so the issue can link to it at a fixed commit. Check the
    commit message under `common/content-validation.md`, *Closing Keywords in Text
-   Posted to GitHub*
-3. Open the issue with
-   `gh issue create --repo {prd-repo} --label {label}`, with the title that the contract
-   gives a gap issue. The body states the PRD key, path and tag it is raised against,
-   contains the gap entry verbatim, and links its context **by permalink, pinned to the commit that raised it** —
-   `https://github.com/{owner}/{repo}/blob/{sha}/{path}#{anchor}`. **Never link by
-   branch**: a branch link shows a newer state than the issue describes once the file
-   changes
+   Posted to a Code Host*
+3. Open the issue on {prd-repo} with the capability *file an issue*, with the title and
+   the label that the contract gives a gap issue. The body states the PRD key, path and tag
+   it is raised against, contains the gap entry verbatim, and links its context **by
+   permalink, pinned to the commit that raised it**, in the form that the host's adapter
+   gives. **Never link by branch**: a branch link shows a newer state than the issue
+   describes once the file changes
 4. Record the issue URL in the gap entry and the register. Set the status that the
    contract gives for it: the one for a gap whose owner has an approved PRD, or
    `Awaiting PRD: {subject}` if there is none yet
@@ -340,14 +338,15 @@ repository implements, and the divergence would show at the boundary, not in thi
 repository's tests.
 
 **On A**:
-1. **Check for an existing issue** on {owning-repo} that covers this question. If one
-   is open, add the entry to it as a comment instead of opening another
+1. **Check for an existing issue** on {owning-repo} that covers this question, with the
+   capability *open issues*, by words, since it has no label. If one is open, add the entry
+   to it as a comment instead of opening another
 2. **Commit the entry**, so the issue can link to it at a fixed commit. Check the
    commit message under `common/content-validation.md`, *Closing Keywords in Text
-   Posted to GitHub*
-3. Open the issue on {owning-repo}, with the title that the contract gives a
-   contract-backed question, and without a gap's label: it is not a specification gap. The
-   body states the contract's path, tag, file and section, contains the entry verbatim, and
+   Posted to a Code Host*
+3. Open the issue on {owning-repo} with the capability *file an issue*, with the title that
+   the contract gives a contract-backed question, and without a gap's label: it is not a
+   specification gap. The body states the contract's path, tag, file and section, contains the entry verbatim, and
    links its context by permalink pinned to the commit that raised it, as for a
    specification gap
 4. Record the issue URL in the entry and the register. Set the status to

@@ -73,6 +73,18 @@ class Head(unittest.TestCase):
         self.assertIn("`COPY/contract/contract.md`", parts["After compaction or a resume"])
         self.assertNotIn("contract.md", parts["Load at workflow start"])
 
+    def test_the_head_says_when_to_read_an_adapter(self):
+        """J-4 A: before the first commit message, other text for a code host, or a capability, and after compaction."""
+        parts = {name: body for name, body in re.findall(r"^## (.+?)$(.*?)(?=^## |\Z)", read(HEAD), re.M | re.S)}
+        for adapter in ("github", "manual"):
+            with self.subTest(adapter=adapter):
+                self.assertRegex(parts["Load when a stage starts"], rf"(?m)^\| [^|]+ \| `COPY/adapters/{adapter}\.md` \|$")
+        when = " ".join(parts["Load when a stage starts"].split())
+        for moment in ("first commit message", "other text for a code host", "first use of a capability"):
+            self.assertIn(moment, when)
+        self.assertIn("adapter", parts["After compaction or a resume"])
+        self.assertNotIn("adapter", parts["Load at workflow start"])
+
     def test_the_head_sends_the_session_to_no_rules_but_the_copys(self):
         head = read(HEAD)
         self.assertNotIn("](rules/", head)

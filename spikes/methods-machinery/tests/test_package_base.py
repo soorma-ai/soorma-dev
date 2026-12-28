@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Tests for the real package as a base: its version, its base.json, its contract's place and the tokens in its rules.
+"""Tests for the real package as a base: its version, its base.json, its contract's and adapters' place, and its tokens.
 
 They run the assembly command on plugins/methods-spike as it is in the working tree. Expected hashes come from
 shasum and git, and expected values from D8g, D8p, session-start.md and contract-and-sessions.md, never from assemble.py.
@@ -31,6 +31,7 @@ OTHERS = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes
           "brief-folder": "slices", "build-sequence": "specs/order.md", "engineering-name": "the build",
           "gap-label": "open-point", "gap-title": "Open point: {summary} ({GAP ids})", "global-ids": "X-n"}
 CONTRACT_FILES = ["contract/contract.md", "contract/templates/prd-header.md", "contract/templates/slice-brief.md"]
+ADAPTER_FILES = ["adapters/github.md", "adapters/manual.md"]
 
 # The rules as they were at cef2911, before any token (T-2 A). From
 # `git ls-tree -r cef2911:plugins/methods-spike/skills/build-method/rules`. CI's clone doesn't hold that commit.
@@ -39,11 +40,11 @@ CONTRACT_FILES = ["contract/contract.md", "contract/templates/prd-header.md", "c
 # with sed, then `git hash-object --stdin`. assemble.py had no part in it.
 # When a block changes a file's text, the file leaves this list, or gets a hash made in the same way. Five have left it in
 # block S3e, which points them at the contract: question-format-guide.md, prd-gap-classification.md, prd-intake.md,
-# workspace-detection.md and workflow.md.
+# workspace-detection.md and workflow.md. Four more have left it in block S3g, which has them name a code host's capabilities:
+# content-validation.md, reverse-engineering.md, code-generation.md and pr-checkpoint.md.
 AS_AT_CEF2911 = """\
 4897c3b5a821349cc98de4c77c989dddcb75a8c4  common/artifact-durability.md
 c05ae6e78bd9accfc1d0c5160b0ccf0f22194536  common/ascii-diagram-standards.md
-934157075c028dfcefbe33eadbc3dbfdc2f57a33  common/content-validation.md
 c4af491667634e76513b1a0e21c7c8b44f15dc72  common/depth-levels.md
 8954819f68bbd0bf694c6225a4e76d43263fe185  common/error-handling.md
 bc66a39ddcd4734408eae07ec3bb131d52ff9a57  common/overconfidence-prevention.md
@@ -53,12 +54,10 @@ bc66a39ddcd4734408eae07ec3bb131d52ff9a57  common/overconfidence-prevention.md
 c958e0055b9b3772ea06555939f6df8edf506603  common/welcome-message.md
 a397c7c74f27318f07d32e07130340d3114fcb1b  common/workflow-changes.md
 6ab6e34190b89f7fdaa67c85f0fd21809eafa2ef  construction/build-and-test.md
-34fa5599887352b6c92a6aa7756136d520dd23c2  construction/code-generation.md
 7a7c373121b9a40036c771a0d2f1ffee284cbf4b  construction/functional-design.md
 31362f0895312ec5ad347cbcbd1ae4403838cf91  construction/infrastructure-design.md
 6c73249771fac9e1d072dd04a0b09366863c2eb6  construction/nfr-design.md
 6096396dd27d36b7973a4f7663318f3e4dd3f235  construction/nfr-requirements.md
-251dff692908d7b8b5fa77246b2c74fd08ee8e0b  extensions/pr-checkpoint/pr-checkpoint.md
 5de1f9af10690dec11b36e46a0b4d03d03878ca3  extensions/pr-checkpoint/pr-checkpoint.opt-in.md
 e100f3b70f4d6ff6cf6426a5da20762569a0c4f8  extensions/qa-test-cases/qa-test-cases.md
 deb76409ed2d1c526ad6d64f9a717348c351bfbb  extensions/qa-test-cases/qa-test-cases.opt-in.md
@@ -70,7 +69,6 @@ a5897fe204ea26ab2eff861a4c20046ce221e0c2  extensions/soorma-platform-invariants/
 5e500d12ef209ceb6a4dda6a8775ffb2c82d86e8  extensions/tickets/tickets.opt-in.md
 46e4d1b5e233c8eaf82ab25bcb835abe647af0cf  inception/application-design.md
 75c011c0c3400c11c409772dd5283c302db8be38  inception/requirements-analysis.md
-01662a636c84dff512ef946dde4ce20ae0a2438a  inception/reverse-engineering.md
 bde90793ee65b34d3f77bce89710189aaf931270  inception/units-generation.md
 a156e37fdd8a0bfad2788d0baabf4934d5c326a3  inception/user-stories.md
 c06422c399dd016db256319e3c04eec8c8539693  inception/workflow-planning.md
@@ -174,11 +172,11 @@ class PackageBase(unittest.TestCase):
         return copy
 
     def test_with_no_layer_every_rule_file_is_as_it_was_before_the_tokens(self):
-        """T-2 A, for the 34 files whose text hasn't changed since."""
+        """T-2 A, for the 30 files whose text hasn't changed since."""
         copy = self.check_default_copy()
         rules = {f"build-method/rules/{path}" for path in files_in(RULES)}
         self.assertEqual(39, len(rules))
-        self.assertEqual({*rules, *CONTRACT_FILES, "copy.json"}, set(copy))
+        self.assertEqual({*rules, *CONTRACT_FILES, *ADAPTER_FILES, "copy.json"}, set(copy))
         self.assertEqual(contract_with(VALUES), copy["contract/contract.md"].decode())
 
     def test_with_other_values_the_names_change_and_nothing_else(self):
@@ -295,7 +293,7 @@ class PackageBase(unittest.TestCase):
         copy = self.check_built()
         record = json.loads(copy.pop("copy.json"))
         listed = shasum(self.root / "copy", copy)
-        read = [".claude-plugin/plugin.json", "base.json", *CONTRACT_FILES,
+        read = [".claude-plugin/plugin.json", "base.json", *CONTRACT_FILES, *ADAPTER_FILES,
                 *(f"skills/build-method/rules/{path}" for path in files_in(RULES))]
         self.assertEqual([{"kind": "base", "name": "methods-spike", "version": "0.1.0",
                            "sha256": shasum_of(shasum(PACKAGE, read))}], record["inputs"])
