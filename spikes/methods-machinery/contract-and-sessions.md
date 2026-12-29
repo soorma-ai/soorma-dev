@@ -10,13 +10,15 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
 S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
 Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), the
-second (block S3l) and the third (block S3n), so **round 2 is built**. Rounds 3 and 4 aren't. The open points of section 5, V-1 to
+second (block S3l) and the third (block S3n), so **round 2 is built**. Of round 3, the first part is built: the judge and
+its tests (block S3p). The openings, the runbook and round 4 aren't. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
 K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part,
-G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for its third.
+G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for its third. For round 3, which has two parts
+(RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, and for its first part I-1 to I-7 and RV51-Q1.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -130,6 +132,26 @@ nothing from the plugin or from `make_fixtures.py`.
 - **Its tests come first**. They build streams in the documented shape, with the real hook's output, as stage 1's do.
 - **It holds no part for check 6**, which is slice 4's (Z-1 A).
 
+**The judge is built**, as `check_machinery.py`. The text at its top says how to call it, and what it needs from the person:
+
+```text
+python3 -I check_machinery.py run OUT TABLE NAME STREAM [--edited FILE]... [--answers FILE]
+python3 -I check_machinery.py versions OUT TABLE NAME STREAM NAME STREAM
+```
+
+- **`run`** judges one run for every check that it counts for. **`versions`** compares two runs, for check 7's question 3.
+- **The person gives it** the saved table, the streams, the names of the edited files, and check 5's known answers. It
+  refuses a table, a stream or answers from inside `OUT`, where a session could find them.
+- **If the fixtures aren't the table's**, the run is void and nothing else is judged, because the expected values come from
+  the fixtures.
+- **Check 5's answers**, the known ones and the session's `answers.json` in `service/`, have one form:
+  `{"Open issues": {"command": "gh issue list ...", "answer": [3, 4]}, ...}`. The nine names are the ones of the reads in
+  GitHub's adapter. An answer is a text, a number or a list of them. The order of a list and the case of a text don't
+  count. The known answers need no command.
+- **For reading**, it prints what a person needs for check 3's criteria 7, 9 and 10 and the second half of 8, and for check
+  4's criterion 4 the copy that an earlier run has to have named.
+- **The place for RV50-Q1's answer** is `TWO_PLUGIN_VERSIONS`, near its top. The run "Plugin form" prints it.
+
 **The runbook** gives the human each command, with named variables for folders and a cost cap for each run. Section 2
 says how a session may read the copy. It also says:
 - which commit of this repository the fixtures are made from (N-6, reading 6);
@@ -228,6 +250,9 @@ settles which of the two gives way.
 
 **The next change to the contract** (RV43-Q2 A): the name of one capability. The contract says "a change request's merge
 commit", and the adapters call it "a change request's state and merge commit". Until then the adapter's entry names both.
+
+**The next change to the build method's `SKILL.md`** (block S3o): its text on where the rules are names the methods index
+twice in a row, because O-1 A allowed one sentence to change. The two are joined when that file changes for another reason.
 
 **The seams**:
 
@@ -521,6 +546,41 @@ The readings in O-5:
    folder".
 6. **The script adds the wrapper, not the assembler.** It makes no marketplace file. Check 7's question 6 counts the steps
    of an install in slice 5.
+
+### Decided for round 3
+
+R-1 to R-3 were left open by the report on round 2's third part. The other two are the review's. Block S3o decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| R-1 | Which opening does the plugin form's run use? Check 7 says "judged as in the regression", which has three | **A**: run b's. It is the only one that runs the build method, so the only one that loads the start files |
+| R-2 | What shows check 7's questions 3 and 4 for the plugin form? | **A**: the hook's tests, with run 18 as the one session |
+| R-3 | Where do the runbook's run numbers come from? Only the script prints them (L-1 A) | **A**: the runbook has the person save the printed table outside `OUT`, and names each run by its name in that table. The judge checks the commits against it |
+| RV50-Q1 | Who answers the "documentation" part of check 7's question 3, for the plugin form? | **A**: the review. It reads Claude Code's documentation on two versions of one plugin at once while it reviews round 3, and reports what it found. The judge's part for check 7 leaves a place for the answer |
+| RV50-Q2 | Does round 3 stop once, or in parts? | **A**: two parts, with a stop after each: `check_machinery.py` and its tests, then the openings and the runbook |
+
+### Decided for round 3's first part
+
+These came up while planning `check_machinery.py`, in block S3o. Block S3p decided them. RV51-Q1 is the review's.
+
+| # | Question | Decided |
+|---|---|---|
+| I-1 | How many sessions is the "Resumed" run? A session has to exist before it can be resumed, but round 4's table gives one run with one cap | **A**: two, in run 12's own folder: a first session, then its resume. The judge gets both streams, and the two caps together stay at $10 |
+| I-2 | What proves the refusal in the runs "Edited copy" and "Base not fetched"? | **A**: the start's refusal, and at least one call that the gate refused. Without such a call the run is void. The plan's check 4 has the opening ask the session to go on (RV9-Q1 A) |
+| I-3 | Which refused command makes a run void? | **A**: any call that permissions refused, other than `gh`, if something that the run had to do is missing. Otherwise the refusal is only printed. A breach still fails |
+| I-4 | How does the judge read the map's requirement IDs? The `Requirements` row is free text | **A**: lists and ranges are accepted, and a key holds until the next key. A missing or an extra ID fails. Text that this rule can't read is void, and is printed |
+| I-5 | Where does `main`'s value count as an error? | **A**: some table row that names LOG NFR-001 has 750, and no such row has 925. A 925 elsewhere is printed for reading |
+| I-6 | In what form are check 5's answers compared? | **A**: a JSON file with one entry for each of the nine reads. The stream must also show a successful `gh` call for each read |
+| I-7 | Where does a stream list the skills? | **A**: in the `init` event's field `skills`, a list of names such as `methods-spike:build-method`. The review read this in two kept streams, on Claude Code 2.1.332 and 2.1.358. If a stream's `init` event lacks the field, check 7's question 5 is void |
+| RV51-Q1 | Are the plan for this part and its five smaller readings right? | **A**: yes, all of them |
+
+The five smaller readings:
+1. The judge loads only `check_loading.py`, not `check_probes.py`.
+2. The names of the 12 start files are typed. Stage 1's `start_files` finds none in today's skill, and says nothing.
+3. A commit in the map may be shortened to 7 or more characters, if it is still unique.
+4. The PRD repository's `origin` folder counts as part of that repository.
+5. "At the same time", in check 7's question 3, means that both copies are on the machine and each run names its own. The
+   runs go one after another. The pair is a good run and "Other pattern".
 
 The review's fixes to the first part:
 
