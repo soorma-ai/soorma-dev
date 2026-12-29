@@ -214,9 +214,11 @@ may be mid-revision even when its header still says `Approved`.
 gives none for a PRD: HALT**, name the PRD, and ask. Never look for a tag yourself, and
 never read the default branch in its place. Otherwise verify the tag:
 
-1. The tag exists: `git tag -l {tag}`
-2. The `Version` in the PRD **at that tag** matches the version in the tag name
-3. The `Kind` at that tag matches the brief's Kind column (if the PRD declares
+1. The tag is in the form that the contract gives, with this PRD's initiative in it. A tag
+   in any other form isn't an approved version's, even if it exists
+2. The tag exists: `git tag -l {tag}`
+3. The `Version` in the PRD **at that tag** matches the version in the tag name
+4. The `Kind` at that tag matches the brief's Kind column (if the PRD declares
    none, Step 3 infers it)
 
 Any mismatch means the brief is defective, and the PRD wins: **HALT**, report what

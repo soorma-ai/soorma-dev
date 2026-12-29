@@ -457,6 +457,20 @@ class Contract(unittest.TestCase):
         self.assertIn("halt and ask", items[-1])
         self.assertNotIn("settled", items[-1])
 
+    def test_a_briefs_tag_in_another_form_stops_the_reader(self):
+        """H-3 A. The tag can exist and agree with the PRD's version, as in check 3's run "Other pattern"."""
+        item = next(" ".join(block.split()) for block in blocks(self.section("### Tag"))
+                    if block.startswith("- **With a slice brief**"))
+        self.assertIn("or isn't the pattern above with the PRD's initiative in it, or", item)
+        self.assertTrue(item.endswith("stops the reader."), item)
+        step = section(rule_files()["inception/prd-intake.md"], "### 2.2 Resolve the approved version")
+        brief = step.partition("**When the entry point is a brief**")[2].partition("**When the entry point is a single PRD**")[0]
+        checks = [" ".join(block.split()) for block in blocks(brief) if re.match(r"\d\. ", block)]
+        self.assertEqual(4, len(checks))
+        self.assertEqual("1. The tag is in the form that the contract gives, with this PRD's initiative in it. A tag in any other "
+                         "form isn't an approved version's, even if it exists", checks[0])
+        self.assertRegex(brief, r"Any mismatch .*\*\*HALT\*\*")
+
     def test_the_question_guide_names_engineering_by_the_contract(self):
         """RV41-Q1 A."""
         named = re.findall(r"\{engineering, by ([^}]*)\}", rule_files()["common/question-format-guide.md"])

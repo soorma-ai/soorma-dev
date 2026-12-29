@@ -184,8 +184,9 @@ Each approved version of a PRD has the tag `{{prd-tag}}`, on the commit that bro
 PRD's `Version` at that tag is the version in the tag's name. A build reads the PRD at the tag, and never at a
 branch's head.
 
-- **With a slice brief**, the brief gives each PRD's tag. A tag that is missing in the brief, or doesn't exist, or
-  disagrees with the PRD's `Version`, stops the reader.
+- **With a slice brief**, the brief gives each PRD's tag. A tag that is missing in the brief, or isn't the
+  pattern above with the PRD's initiative in it, or doesn't exist, or disagrees with the PRD's `Version`, stops the
+  reader.
 - **With a single PRD and no brief**, the tag follows from the PRD's `Version`. If that tag doesn't exist, the reader
   takes the merge commit of the review that `Status` names. It asks the code host for it: this is the capability "a
   change request's merge commit". If that gives no commit either, the reader stops.

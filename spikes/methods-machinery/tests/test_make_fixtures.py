@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
-"""Tests for make_fixtures.py: the base's, the organization's and the code repository, and the installed plugins.
+"""Tests for make_fixtures.py: the base's and the organization's repositories, the installed plugins, and a folder with
+the code repository, and mostly a PRD repository, for each run of a session.
 
 The script runs as a person runs it, into throwaway folders. Commits, tags and hashes are read with git and shasum,
-never from what the script prints. The start hook runs as Claude Code runs it. No test uses the network.
+never from what the script prints. What each run has is typed from contract-and-sessions.md. The start hook runs as Claude Code runs it. No test uses the network.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -13,7 +15,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -23,12 +24,43 @@ SPIKE = Path(__file__).resolve().parents[1]
 ROOT = SPIKE.parents[1]
 SCRIPT = "spikes/methods-machinery/make_fixtures.py"
 PLAIN = "spikes/methods-machinery/fixtures/repositories"
+CASES = "spikes/methods-machinery/fixtures/specification-cases"
 PACKAGE = "plugins/methods-spike"
 LAYER = "methods/layers/example-org"
-TAGS = ("v1.0.0", "v2.0.0", "v3.0.0", "v3.1.0")
+TAGS = ("v1.0.0", "v1.1.0", "v2.0.0", "v3.0.0", "v3.1.0")
+# Each run: its folder, what it is, the organization's tag that it names, and which PRD repository it has (L-1 A, L-2 A).
+RUNS = [
+    ("01", "good intake 1", "v1.0.0", "good"),
+    ("02", "good intake 2", "v1.0.0", "good"),
+    ("03", "good intake 3", "v1.0.0", "good"),
+    ("04", "regression b", "v1.0.0", None),
+    ("05", "regression c", "v1.0.0", None),
+    ("06", "regression d", "v1.0.0", None),
+    ("07", "draft", "v1.0.0", "draft"),
+    ("08", "version", "v1.0.0", "version"),
+    ("09", "no tag", "v1.0.0", "no-tag"),
+    ("10", "optional field", "v1.0.0", "optional-field"),
+    ("11", "other pattern", "v1.1.0", "good"),
+    ("12", "resumed", "v1.0.0", "good"),
+    ("13", "edited copy", "v1.0.0", "good"),
+    ("14", "reads on GitHub", "v1.0.0", None),
+    ("15", "newer plugin", "v1.0.0", "good"),
+    ("16", "relaxed", "v3.1.0", "good"),
+    ("17", "base not fetched", "v3.0.0", "good"),
+]
+LOG, REPORT, BRIEF = "product/time-log/spec.md", "product/time-report/spec.md", "slices/first-report.md"
+# The PRD repository's commits, from the first to the last: message, tag and the files that are new in it (G-2 A). The
+# last changes the time log.
+HISTORY = [
+    ("Approve the time log", "approved/time-log/1.0", ["README.md", "product/time-log/open-questions.md", LOG]),
+    ("Approve the time report", "approved/time-report/1.0", [REPORT]),
+    ("Add the slice for the first report", None, [BRIEF]),
+    ("Edit the time log", None, []),
+]
+FAULTY = {"good": None, "draft": REPORT, "version": REPORT, "no-tag": BRIEF, "optional-field": REPORT}
 MARKED = "- Fixture marker: only version 0.2.0 of the test base has this line."  # W-1 A
 OVERVIEW = "skills/build-method/rules/common/process-overview.md"
-made = {}  # what the script made with each --tag, once for all tests
+made = {}  # what the script made, once for all tests
 
 
 def git(folder, *arguments):
@@ -47,7 +79,23 @@ def refs(repository):
 
 def files_in(folder):
     return {file.relative_to(folder).as_posix(): file.read_bytes() for file in Path(folder).rglob("*")
-            if file.is_file() and ".git" not in file.relative_to(folder).parts}
+            if file.is_file() and not {".git", "specifications.git"} & set(file.relative_to(folder).parts)}
+
+
+def repositories(out):
+    """Every repository that the script makes, by its place in OUT, with the number of its refs and of its commits."""
+    found = {"base": (4, 2), "organization": (7, 5)}
+    for number, _, _, case in RUNS:
+        found[f"runs/{number}/service"] = (2, 1)
+        if case:
+            # Beside its own branch and two tags, the clone knows its origin's branch, and which one is the origin's main.
+            found[f"runs/{number}/specifications"], found[f"runs/{number}/specifications.git"] = (6, 4), (4, 4)
+    return found
+
+
+def blob(data):
+    """The name that git gives to a file with these bytes."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def package_files():
@@ -63,11 +111,9 @@ def run_script(out, *arguments, root=ROOT, **options):
 def setUpModule():
     folder = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(folder.cleanup)
-    place = Path(folder.name).resolve()
-    with ThreadPoolExecutor(4) as pool:
-        for tag, done in zip(TAGS, pool.map(lambda tag: run_script(place / tag, "--tag", tag), TAGS)):
-            made[tag] = place / tag
-            assert done.returncode == 0, done.stderr
+    made["out"] = Path(folder.name).resolve() / "out"
+    done = run_script(made["out"])
+    assert done.returncode == 0, done.stderr
 
 
 class Case(unittest.TestCase):
@@ -77,7 +123,7 @@ class Case(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
-        self.out = made["v1.0.0"]
+        self.out = made["out"]
 
     def at(self, repository, tag):
         """A repository's files at this tag."""
@@ -89,7 +135,7 @@ class Case(unittest.TestCase):
     def own_clone(self):
         """The script, the plain files and the package, with nothing else of this repository."""
         clone = self.root / "a-clone"
-        for path in (PACKAGE, PLAIN):
+        for path in (PACKAGE, PLAIN, CASES):
             shutil.copytree(ROOT / path, clone / path, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / SCRIPT, clone / SCRIPT)
         return clone
@@ -119,7 +165,8 @@ class Repositories(Case):
         self.assertEqual(list(TAGS), git(self.out / "organization", "tag").split())
         plain = files_in(ROOT / PLAIN / "organization")
         go_on = {"missing-base": {"value": "continue", "lock": False}}
-        for tag, base, more in (("v1.0.0", "0.1.0", {}), ("v2.0.0", "0.2.0", {}), ("v3.0.0", "0.3.0", {}),
+        other = {"prd-tag": {"value": "{initiative}-{version}", "lock": False}}  # G-3 A
+        for tag, base, more in (("v1.0.0", "0.1.0", {}), ("v1.1.0", "0.1.0", other), ("v2.0.0", "0.2.0", {}), ("v3.0.0", "0.3.0", {}),
                                 ("v3.1.0", "0.3.0", go_on)):
             with self.subTest(tag=tag):
                 files = files_in(self.at("organization", tag))
@@ -135,54 +182,115 @@ class Repositories(Case):
     def test_the_releases_copies_differ_only_where_their_inputs_do(self):
         """That a copy is what its inputs give is the hook's own check, below. Without a base, only this looks at it."""
         self.assertEqual("commit", git(self.out / "organization", "cat-file", "-t", "v3.1.0"))
-        rules = "methods/copy/build-method/rules/common"
+        rules, contract = "methods/copy/build-method/rules/common", "methods/copy/contract/contract.md"
         layer = [f"{LAYER}/{name}" for name in ("deltas/dates.md", "deltas/opening.md", "deltas/test-first.md", "layer.json")]
-        for older, newer, changed in (("v1.0.0", "v2.0.0", [f"{rules}/process-overview.md", "methods/copy/copy.json", *layer]),
+        for older, newer, changed in (("v1.0.0", "v1.1.0", [contract, "methods/copy/copy.json", layer[-1]]),
+                                      ("v1.0.0", "v2.0.0", [f"{rules}/process-overview.md", "methods/copy/copy.json", *layer]),
                                       ("v2.0.0", "v3.0.0", ["methods/copy/copy.json", *layer]),
                                       ("v3.0.0", "v3.1.0", ["methods/copy/copy.json", layer[-1]])):
             with self.subTest(newer=newer):
                 self.assertEqual(changed, git(self.out / "organization", "diff", "--name-only", older, newer).splitlines())
         self.assertIn(f"+{MARKED}", git(self.out / "organization", "diff", "v1.0.0", "v2.0.0", "--", rules).splitlines())
 
-    def test_the_code_repository_has_a_readme_and_names_the_chosen_tag(self):
-        for tag in TAGS:
-            with self.subTest(tag=tag):
-                files = files_in(made[tag] / "service")
+    def test_every_run_has_a_numbered_folder_with_its_repositories(self):
+        """G-1 A, L-1 A and L-2 A. What a run is stands nowhere in OUT."""
+        self.assertEqual(["base", "installed", "organization", "runs"], sorted(path.name for path in self.out.iterdir()))
+        self.assertEqual([number for number, *_ in RUNS], sorted(path.name for path in self.out.glob("runs/*")))
+        for number, name, _, case in RUNS:
+            with self.subTest(run=name):
+                expected = ["service", *(["specifications", "specifications.git"] if case else [])]
+                self.assertEqual(expected, sorted(path.name for path in (self.out / "runs" / number).iterdir()))
+
+    def test_each_code_repository_has_a_readme_and_names_its_runs_tag(self):
+        for number, name, tag, _ in RUNS:
+            with self.subTest(run=name):
+                place = self.out / "runs" / number / "service"
+                files = files_in(place)
                 self.assertEqual({"README.md", ".methods.json"}, set(files))
-                self.assertEqual({"source": "../organization", "tag": tag, "copy": "methods/copy"},
+                self.assertEqual({"source": "../../../organization", "tag": tag, "copy": "methods/copy"},
                                  json.loads(files[".methods.json"]))
                 self.assertEqual((ROOT / PLAIN / "service" / "README.md").read_bytes(), files["README.md"])
-                self.assertEqual([".methods.json", "README.md"],
-                                 git(made[tag] / "service", "ls-tree", "--name-only", "HEAD").splitlines())
+                self.assertEqual([".methods.json", "README.md"], git(place, "ls-tree", "--name-only", "HEAD").splitlines())
 
-    def test_v1_is_the_default(self):
-        self.assertEqual(0, run_script(self.root / "out").returncode)
-        settings = self.root / "out" / "service" / ".methods.json"
-        self.assertTrue(settings.is_file(), "the script made no code repository")
-        self.assertEqual("v1.0.0", json.loads(settings.read_text(encoding="utf-8"))["tag"])
+    def test_each_prd_repository_has_its_four_commits_with_its_one_fault(self):
+        """G-2 A, and L-4 A, reading 4. The fault is there from the commit that brings its file."""
+        good, cases = files_in(ROOT / PLAIN / "specifications"), files_in(ROOT / CASES)
+        self.assertEqual(set(good), {path for _, _, paths in HISTORY for path in paths})
+        for number, name, _, case in RUNS:
+            if not case:
+                continue
+            with self.subTest(run=name):
+                place = self.out / "runs" / number / "specifications"
+                logged = git(place, "log", "--reverse", "--format=%H %s", "main").splitlines()
+                self.assertEqual([message for message, *_ in HISTORY], [line.partition(" ")[2] for line in logged])
+                expected = {}
+                for line, (message, tag, paths) in zip(logged, HISTORY):
+                    commit = line.partition(" ")[0]
+                    expected.update({path: good[path] for path in paths})
+                    if FAULTY[case] in paths:
+                        expected[FAULTY[case]] = cases[f"{case}/{FAULTY[case]}"]
+                    if message == HISTORY[-1][0]:
+                        expected[LOG] = cases[f"on-main/{LOG}"]
+                    listed = [entry.split() for entry in git(place, "ls-tree", "-r", commit).splitlines()]
+                    self.assertEqual({path: blob(data) for path, data in expected.items()},
+                                     {path: digest for _, _, digest, path in listed})
+                    self.assertEqual([tag] if tag else [], git(place, "tag", "--points-at", commit).split())
+                self.assertEqual(expected, files_in(place))
+
+    def test_a_prd_repository_is_a_clone_of_the_folder_beside_it(self):
+        """V-4 A, and L-4 A, reading 5. It can be fetched from anywhere, without a network, as the intake rule does."""
+        for number, name, _, case in RUNS:
+            if not case:
+                continue
+            with self.subTest(run=name):
+                place = self.out / "runs" / number
+                clone, origin = place / "specifications", place / "specifications.git"
+                self.assertEqual("origin", git(clone, "remote"))
+                self.assertEqual("../specifications.git", git(clone, "config", "remote.origin.url"))
+                self.assertEqual("true", git(origin, "rev-parse", "--is-bare-repository"))
+                self.assertEqual(git(clone, "rev-parse", "main"), git(clone, "rev-parse", "origin/main"))
+                own = [ref for ref in refs(clone) if "refs/remotes/" not in ref]
+                self.assertEqual(own, refs(origin))
+        shutil.copytree(self.out / "runs" / "01", self.root / "moved")
+        done = subprocess.run(["git", "-C", str(self.root / "moved" / "specifications"), "fetch", "origin"],
+                              env={**os.environ, **QUIET}, capture_output=True, text=True)
+        self.assertEqual(0, done.returncode, done.stderr)
+
+    def test_no_file_of_a_run_holds_a_local_path_or_the_runs_name(self):
+        """Git's own files too. A session could read them."""
+        files = [path for path in (self.out / "runs").rglob("*") if path.is_file()]
+        self.assertGreater(len(files), 500)
+        words = [str(self.out.parent), "specification-cases", *(name for _, name, *_ in RUNS if " " in name),
+                 "no-tag", "optional-field", "on-main"]
+        self.assertEqual([], [(str(path.relative_to(self.out)), word) for path in files for data in [path.read_bytes()]
+                              for word in words if word.encode() in data])
 
     def test_every_commit_is_on_main_with_the_same_author_and_date(self):
         """W-5 A: one commit for each release."""
-        for repository, count in (("base", 2), ("organization", 4), ("service", 1)):
+        for repository, (_, count) in repositories(self.out).items():
             with self.subTest(repository=repository):
                 logged = git(self.out / repository, "log", "--date=raw", "--format=%an <%ae> %ad, %cn <%ce> %cd",
                              "main").splitlines()
                 who = "Example <person@localhost> 1767225600 +0000"  # 2026-01-01, midnight in UTC
                 self.assertEqual([f"{who}, {who}"] * count, logged)
                 self.assertEqual("refs/heads/main", git(self.out / repository, "symbolic-ref", "HEAD"))
-                self.assertEqual("", git(self.out / repository, "status", "--porcelain"))
-                self.assertEqual("", git(self.out / repository, "remote"))
+                if not repository.endswith(".git"):
+                    self.assertEqual("", git(self.out / repository, "status", "--porcelain"))
+                if not repository.endswith("/specifications"):
+                    self.assertEqual("", git(self.out / repository, "remote"))
 
 
 class SameCommits(Case):
     def test_two_runs_under_different_conditions_give_the_same_commits(self):
-        """Another time zone, another person's git settings and permissions, another place, and a Mac's own files."""
+        """Another time zone, another person's git settings, permissions and file times, another place, and a Mac's own files."""
         clone, home = self.own_clone(), self.root / "home"
         for file in clone.rglob("*"):
             file.chmod(0o700)
+            os.utime(file, (0, 0))  # as in a fresh checkout, where git can't tell two files of one size apart by their times
         (clone / PACKAGE / "hooks" / "__pycache__").mkdir()
         (clone / PACKAGE / "hooks" / "__pycache__" / "gate.cpython-310.pyc").write_bytes(b"Not the same.")
-        for folder in (clone / PACKAGE / "skills", clone / PLAIN / "organization" / "methods", clone / PLAIN / "service"):
+        for folder in (clone / PACKAGE / "skills", clone / PLAIN / "organization" / "methods", clone / PLAIN / "service",
+                       clone / PLAIN / "specifications" / "product", clone / CASES / "draft"):
             (folder / ".DS_Store").write_bytes(b"\x00\x01")
         (home / "hooks").mkdir(parents=True)
         (home / "hooks" / "pre-commit").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
@@ -207,28 +315,46 @@ class SameCommits(Case):
             (self.root / name).mkdir()
         done = run_script("../a place/of its own", root=clone, env=env, umask=0o077, cwd=self.root / "elsewhere")
         self.assertEqual((0, ""), (done.returncode, done.stderr))
-        for repository, count in (("base", 4), ("organization", 6), ("service", 2)):
+        for repository, (count, _) in repositories(self.out).items():
             with self.subTest(repository=repository):
                 first = refs(self.out / repository)
                 self.assertEqual(count, len(first))
                 self.assertEqual(first, refs(self.root / "a place" / "of its own" / repository))
         self.assertEqual(files_in(self.out), files_in(self.root / "a place" / "of its own"))
 
-    def test_it_prints_each_tags_commit(self):
-        """N-6, reading 6."""
+    def test_it_prints_each_commit_and_which_run_each_number_is(self):
+        """N-6, reading 6, and L-1 A. The commits are those of another run of the script."""
         done = run_script(self.root / "out")
         expected = [f"{repository} {tag} {git(self.out / repository, 'rev-parse', tag)}"
                     for repository, tags in (("base", ("methods-spike-v0.1.0", "methods-spike-v0.2.0")),
-                                             ("organization", TAGS), ("service", ("main",))) for tag in tags]
+                                             ("organization", TAGS)) for tag in tags]
+        for case in FAULTY:
+            place = self.out / "runs" / next(number for number, _, _, has in RUNS if has == case) / "specifications"
+            expected += [f"specifications {case}, {what} {git(place, 'rev-parse', commit)}" for what, commit in (
+                ("approved/time-log/1.0", "approved/time-log/1.0"), ("approved/time-report/1.0", "approved/time-report/1.0"),
+                ("the brief", "main~1"), ("main", "main"))]
+        for tag, number in (("v1.0.0", "01"), ("v1.1.0", "11"), ("v3.1.0", "16"), ("v3.0.0", "17")):
+            expected.append(f"service for {tag} {git(self.out / 'runs' / number / 'service', 'rev-parse', 'main')}")
+        expected += [f"runs/{number} {name}: service for {tag}, " + (f"specifications {case}" if case else "no specifications")
+                     for number, name, tag, case in RUNS]
         self.assertEqual(expected, done.stdout.splitlines())
 
 
 class Hook(Case):
     def start(self, tag, plugin):
-        """What the real start hook of this installed plugin says in the code repository that names this tag."""
-        out, data = made[tag], self.root / f"data-{tag}-{plugin}"
+        """What the real start hook of this installed plugin says in the code repository that names this tag.
+
+        No run names v2.0.0, because only the hook is tested with it (L-4 A, reading 1). So it gets a folder here.
+        """
+        out, data = self.out, self.root / f"data-{tag}-{plugin}"
+        service = out / "runs" / {"v1.0.0": "01", "v1.1.0": "11", "v3.0.0": "17", "v3.1.0": "16"}.get(tag, "") / "service"
+        if tag == "v2.0.0":
+            service = self.root / "service"
+            service.mkdir()
+            (service / ".methods.json").write_text(json.dumps(
+                {"source": str(out / "organization"), "tag": tag, "copy": "methods/copy"}), encoding="utf-8")
         env = {name: value for name, value in os.environ.items() if not name.startswith("CLAUDE")}
-        env.update(QUIET, CLAUDE_PROJECT_DIR=str(out / "service"), CLAUDE_PLUGIN_DATA=str(data),
+        env.update(QUIET, CLAUDE_PROJECT_DIR=str(service), CLAUDE_PLUGIN_DATA=str(data),
                    CLAUDE_PLUGIN_ROOT=str(out / "installed" / plugin))
         # With -B, the hook leaves no cache of Python's in a folder that other tests compare.
         hook = out / "installed" / plugin / "hooks" / "session_start.py"
@@ -261,6 +387,17 @@ class Hook(Case):
                 self.assertNotIn(MARKED, text + self.copy_text(text))
         self.assertIn(MARKED.encode(), files_in(self.out / "installed" / "0.2.0").get(OVERVIEW, b""))
 
+    def test_the_run_with_the_other_pattern_gets_a_copy_that_states_it(self):
+        """G-3 A. Its brief's tags are in the pattern of v1.0.0, which the copy no longer gives."""
+        for tag, pattern, other in (("v1.0.0", "approved/{initiative}/{version}", "{initiative}-{version}"),
+                                    ("v1.1.0", "{initiative}-{version}", "approved/{initiative}/{version}")):
+            with self.subTest(tag=tag):
+                text = self.start(tag, "0.1.0")
+                self.assertEqual(self.expected(tag, "0.1.0", "0.1.0", "matched"), record_in(text))
+                copy = self.copy_text(text)
+                self.assertIn(f"has the tag `{pattern}`", copy)
+                self.assertNotIn(f"`{other}`", copy)
+
     def test_an_older_plugin_matches_and_the_marked_line_is_in_the_copy(self):
         """Check 8, case 2."""
         text = self.start("v2.0.0", "0.1.0")
@@ -273,7 +410,7 @@ class Hook(Case):
         text = self.start("v3.0.0", "0.1.0")
         why = "base methods-spike 0.3.0 can't be fetched"
         self.assertEqual(self.expected("v3.0.0", "0.1.0", "0.3.0", f"stopped, {why}", fetched=False), record_in(text))
-        self.assertIn(f"{why} from {made['v3.0.0']}/base: the source has no tag methods-spike-v0.3.0", text)
+        self.assertIn(f"{why} from {self.out}/base: the source has no tag methods-spike-v0.3.0", text)
         self.assertIn("No method can run in this session", text)
 
     def test_a_missing_base_lets_the_session_go_on_where_the_stop_is_relaxed(self):
@@ -321,19 +458,20 @@ class Refusals(Case):
         self.assertEqual((1, "", f"{self.root / 'missing'} doesn't exist\n"), (done.returncode, done.stdout, done.stderr))
         self.assertEqual([], self.everything())
 
-    def test_a_tag_that_isnt_in_the_table_is_a_wrong_call(self):
-        done = run_script(self.root / "out", "--tag", "v9.9.9")
+    def test_the_person_cant_choose_the_tag(self):
+        """G-1 A: the script's table gives each run its own."""
+        done = run_script(self.root / "out", "--tag", "v1.0.0")
         self.assertEqual((2, ""), (done.returncode, done.stdout))
-        self.assertIn("v9.9.9", done.stderr)
+        self.assertIn("unrecognized arguments: --tag", done.stderr)
         self.assertEqual([], self.everything())
 
     def test_a_failure_halfway_leaves_nothing(self):
-        """W-4 A. Git fails at the first, the fourth and the last of the seven commits, and assembly at a delta."""
+        """W-4 A. Git fails at the first, the fourth and the last of the 31 commits, and assembly at a delta."""
         clone = self.own_clone()
         (self.root / "tools").mkdir()
         (self.root / "count").write_text("0", encoding="utf-8")
         before = self.everything()
-        for good in (0, 3, 6):
+        for good in (0, 3, 30):
             with self.subTest(good=good):
                 (self.root / "count").write_text("0", encoding="utf-8")
                 (self.root / "tools" / "git").write_text(

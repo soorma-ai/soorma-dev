@@ -90,6 +90,13 @@ STAYS = {
 THIRD_PARTY = "aidlc-workflows"  # once in every file, in its second line
 # The fixture organization's layer, and what its deltas say, word for word as decided (Q-1 A, in names-and-fixtures.md).
 ORGANIZATION = SPIKE / "fixtures" / "repositories" / "organization" / "methods" / "layers" / "example-org"
+# The values that it sets (Q-4 A, and H-1 A in contract-and-sessions.md). None is a default.
+THEIRS = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes", "build-state-file": "progress.md",
+          "base-source": "../base",
+          "prd-path": "product/{initiative}/spec.md", "prd-tag": "approved/{initiative}/{version}",
+          "prd-kinds": "tool, service, library", "brief-folder": "slices", "build-sequence": "product/order.md",
+          "engineering-name": "the build team", "gap-label": "open-point",
+          "gap-title": "Open point from the build: {summary} ({GAP ids})", "global-ids": "G-n"}
 TESTS_FIRST = ("- [ ] **Tests first**: in the plan, put each unit testing step before the generation step it tests. The tests "
                "are written first, and are seen to fail before the code exists.\n")
 OPENING = ("Welcome. This is {{build-method-name}}, as our organization uses it. I'll guide you through it step by step, and "
@@ -268,23 +275,24 @@ class PackageBase(unittest.TestCase):
             delta("opening", "replace", "welcome-opening", OPENING.replace("{{build-method-name}}", "Example Flow")))
         rule = "4. **Test syntax**: Validate complex content structures\n"
         put("common/content-validation.md", rule, rule + delta("dates", "add", "error-prevention", DATES))
+        expected["contract/contract.md"] = contract_with({**VALUES, **THEIRS})
         copy = self.check_built(ORGANIZATION)
         self.assertEqual({*expected, "copy.json"}, set(copy))
         for path in sorted(expected):
             with self.subTest(path):
                 self.assertEqual(expected[path], copy[path].decode())
 
-    def test_the_record_lists_the_replacement_and_the_organizations_four_values(self):
-        """Q-2 A and Q-4 A: the layer leaves every other value alone, so the package's own defaults hold."""
+    def test_the_record_lists_the_replacement_and_the_organizations_values(self):
+        """Q-4 A and H-1 A. The layer sets every value but the stop on a missing base, whose default then holds (Q-2 A)."""
         record = json.loads(self.check_built(ORGANIZATION)["copy.json"])
         self.assertEqual([{"layer": "example-org", "name": "opening", "target": "welcome-opening"}], record["replacements"])
-        theirs = {"build-method-name": "Example Flow", "build-docs-folder": "build-notes",
-                  "build-state-file": "progress.md", "base-source": "../base"}
+        self.assertEqual({"missing-base"}, set(VALUES) - set(THEIRS))
+        self.assertEqual([], [name for name, value in THEIRS.items() if value == VALUES[name]])
         self.assertEqual({**{name: {"value": value, "from": "methods-spike"} for name, value in VALUES.items()},
-                          **{name: {"value": value, "from": "example-org"} for name, value in theirs.items()}},
+                          **{name: {"value": value, "from": "example-org"} for name, value in THEIRS.items()}},
                          record["values"])
         layer = json.loads((ORGANIZATION / "layer.json").read_text(encoding="utf-8"))
-        self.assertEqual({name: {"value": value, "lock": False} for name, value in theirs.items()}, layer["values"])
+        self.assertEqual({name: {"value": value, "lock": False} for name, value in THEIRS.items()}, layer["values"])
         self.assertNotIn("locks", layer)  # No layer comes below this one, so it has nothing to lock.
         self.assertEqual({"kind": "organization", "name": "example-org", "version": "1.0.0",
                           "sha256": shasum_of(shasum(ORGANIZATION, files_in(ORGANIZATION)))}, record["inputs"][1])

@@ -9,13 +9,14 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
 S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
-Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j). The rest
-of it and rounds 3 and 4 aren't. The open points of section 5, V-1 to
+Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), and
+the second (block S3l). Its third part and rounds 3 and 4 aren't. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
-K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part, and G-1 to G-4, for its second.
+K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part, and
+G-1 to G-4 and L-1 to L-4, for its second.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -253,6 +254,7 @@ A change to approved code or tests is a stop unless a block names it. This slice
 | `contract/contract.md`, *Tag*, and `prd-intake.md`, Step 2.2, with a new test in `test_contract.py` | A brief's tag that doesn't fit the pattern stops the reader (H-3 A) | 2, second part |
 | `session_start.py`, `provenance.py` and their tests | Only with V-2 A: a copy inside the plugin itself | 2 |
 | Part 1's time report, its three faulty copies, `check_tool.py` and the two test files of part 1 | The fixes F-1 and F-2 | 2, before the second part |
+| [names-and-fixtures.md](names-and-fixtures.md) and the package's `README.md` | What the script makes, and what stops intake (L-3 A) | 2, second part |
 | [The plan](plan.md) | A link to this file. With V-4 A, section 4 no longer says that the fixture repositories have no remote. After the runs, its status | 1, 2 and 4 |
 
 **Not changed**: the assembler, the rebuild check, the cache, the gate, `hooks.json`, the assembly
@@ -457,7 +459,8 @@ The readings in H-4:
 
 ### Decided for round 2's second part
 
-These were left open by the report on the first part. Block S3k decided them, and has two things in the first part fixed.
+G-1 to G-4 were left open by the report on the first part. Block S3k decided them, and has two things in the first part
+fixed. L-1 to L-4 came up while planning the second part. Block S3l decided them.
 
 | # | Question | Decided |
 |---|---|---|
@@ -465,6 +468,18 @@ These were left open by the report on the first part. Block S3k decided them, an
 | G-2 | What is the PRD repository's history? | **A**: four commits, in this order: the time log with its tag, the time report with its tag, the brief, and the change on `main`. Every run gets the change, the faulty ones too |
 | G-3 | What is the release with the other pattern called? | **A**: `v1.1.0`, on base 0.1.0. It is `v1.0.0` with one other value |
 | G-4 | May the second part change [the plan](plan.md)? | **A**: only the sentence in section 4 that says the fixture repositories have no remote |
+| L-1 | What are the runs' folders called? A session sees its own path, and a name like `draft` would tell it the fault | **A**: they are numbered, `runs/01/` to `runs/17/`. The script prints which run each number is, and writes that nowhere in `OUT` |
+| L-2 | Does every run get the PRD repository? | **A**: no. Runs b, c and d of stage 1, and "Reads on GitHub", get only `service/`. Stage 1's runs had no PRD repository, and run b's opening speaks of a product team's specification |
+| L-3 | May [names-and-fixtures.md](names-and-fixtures.md) and the package's README change too? | **A**: yes, only where the second part makes them wrong. Decisions recorded in the first stay, each with a note that G-1 A replaced it |
+| L-4 | Are the smaller readings below right? | **A**: all of them |
+
+The readings in L-4:
+1. **Release `v2.0.0` has no run**, because check 8's case 2 is only tested on the hook. The test writes its own
+   `.methods.json` for it.
+2. **The three good runs get a folder each**, because a session writes into its repository. Their commits are the same.
+3. **The plugin form's run comes with the third part**, as one more row in the script's table.
+4. **Commit messages are the same in every run**, so none gives a fault away.
+5. **The bare repository is `specifications.git`**. The clone names it as `../specifications.git`, so it holds no local path.
 
 The review's fixes to the first part:
 

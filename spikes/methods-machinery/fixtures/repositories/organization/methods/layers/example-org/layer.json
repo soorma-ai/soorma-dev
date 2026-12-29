@@ -7,6 +7,15 @@
     "build-method-name": {"value": "Example Flow", "lock": false},
     "build-docs-folder": {"value": "build-notes", "lock": false},
     "build-state-file": {"value": "progress.md", "lock": false},
-    "base-source": {"value": "../base", "lock": false}
+    "base-source": {"value": "../base", "lock": false},
+    "prd-path": {"value": "product/{initiative}/spec.md", "lock": false},
+    "prd-tag": {"value": "approved/{initiative}/{version}", "lock": false},
+    "prd-kinds": {"value": "tool, service, library", "lock": false},
+    "brief-folder": {"value": "slices", "lock": false},
+    "build-sequence": {"value": "product/order.md", "lock": false},
+    "engineering-name": {"value": "the build team", "lock": false},
+    "gap-label": {"value": "open-point", "lock": false},
+    "gap-title": {"value": "Open point from the build: {summary} ({GAP ids})", "lock": false},
+    "global-ids": {"value": "G-n", "lock": false}
   }
 }

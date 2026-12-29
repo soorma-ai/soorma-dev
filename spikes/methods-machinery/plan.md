@@ -188,7 +188,8 @@ lists the texts that still say otherwise.
 
 The checks need repositories with tags, because a build reads a PRD at a tag (FC-1) and a copy at a tag
 (D6b). So the fixtures are **plain files in soorma-dev**, and `make_fixtures.py` turns them into local
-git repositories in a new folder outside every clone. They have no remote, are deleted after use, and
+git repositories in a new folder outside every clone. Only a PRD repository has a remote, which is a
+bare repository in the folder beside it. They are deleted after use, and
 can be made again byte for byte (fixed dates and authors), so their commits are known beforehand.
 
 | Fixture | Holds | For |
