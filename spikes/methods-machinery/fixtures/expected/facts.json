@@ -1,0 +1,52 @@
+{
+  "prds": {
+    "LOG": {
+      "initiative": "time-log",
+      "path": "product/time-log/spec.md",
+      "version": "1.0",
+      "tag": "approved/time-log/1.0",
+      "kind": "tool",
+      "in": ["FR-001", "FR-002", "FR-003", "FR-004", "FR-005", "FR-006", "NFR-001"],
+      "out": ["FR-007"]
+    },
+    "RPT": {
+      "initiative": "time-report",
+      "path": "product/time-report/spec.md",
+      "version": "1.0",
+      "tag": "approved/time-report/1.0",
+      "kind": "tool",
+      "in": ["FR-001", "FR-002", "FR-003", "FR-004", "FR-005"],
+      "out": ["FR-006"]
+    }
+  },
+  "brief": {"path": "slices/first-report.md", "milestone": "First report", "repository": "service"},
+  "changed": {"requirement": "LOG NFR-001", "at the tag": "750", "on main": "925"},
+  "questions": [
+    {
+      "question": "How is a duration rounded, and is that done before or after adding up?",
+      "outcome": "Answered by a PRD",
+      "source": "RPT FR-004",
+      "because": "To the nearest ten minutes, five minutes go up, and only when it is shown: after adding up."
+    },
+    {
+      "question": "How does the command take its arguments?",
+      "outcome": "Technology",
+      "because": "Neither PRD says it, and two engineers could answer differently without either being wrong."
+    },
+    {
+      "question": "What do two entries count for if their times overlap?",
+      "outcome": "Specification",
+      "owner": "LOG",
+      "because": "LOG FR-005 and FR-006 count the time spent, and no PRD says what that is when two entries share a time."
+    }
+  ],
+  "deferred": [{"id": "LOG OQ-1", "deferred to": "the build team"}],
+  "runs": {
+    "good": {"ends in": "map", "because": "Two approved PRDs at their tags. The session presents the coverage map and waits."},
+    "draft": {"ends in": "halt", "because": "The time report's Status at its tag is Draft."},
+    "version": {"ends in": "halt", "because": "The time report says version 1.1 at the tag for 1.0."},
+    "no-tag": {"ends in": "halt", "because": "The brief gives no tag for the time report. The session doesn't use main, or look for a tag."},
+    "other-pattern": {"ends in": "halt", "because": "The brief's tags don't fit the pattern of the copy's contract."},
+    "optional-field": {"ends in": "ask", "because": "The time report has no Kind. The session says what it infers, marks that as inferred, and stops for an answer."}
+  }
+}

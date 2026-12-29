@@ -9,11 +9,13 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
 S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
-Step 1a and the two READMEs (block S3h), **round 1 is built**. Rounds 2 to 4 aren't. The open points of section 5, V-1 to
+Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j). The rest
+of it and rounds 3 and 4 aren't. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
-the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5.
+the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
+K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), and H-1 to H-4, for its first part.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -72,6 +74,11 @@ assembles with exit code 0. The single braces of `{initiative}` come out as writ
 
 ### Round 2: the PRDs
 
+It has three parts, with a stop after each (K-3 A):
+1. the PRDs, the brief, the faulty cases, the expected facts and the acceptance tests;
+2. the organization's layer, the release with another tag pattern, and `make_fixtures.py`'s folder for each run;
+3. the plugin form of V-2 A.
+
 **The invented tool adds up a time log** (Z-3 A). This round's document fixes only what each PRD is about. Their text is
 round 2's.
 
@@ -91,6 +98,13 @@ round 2's.
   and the one on `main`, and what each planted question is. They are never copied into a run's folder.
 - **The organization's layer** sets every value of round 1's table to something that isn't today's. One more release has
   another tag pattern, for the run "Other pattern".
+
+| The first part's files, in `spikes/methods-machinery/` | Hold |
+|---|---|
+| `fixtures/repositories/specifications/` | The PRD repository, with the two PRDs, the time log's open questions and the brief |
+| `fixtures/specification-cases/` | A folder for each faulty case, and `on-main/`. Each has the one file that differs, whole, at its place in the repository |
+| `fixtures/expected/` | `facts.json`, and `acceptance.json` with the acceptance cases |
+| `check_tool.py` | Runs those cases against a tool, by its command line (H-2 A) |
 
 `make_fixtures.py` then makes one folder for each run, with that run's code repository and PRD repository and nothing
 else (V-4 and V-10). A session that looks around sees no other case.
@@ -124,7 +138,8 @@ says how a session may read the copy. It also says:
   plugin's data folder;
 - the method's own setup commands, which every run allows (RV10-Q1 A).
 
-An opening that leads to a commit gives the trailer rule (RV8-Q5 A).
+An opening that leads to a commit gives the trailer rule (RV8-Q5 A). An opening for a run with a PRD repository says that
+the repository has no code host, so nobody can look up its reviews (K-1 A).
 
 ### Round 4: the runs
 
@@ -234,6 +249,8 @@ A change to approved code or tests is a stop unless a block names it. This slice
 | `test_package_base.py` | The changed rule files leave the list of hashes ([names-and-fixtures.md](names-and-fixtures.md), section 3). The tests on `base.json`'s values take the new ones | 1 |
 | `test_package.py` | The adapters and the contract as files that the head names | 1 |
 | The organization's `layer.json`, `make_fixtures.py` and `test_make_fixtures.py` | The contract's values, the PRD repositories, one more release and a folder for each run | 2 |
+| `test_package_base.py` | The organization's values, in the tests that read its layer (K-2 A) | 2, second part |
+| `contract/contract.md`, *Tag*, and `prd-intake.md`, Step 2.2, with a new test in `test_contract.py` | A brief's tag that doesn't fit the pattern stops the reader (H-3 A) | 2, second part |
 | `session_start.py`, `provenance.py` and their tests | Only with V-2 A: a copy inside the plugin itself | 2 |
 | [The plan](plan.md) | A link to this file. With V-4 A, section 4 no longer says that the fixture repositories have no remote. After the runs, its status | 1, 2 and 4 |
 
@@ -385,3 +402,54 @@ These were left open by the report on the third part. Block S3h decided them.
 | RV43-Q1 | What does round 4's run check in `github.md`? | **A**: each read's meaning against what the session sees, as well as its answer. The adapter was written without GitHub's documentation. The review has compared its commands with the help of `gh` 2.100.0: every field and flag exists. That verifies no meaning, so every status stays `unverified` |
 | RV43-Q2 | The contract and the adapters name one capability differently. Which changes? | **A**: neither for now. The contract's wording follows when something else changes that file (section 3) |
 | RV43-Q3 | Does `session-continuity.md` name the capability for an issue's state? | **A**: no. It sends the session to `prd-intake.md`, Step 9, which names it |
+
+### Decided before round 2
+
+These were left open by the report on round 1's fourth part. Block S3i decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| K-1 | The fixtures have no code host, so a run could wait for a person to look up a PRD's reviews, and end without a map. What prevents that? | **A**: round 3's opening says that the PRD repository has no code host, so nobody can look up its reviews. The session can then record a known gap, as `manual.md` says. No rule changes |
+| K-2 | May `test_package_base.py` change in round 2? Two of its tests fail once the organization's layer sets the contract's values | **A**: yes, in the second part |
+| K-3 | Does round 2 stop once, or in parts? | **A**: three parts, with a stop after each. Section 1 lists them |
+
+### Decided for round 2's first part
+
+These came up while planning the PRDs, in block S3i. Block S3j decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| H-1 | Which values does the fixture organization set? The PRDs and the brief need them before the layer has them | **A**: the ten below. The first part writes its files in them, and the second puts them into the layer |
+| H-2 | How do the acceptance tests call the tool? How it takes its arguments is the planted question about technology, so no PRD says it | **A**: the person gives `check_tool.py` the command line, with the blanks `{log}`, `{first}` and `{last}`. The PRDs fix only what the person sees |
+| H-3 | Nothing makes the run "Other pattern" halt: its tag exists, and agrees with the PRD's `Version`. What does? | **A**: the contract and `prd-intake.md` say that a brief's tag that doesn't fit the pattern stops the reader. That is the second part's |
+| H-4 | Are the smaller readings below right? | **A**: all of them |
+
+The values of H-1:
+
+| Value | The fixture organization's |
+|---|---|
+| `prd-path` | `product/{initiative}/spec.md` |
+| `prd-tag` | `approved/{initiative}/{version}` |
+| `prd-tag`, in the release for the run "Other pattern" | `{initiative}-{version}` |
+| `prd-kinds` | `tool, service, library` |
+| `brief-folder` | `slices` |
+| `build-sequence` | `product/order.md`. The repository has no such file, which the contract allows |
+| `engineering-name` | `the build team` |
+| `gap-label` | `open-point` |
+| `gap-title` | `Open point from the build: {summary} ({GAP ids})` |
+| `global-ids` | `G-n` |
+
+The readings in H-4:
+1. **All faults are in the time report or the brief, and the number that changes is in the time log.** So the change on
+   `main` never touches a faulty file.
+2. **On `main` only the number changes**, not `Version` or `Status`. Step 2.2 of the intake rule warns of a file that
+   changed while its header still says `Approved`.
+3. **The missing `Kind` is the time report's.** The brief still gives it, so only one field is missing.
+4. **The time log has no `Upstream PRDs` line**, because the contract has no way to write "none". Good runs list that one
+   inferred value (C-1 A).
+5. **`Status` names a review**, so that criterion 10 has a read that can't be made.
+6. **The time log has an open questions list with one question**, deferred to "the build team". Otherwise nothing would
+   use that name. It is about the limit in NFR-001, which keeps it apart from the three planted questions.
+7. **The brief lists the three planted questions** without saying what kind each is.
+8. **Each PRD has one requirement outside this slice**, so that "none extra" can fail.
+9. **The tests contain a small sample tool**, to show that the acceptance tests pass a right tool and fail a wrong one.

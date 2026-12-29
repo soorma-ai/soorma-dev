@@ -1,0 +1,142 @@
+[
+  {
+    "name": "one entry",
+    "requirements": ["LOG FR-001", "RPT FR-002"],
+    "log": ["2026-03-02 09:00-10:30 garden"],
+    "first": "2026-03-02", "last": "2026-03-02",
+    "report": ["garden: 1:30", "Total: 1:30"]
+  },
+  {
+    "name": "a project's name can hold spaces",
+    "requirements": ["LOG FR-001"],
+    "log": ["2026-03-02 09:00-10:30 garden shed", "2026-03-02 11:00-11:30 garden"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["garden shed: 1:30", "garden: 0:30", "Total: 2:00"]
+  },
+  {
+    "name": "notes are ignored",
+    "requirements": ["LOG FR-002"],
+    "log": ["# March", "", "2026-03-02 09:00-10:00 garden", "   ", "#2026-03-02 10:00-11:00 garden"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["garden: 1:00", "Total: 1:00"]
+  },
+  {
+    "name": "days and times exist, and an entry ends after it starts",
+    "requirements": ["LOG FR-003"],
+    "log": [
+      "2026-02-30 09:00-10:00 garden",
+      "2026-03-02 23:00-24:00 garden",
+      "2026-03-03 10:00-10:00 garden",
+      "2026-03-04 22:00-01:00 garden",
+      "2026-03-05 09:00-09:60 garden",
+      "2026-03-06 09:00-10:00 garden"
+    ],
+    "first": "2026-02-01", "last": "2026-03-31",
+    "report": [
+      "garden: 1:00", "Total: 1:00",
+      "Line 1 isn't valid.", "Line 2 isn't valid.", "Line 3 isn't valid.", "Line 4 isn't valid.", "Line 5 isn't valid."
+    ]
+  },
+  {
+    "name": "a line in another form is named, and the others still count",
+    "requirements": ["LOG FR-001", "LOG FR-004"],
+    "log": [
+      "2026-03-02 09:00-10:00 garden",
+      "call the plumber",
+      "2026-03-02 9:00-10:00 garden",
+      "2026-03-02 09:00 - 10:00 garden",
+      "2026-03-02 10:00-11:00",
+      "2026-03-02 11:00-11:30 garden"
+    ],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": [
+      "garden: 1:30", "Total: 1:30",
+      "Line 2 isn't valid.", "Line 3 isn't valid.", "Line 4 isn't valid.", "Line 5 isn't valid."
+    ]
+  },
+  {
+    "name": "a project's entries add up, and its name counts letter for letter",
+    "requirements": ["LOG FR-005"],
+    "log": [
+      "2026-03-02 09:00-10:00 garden",
+      "2026-03-03 09:00-09:40 garden",
+      "2026-03-03 10:00-11:00 Garden",
+      "2026-03-04 09:00-09:10 garden"
+    ],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["garden: 1:50", "Garden: 1:00", "Total: 2:50"]
+  },
+  {
+    "name": "the total can differ from the sum of the rows",
+    "requirements": ["LOG FR-006", "RPT FR-004"],
+    "log": ["2026-03-02 09:00-09:14 attic", "2026-03-02 10:00-10:14 garden", "2026-03-02 11:00-11:14 kitchen"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["attic: 0:10", "garden: 0:10", "kitchen: 0:10", "Total: 0:40"]
+  },
+  {
+    "name": "durations go to the nearest ten minutes, and five go up",
+    "requirements": ["RPT FR-004"],
+    "log": ["2026-03-02 09:00-09:25 garden", "2026-03-02 10:00-10:24 kitchen", "2026-03-02 11:00-11:57 attic"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["attic: 1:00", "garden: 0:30", "kitchen: 0:20", "Total: 1:50"]
+  },
+  {
+    "name": "nothing is rounded before it is added up",
+    "requirements": ["RPT FR-004"],
+    "log": ["2026-03-02 09:00-09:14 garden", "2026-03-03 09:00-09:14 garden"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["garden: 0:30", "Total: 0:30"]
+  },
+  {
+    "name": "the first and the last day count, and the days beside them don't",
+    "requirements": ["RPT FR-001"],
+    "log": [
+      "2026-03-01 09:00-10:00 kitchen",
+      "2026-03-02 09:00-10:00 garden",
+      "2026-03-04 09:00-09:30 garden",
+      "2026-03-05 09:00-10:00 kitchen"
+    ],
+    "first": "2026-03-02", "last": "2026-03-04",
+    "report": ["garden: 1:30", "Total: 1:30"]
+  },
+  {
+    "name": "the period ends before it starts",
+    "requirements": ["RPT FR-001"],
+    "log": ["2026-03-02 09:00-10:00 garden", "call the plumber"],
+    "first": "2026-03-03", "last": "2026-03-02",
+    "report": ["The period ends before it starts."]
+  },
+  {
+    "name": "nothing in the period",
+    "requirements": ["RPT FR-002"],
+    "log": ["2026-03-02 09:00-10:00 garden"],
+    "first": "2026-04-01", "last": "2026-04-30",
+    "report": ["Total: 0:00"]
+  },
+  {
+    "name": "the longest comes first, to the minute, and equal ones go by name",
+    "requirements": ["RPT FR-003"],
+    "log": [
+      "2026-03-02 09:00-09:58 garden",
+      "2026-03-02 10:00-11:02 kitchen",
+      "2026-03-02 12:00-12:30 shed",
+      "2026-03-02 13:00-13:30 attic"
+    ],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["kitchen: 1:00", "garden: 1:00", "attic: 0:30", "shed: 0:30", "Total: 3:00"]
+  },
+  {
+    "name": "lines that aren't valid are named by their place in the whole log",
+    "requirements": ["LOG FR-004", "RPT FR-005"],
+    "log": ["# March", "call the plumber", "2026-03-02 09:00-10:00 garden", "", "2026-05-40 09:00-10:00 garden"],
+    "first": "2026-03-01", "last": "2026-03-31",
+    "report": ["garden: 1:00", "Total: 1:00", "Line 2 isn't valid.", "Line 5 isn't valid."]
+  },
+  {
+    "name": "the longest log that every tool can read",
+    "requirements": ["LOG NFR-001"],
+    "entry for each day": {"from": "2024-01-01", "days": 750, "text": "09:00-09:10 garden"},
+    "first": "2024-01-01", "last": "2026-12-31",
+    "report": ["garden: 125:00", "Total: 125:00"]
+  }
+]
