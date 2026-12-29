@@ -39,7 +39,7 @@ def lines_of(case):
 
 def run(command, case, folder):
     """The lines that the tool prints for this case, and what it says of an error."""
-    log = Path(folder) / "time log.txt"
+    log = Path(folder) / "time-log.txt"
     log.write_text("".join(f"{line}\n" for line in lines_of(case)), encoding="utf-8")
     for blank, value in zip(BLANKS, (str(log), case["first"], case["last"])):
         command = [part.replace(blank, value) for part in command]

@@ -19,7 +19,8 @@ document says what the person sees, line by line. What a log is, and what its to
 ## 3. Functional requirements
 
 - **FR-001** — The person names a log, and the first and the last day of a period. Entries of both days count. If the
-  last day is before the first, the report is only this line: `The period ends before it starts.`
+  last day is before the first, this one line is the whole report, whatever else is said below:
+  `The period ends before it starts.`
 - **FR-002** — There is one row for each project with a valid entry in the period: its name, a colon, a space and its
   total, such as `garden: 1:30`. After them comes one row for the period's total, such as `Total: 1:30`. If the period
   has no valid entry, that row is `Total: 0:00`, and there is no other.
@@ -28,8 +29,9 @@ document says what the person sees, line by line. What a log is, and what its to
 - **FR-004** — A duration is shown in hours and minutes, such as `1:30` or `0:10`, with two digits for the minutes. It
   is rounded only when it is shown, and never before it is added up: to the nearest ten minutes, and five minutes go
   up. This holds for the row of the period's total too, so it can differ from the sum of the rows above it.
-- **FR-005** — After the total comes one line for each line of the log that isn't valid, in the log's order and
-  whatever the period is: `Line 4 isn't valid.` The log's first line is line 1, and notes count as lines.
+- **FR-005** — After the total comes one line for each line of the whole log that isn't valid, in the log's order:
+  `Line 4 isn't valid.` It comes for every period that doesn't end before it starts, also if the line names a day
+  outside the period. The log's first line is line 1, and notes count as lines.
 - **FR-006** — On request, the report has rows by day in place of the rows by project.
 
 ## 4. Left to technical design

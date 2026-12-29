@@ -3541,3 +3541,112 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: parts 2 and 3 of round 2, and rounds 3 and 4; H-3 A's rule change itself (part 2); any change to an existing file other than the two documents; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; copying text from any real PRD or brief; the package, contract.md, the templates, the adapters, base.json and the rules; the organization's layer, make_fixtures.py and its tests, test_package_base.py, test_contract.py; rebuild.py, cache.py, provenance.py, session_start.py, the gate, hooks.json, assemble.py and the assembly fixtures; plan.md; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3k, recorded 2026-12-29T05:11:14Z
+
+````text
+D5 spike, round 46 (S3k): slice 3, round 2: two fixes to part 1, then part 2 with G-1 to G-4; stop after it
+
+You are the working session for D5's spike. Round 2's first part is built as a207fd2. This block has you fix two things in it, then answers G-1 to G-4 and has you build part 2. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-29)
+- soorma-dev HEAD = origin/dev = a207fd28ab5d53e5c22c81a2b00eb45e4fe00520. git status --short is empty. CI run 52448674570, a push on dev for a207fd2, concluded success.
+- The review read the diff f462bc4..a207fd2: 17 files, the 15 new ones of your plan and the two documents.
+  - It read both PRDs, the open question, the brief, facts.json, acceptance.json and check_tool.py.
+  - It worked out every rounding and ordering case by hand: all right.
+- The review's S3j block named "section 3's table" for H-3's change. The table is in section 4, where you put it.
+- The review found two problems, as fixes F-1 and F-2 below:
+  - F-1: in the time report, FR-001 says that a period that ends before it starts gives "only this line". FR-005 lists the lines that aren't valid "whatever the period is". A session could raise that as a specification gap that wasn't planted. acceptance.json's case "the period ends before it starts" reads FR-001 as winning.
+  - F-2: check_tool.py writes the log as "time log.txt". No PRD says a file name may hold a space, so a correct tool could fail every case for a reason no PRD states.
+
+HUMAN DECISION: G-1 A; G-2 A; G-3 A; G-4 A
+
+G-1 to G-4 are your own open points from the S3j report. A is your recommendation for each:
+- G-1 A: OUT/runs/<run>/ holds service/, specifications/ and the bare repository that is its origin (V-4 A). The script's own table gives each run its tag, so --tag goes.
+- G-2 A: the PRD repository has four commits, in this order: the time log with its tag, the time report with its tag, the brief, and the change on main. Every run gets the change, the faulty ones too.
+- G-3 A: the release with the other pattern is v1.1.0, on base 0.1.0, which is v1.0.0 with one value changed (W-2 A).
+- G-4 A: part 2 may change the one sentence in plan.md section 4 that says the fixture repositories have no remote, and nothing else in plan.md.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3j, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md:
+   - record G-1 to G-4 as the decision line says, in a section "Decided for round 2's second part";
+   - record F-1 and F-2 as fixes to the first part.
+   If the line differs from this block's recommendations, follow it as sent. Stop before step 3 if a difference leaves part 2 unclear.
+3. Fix F-1 and F-2, test-first. These are changes to part 1's files and tests, and this block names them as foreseen.
+   - F-1: word the time report so that FR-001's line is the whole report when the period ends before it starts, and FR-005 still lists the lines that aren't valid in every other case. The wording is yours.
+     - Make the same edit in the three faulty copies of the time report, so each case still differs from the good file by its one line.
+     - Add a test that fails on a207fd2.
+   - F-2: the log's file name has no space. Add a test that fails on a207fd2. If you think the space is right, stop before changing anything, with your reasoning.
+   Run the gate as in step 6. Then commit the fixes, with the two documents, as one commit, push to origin dev, and watch CI to its end. A red run is a stop.
+4. Read all of part 2 in full before writing anything:
+   - round 2's section and section 4 in contract-and-sessions.md;
+   - plan.md sections 4 and 5, for check 3's runs and check 8;
+   - names-and-fixtures.md;
+   - make_fixtures.py and test_make_fixtures.py;
+   - the organization's layer.json;
+   - test_package_base.py;
+   - contract.md, section "### Tag", and prd-intake.md, Step 2.2;
+   - test_contract.py.
+   Then write a plan for part 2:
+   - each file it changes or adds;
+   - the layer's ten values (H-1 A) and the release v1.1.0;
+   - H-3 A's rule;
+   - the folders that make_fixtures.py makes for each run, with each run's repositories, tags and commits;
+   - how a test shows that two script runs give the same commits.
+   Collect every open point: where the sources are silent or contradictory, and any change to a file the next step doesn't name. If there is any, stop once before building, most critical first, each with your recommendation, reasoning and sources, and with the plan.
+5. If step 4 found none, build part 2 test-first. Show each new or changed test failing before the change, report its failing assertion, then change the code until it passes.
+   Foreseen (section 4, K-2 A, H-3 A, G-1 A to G-4 A):
+   - the organization's layer.json, and its release v1.1.0;
+   - make_fixtures.py and test_make_fixtures.py;
+   - test_package_base.py;
+   - contract.md's "### Tag", prd-intake.md's Step 2.2, and a new test in test_contract.py;
+   - plan.md's one sentence on remotes;
+   - new files under spikes/methods-machinery/.
+   Any other change to an existing file, other than the two documents, is a stop. That includes the assembly fixtures, session_start.py and provenance.py.
+6. Run the gate: python3 -I tools/validate.py, then the tests, then both assemblies as in earlier rounds. You may run the test files at the same time, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number that run_tests.py discovers. If the two differ, find and run the missing tests before committing.
+   - Commit part 2 as one commit, with the two documents, then push to origin dev and watch the new CI run to its end.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+7. Stop and report:
+   - for each of the two commits, its SHA and its CI run ID, with its conclusion;
+   - each new or changed test's failing assertion;
+   - F-1's wording;
+   - the files changed or added, with a line or two each;
+   - the layer's values and the release v1.1.0;
+   - H-3 A's rule, as written;
+   - each run's folder, with its repositories, tags and commits;
+   - the gate's counts, and both assemblies' file counts;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources, including any that part 3 needs before it starts.
+   Don't start part 3.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's). Each run's commits and tags in a test are typed, or come from a second, separate run of the script, never from the same run it checks;
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). The fixtures are about the invented tool only, with no soorma content and no other real organization's;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses);
+  - foreground only (the human's).
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output, and every folder that make_fixtures.py makes, go only to a temporary folder outside the repository, and are never committed (S2k, plan.md section 4).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The bare repositories that make_fixtures.py makes are local folders, not network.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 3 of round 2 (V-2 A: session_start.py, provenance.py and their tests), and rounds 3 and 4; any change to an existing file that steps 3 and 5 don't name; plan.md beyond its one sentence on remotes; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; copying text from any real PRD or brief; the package's other rules, templates, adapters, base.json and plugin.json; rebuild.py, cache.py, the gate, hooks.json, assemble.py and the assembly fixtures; plugins/soorma-review; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags in soorma-dev, and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
+````

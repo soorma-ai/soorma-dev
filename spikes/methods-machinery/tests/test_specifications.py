@@ -219,6 +219,16 @@ class Specifications(unittest.TestCase):
                 self.assertIsNone(re.search(r"argument|\bflags?\b|parameter|command line|standard input|\boptions?\b",
                                             self.good[path], re.I))
 
+    def test_a_period_that_ends_before_it_starts_has_one_line_for_a_report(self):
+        """The review's fix F-1: no other requirement may add a line to it, or a session finds a gap that isn't planted."""
+        for case in ("good", "draft", "version", "optional-field"):
+            with self.subTest(case=case):
+                found = requirements(repository(case)[REPORT])
+                self.assertIn("this one line is the whole report, whatever else is said below: "
+                              "`The period ends before it starts.`", found["FR-001"])
+                self.assertIn("for every period that doesn't end before it starts", found["FR-005"])
+                self.assertNotIn("whatever the period is", found["FR-005"])
+
     def test_the_facts_are_those_of_the_specifications(self):
         prds = {key: {"initiative": path.split("/")[1], "path": path, "version": "1.0", "kind": "tool",
                       "tag": f"approved/{path.split('/')[1]}/1.0", "in": IN_SLICE[key], "out": NOT_IN_SLICE[key]}

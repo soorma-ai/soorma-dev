@@ -168,6 +168,11 @@ class CheckTool(unittest.TestCase):
         self.assertRegex(done.stdout, r"(?m)^  found:    \['Hello'\]$")
         self.assertEqual(f"0 of {len(cases())} cases passed", done.stdout.splitlines()[-1])
 
+    def test_the_logs_file_has_a_plain_name(self):
+        """The review's fix F-2: no PRD speaks of a space in it, so no tool may fail for one."""
+        done = check(self.tool("naming", "import os, sys\nprint(os.path.basename(sys.argv[1]))"))
+        self.assertEqual({"['time-log.txt']"}, set(re.findall(r"(?m)^  found:    (.+)$", done.stdout)))
+
     def test_a_tool_that_breaks_fails_and_its_error_is_shown(self):
         done = check(self.tool("broken", "raise SystemExit('no such thing')"))
         self.assertEqual(1, done.returncode)
