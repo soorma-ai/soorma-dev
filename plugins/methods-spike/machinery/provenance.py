@@ -10,6 +10,9 @@
 The record has the form that contract/contract.md gives. It holds no address, no path from the machine and nothing
 that git said: those are in `said`. This module knows no agent. The rules are described in soorma-dev's
 spikes/methods-machinery/session-start.md.
+
+A team's plugin holds the copy itself, in its folder copy/. That copy is then the one that is used, and the tag that the
+repository names is still fetched, to compare the two.
 """
 
 import json
@@ -23,11 +26,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I leaves th
 import assemble  # noqa: E402
 import cache  # noqa: E402
 from rebuild import (  # noqa: E402
-    MATCHED, MISMATCHED, NOT_CHECKED, STOPPED, Result, compare_own_hashes, other_format, read_copy, read_record, rebuild)
+    MATCHED, MISMATCHED, NOT_CHECKED, STOPPED, Result, compare_own_hashes, differences, other_format, read_copy, read_record,
+    rebuild)
 
 SETTINGS, FIELDS = ".methods.json", ("source", "tag", "copy")
 HEADING = "Methods provenance, contract"
 NOT_FETCHED, NO_HASH = "not fetched", "hash not given"
+OWN_COPY = "copy"  # the folder of a team's plugin that holds its copy
+FETCH_AGAIN, INSTALL_AGAIN = "fetch again", "install again"  # what repairs a refused copy
 BASE_SOURCE, MISSING_BASE, GO_ON = "base-source", "missing-base", "continue"  # two configured values of the base, and a choice
 UNBUILT = "the recorded inputs don't build: "  # how rebuild() begins each reason when they don't
 LIMIT = 2000  # characters for one list, so that all of a start's output stays under what an agent takes
@@ -106,6 +112,10 @@ class Check:
         self.plugin, self.version = manifest["name"], manifest["version"]
         contract = (Path(plugin_folder) / "contract" / "contract.md").read_text(encoding="utf-8")
         self.form = re.match(r"---\n.*?^version: (\S+)$.*?^---$", contract, re.S | re.M)[1]
+        own = Path(plugin_folder) / OWN_COPY
+        self.own = own if own.is_dir() else None  # the plugin's own copy
+        self.fetched = None  # the folder of the copy at the tag
+        self.repair = None  # one of the two above, if that is what the person can do
         self.copy = self.commit = self.hash = self.contract = None
         self.inputs = []  # the kind, name and version of each, and its commit or None
         self.values = {}  # the configured values that the copy records, by name
@@ -128,7 +138,7 @@ class Check:
 
     def stop(self, reason, said):
         """Refuse the copy, with a reason for the record and the details for beside it."""
-        self.verdict = Result(STOPPED, [reason])
+        self.verdict, self.repair = Result(STOPPED, [reason]), None
         self.said.append(said)
 
     def fail(self, error):
@@ -137,16 +147,22 @@ class Check:
 
     def compare(self, store):
         copy = store.get_copy(self.settings.source, self.settings.tag, self.settings.copy)
-        self.copy, self.commit = copy.folder, copy.commit
+        self.fetched, self.commit = copy.folder, copy.commit
+        self.copy = self.own or copy.folder
         self.say_damage(f"the copy at {self.settings.tag}, or its layers,", copy)
-        record = read_record(read_copy(copy.folder))
+        record = read_record(read_copy(self.copy))
         stop = other_format(record)
         if stop:
             return Result(STOPPED, stop)
         self.values = recorded_values(record)
         self.hash, self.contract = one_line(record.get("sha256")), one_line(record.get("contract"))
         recorded = recorded_inputs(record)
+        if self.own:
+            found = self.compare_with_tag(store, copy, recorded)
+            if found:
+                return found
         if not recorded:
+            self.repair = FETCH_AGAIN
             found = compare_own_hashes(copy.folder)
             return found if found.verdict == MISMATCHED else Result(MISMATCHED, [f"{assemble.RECORD} was edited"])
         entries, missing = self.get_inputs(store, copy, record, recorded)
@@ -154,16 +170,50 @@ class Check:
         if made_for != self.plugin:
             return Result(STOPPED, [f"the copy was made for the plugin {made_for}, and this one is {self.plugin}"])
         if not missing:
-            return rebuild(copy.folder, entries[0].folder, [entry.folder for entry in entries[1:]])
+            return self.explain(rebuild(self.copy, entries[0].folder, [entry.folder for entry in entries[1:]]))
         reasons = [reason.for_record for reason in missing]
         if not relaxed(entries[1:]):
             return Result(STOPPED, reasons)
+        found = compare_own_hashes(self.copy)
+        return Result(NOT_CHECKED, reasons) if found.verdict == NOT_CHECKED else self.explain(found)
+
+    def explain(self, result):
+        """The same result. If the copy isn't what its inputs give, this also notes what the person can do."""
+        if result.verdict == MISMATCHED and self.own:  # It is the tag's copy, or compare_with_tag() would have refused it.
+            self.said.append(f"The plugin's copy is the one at the tag {self.settings.tag}, so it is wrong there. That is for "
+                             "the people who release it.")
+        elif result.verdict == MISMATCHED:
+            self.repair = FETCH_AGAIN
+        return result
+
+    def compare_with_tag(self, store, copy, recorded):
+        """How the plugin's own copy isn't the one at the tag, or None if it is."""
+        self.inputs = [(*entry, None) for entry in recorded]
+        fetched = read_copy(copy.folder)
+        tagged = recorded_inputs(read_record(fetched))
         found = compare_own_hashes(copy.folder)
-        return Result(NOT_CHECKED, reasons) if found.verdict == NOT_CHECKED else found
+        if found.verdict == STOPPED:  # The tag's copy is in a format that this plugin doesn't read, so it isn't this one.
+            self.repair = INSTALL_AGAIN
+            return found
+        if found.verdict == MISMATCHED or not tagged:  # It was edited in the cache, so it can't judge the plugin's.
+            self.repair = FETCH_AGAIN
+            edited = shorten(found.reasons or [f"{assemble.RECORD} was edited"])
+            self.said.append(f"The fetched copy's differences: {'; '.join(edited)}")
+            return Result(STOPPED, ["the fetched copy, which the plugin's is compared with, was edited"])
+        found = differences(fetched, read_copy(self.own))
+        if not found:
+            return None
+        self.repair = INSTALL_AGAIN
+        if recorded and recorded != tagged:
+            return Result(STOPPED, [f"the plugin holds another release than the tag {self.settings.tag}"])
+        if recorded:
+            self.get_inputs(store, copy, read_record(fetched), recorded)
+        return Result(MISMATCHED, found)
 
     def get_inputs(self, store, copy, record, recorded):
         """Each input's entry in the cache, or None, and why the missing ones are."""
         source = base_source(record)
+        self.inputs = []
         entries, missing = [], []
         for kind, name, version in recorded:
             entry = None

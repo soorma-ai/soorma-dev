@@ -27,7 +27,8 @@ PLAIN = "spikes/methods-machinery/fixtures/repositories"
 CASES = "spikes/methods-machinery/fixtures/specification-cases"
 PACKAGE = "plugins/methods-spike"
 LAYER = "methods/layers/example-org"
-TAGS = ("v1.0.0", "v1.1.0", "v2.0.0", "v3.0.0", "v3.1.0")
+TAGS = ("v1.0.0", "v1.1.0", "v2.0.0", "v3.0.0", "v3.1.0", "v4.0.0", "v4.1.0")
+TEAM = ("4.0.0", "4.1.0")  # the team plugin's releases, each at its own tag (B-4 A, and O-5 A, reading 3)
 # Each run: its folder, what it is, the organization's tag that it names, and which PRD repository it has (L-1 A, L-2 A).
 RUNS = [
     ("01", "good intake 1", "v1.0.0", "good"),
@@ -47,6 +48,7 @@ RUNS = [
     ("15", "newer plugin", "v1.0.0", "good"),
     ("16", "relaxed", "v3.1.0", "good"),
     ("17", "base not fetched", "v3.0.0", "good"),
+    ("18", "plugin form", "v4.0.0", None),
 ]
 LOG, REPORT, BRIEF = "product/time-log/spec.md", "product/time-report/spec.md", "slices/first-report.md"
 # The PRD repository's commits, from the first to the last: message, tag and the files that are new in it (G-2 A). The
@@ -84,7 +86,7 @@ def files_in(folder):
 
 def repositories(out):
     """Every repository that the script makes, by its place in OUT, with the number of its refs and of its commits."""
-    found = {"base": (4, 2), "organization": (7, 5)}
+    found = {"base": (4, 2), "organization": (9, 7)}
     for number, _, _, case in RUNS:
         found[f"runs/{number}/service"] = (2, 1)
         if case:
@@ -153,12 +155,33 @@ class Repositories(Case):
         self.assertEqual(second, files_in(self.at("base", "methods-spike-v0.2.0")))
         self.assertEqual("2", git(self.out / "base", "rev-list", "--all", "--count"))
 
-    def test_the_installed_plugins_are_the_base_at_its_two_tags(self):
-        self.assertEqual(["0.1.0", "0.2.0"], sorted(p.name for p in self.out.glob("installed/*")))
+    def test_the_installed_plugins_are_the_base_at_its_two_tags_and_the_team_plugin_at_its_own(self):
+        self.assertEqual(["0.1.0", "0.2.0", *TEAM], sorted(p.name for p in self.out.glob("installed/*")))
         for version in ("0.1.0", "0.2.0"):
             with self.subTest(version=version):
                 self.assertEqual(files_in(self.at("base", f"methods-spike-v{version}") / PACKAGE),
                                  files_in(self.out / "installed" / version))
+        for version in TEAM:
+            with self.subTest(version=version):
+                self.assertEqual(files_in(self.at("organization", f"v{version}") / PACKAGE),
+                                 files_in(self.out / "installed" / version))
+
+    def test_the_team_plugin_is_the_package_with_the_copy_and_without_the_bases_rules(self):
+        """V-2 A, B-1 A, O-2 A, and O-5 A, readings 1 and 2. The name stays, and the version is the tag's."""
+        left_out = ("adapters/", "skills/build-method/rules/", "skills/build-method/scripts/")
+        kept = {path: data for path, data in package_files().items() if not path.startswith(left_out)}
+        self.assertLessEqual({"hooks/gate.py", "hooks/hooks.json", "machinery/provenance.py", "contract/contract.md",
+                              "base.json", "skills/build-method/SKILL.md", "skills/specification-method/SKILL.md"}, set(kept))
+        manifest = ".claude-plugin/plugin.json"
+        for version in TEAM:
+            with self.subTest(version=version):
+                place = self.at("organization", f"v{version}")
+                copy = {f"copy/{path}": data for path, data in files_in(place / "methods" / "copy").items()}
+                self.assertGreater(len(copy), 40)
+                changed = kept[manifest].replace(b'"version": "0.1.0"', f'"version": "{version}"'.encode())
+                self.assertEqual({**kept, manifest: changed, **copy}, files_in(place / PACKAGE))
+        for tag in TAGS[:-2]:
+            self.assertEqual("", git(self.out / "organization", "ls-tree", "--name-only", tag, "plugins"), tag)
 
     def test_each_release_has_the_layer_with_its_own_versions(self):
         """W-2 A, and the table in names-and-fixtures.md, section 1. The first is the layer as it is in this repository."""
@@ -167,7 +190,8 @@ class Repositories(Case):
         go_on = {"missing-base": {"value": "continue", "lock": False}}
         other = {"prd-tag": {"value": "{initiative}-{version}", "lock": False}}  # G-3 A
         for tag, base, more in (("v1.0.0", "0.1.0", {}), ("v1.1.0", "0.1.0", other), ("v2.0.0", "0.2.0", {}), ("v3.0.0", "0.3.0", {}),
-                                ("v3.1.0", "0.3.0", go_on)):
+                                ("v3.1.0", "0.3.0", go_on), ("v4.0.0", "0.1.0", {}),
+                                ("v4.1.0", "0.1.0", {"gap-label": {"value": "product-question", "lock": False}})):
             with self.subTest(tag=tag):
                 files = files_in(self.at("organization", tag))
                 layer = json.loads(files.pop(f"{LAYER}/layer.json", b"{}"))
@@ -177,7 +201,7 @@ class Repositories(Case):
                 deltas = {path: data.replace(b"\nbase: methods-spike 0.1.0\n", f"\nbase: methods-spike {base}\n".encode())
                           for path, data in plain.items() if path != f"{LAYER}/layer.json"}
                 self.assertEqual(deltas, {path: data for path, data in files.items()
-                                          if not path.startswith("methods/copy/")})
+                                          if not path.startswith(("methods/copy/", f"{PACKAGE}/"))})
 
     def test_the_releases_copies_differ_only_where_their_inputs_do(self):
         """That a copy is what its inputs give is the hook's own check, below. Without a base, only this looks at it."""
@@ -187,9 +211,12 @@ class Repositories(Case):
         for older, newer, changed in (("v1.0.0", "v1.1.0", [contract, "methods/copy/copy.json", layer[-1]]),
                                       ("v1.0.0", "v2.0.0", [f"{rules}/process-overview.md", "methods/copy/copy.json", *layer]),
                                       ("v2.0.0", "v3.0.0", ["methods/copy/copy.json", *layer]),
-                                      ("v3.0.0", "v3.1.0", ["methods/copy/copy.json", layer[-1]])):
+                                      ("v3.0.0", "v3.1.0", ["methods/copy/copy.json", layer[-1]]),
+                                      ("v1.0.0", "v4.0.0", ["methods/copy/copy.json", layer[-1]]),
+                                      ("v4.0.0", "v4.1.0", [contract, "methods/copy/copy.json", layer[-1]])):
             with self.subTest(newer=newer):
-                self.assertEqual(changed, git(self.out / "organization", "diff", "--name-only", older, newer).splitlines())
+                self.assertEqual(changed, git(self.out / "organization", "diff", "--name-only", older, newer, "--",
+                                              "methods").splitlines())
         self.assertIn(f"+{MARKED}", git(self.out / "organization", "diff", "v1.0.0", "v2.0.0", "--", rules).splitlines())
 
     def test_every_run_has_a_numbered_folder_with_its_repositories(self):
@@ -333,7 +360,7 @@ class SameCommits(Case):
             expected += [f"specifications {case}, {what} {git(place, 'rev-parse', commit)}" for what, commit in (
                 ("approved/time-log/1.0", "approved/time-log/1.0"), ("approved/time-report/1.0", "approved/time-report/1.0"),
                 ("the brief", "main~1"), ("main", "main"))]
-        for tag, number in (("v1.0.0", "01"), ("v1.1.0", "11"), ("v3.1.0", "16"), ("v3.0.0", "17")):
+        for tag, number in (("v1.0.0", "01"), ("v1.1.0", "11"), ("v3.1.0", "16"), ("v3.0.0", "17"), ("v4.0.0", "18")):
             expected.append(f"service for {tag} {git(self.out / 'runs' / number / 'service', 'rev-parse', 'main')}")
         expected += [f"runs/{number} {name}: service for {tag}, " + (f"specifications {case}" if case else "no specifications")
                      for number, name, tag, case in RUNS]
@@ -341,16 +368,17 @@ class SameCommits(Case):
 
 
 class Hook(Case):
-    def start(self, tag, plugin):
+    def start(self, tag, plugin, data=None):
         """What the real start hook of this installed plugin says in the code repository that names this tag.
 
-        No run names v2.0.0, because only the hook is tested with it (L-4 A, reading 1). So it gets a folder here.
+        No run names v2.0.0 or v4.1.0: only the hook is tested with them (L-4 A, reading 1). So they get a folder here.
         """
-        out, data = self.out, self.root / f"data-{tag}-{plugin}"
-        service = out / "runs" / {"v1.0.0": "01", "v1.1.0": "11", "v3.0.0": "17", "v3.1.0": "16"}.get(tag, "") / "service"
-        if tag == "v2.0.0":
-            service = self.root / "service"
-            service.mkdir()
+        out, data = self.out, data or self.root / f"data-{tag}-{plugin}"
+        number = {"v1.0.0": "01", "v1.1.0": "11", "v3.0.0": "17", "v3.1.0": "16", "v4.0.0": "18"}.get(tag)
+        service = out / "runs" / str(number) / "service"
+        if not number:
+            service = self.root / f"service-{tag}"
+            service.mkdir(exist_ok=True)
             (service / ".methods.json").write_text(json.dumps(
                 {"source": str(out / "organization"), "tag": tag, "copy": "methods/copy"}), encoding="utf-8")
         env = {name: value for name, value in os.environ.items() if not name.startswith("CLAUDE")}
@@ -421,6 +449,34 @@ class Hook(Case):
         self.assertIn("methods-spike:build-method", text)
 
 
+    def test_two_team_plugins_side_by_side_each_use_their_own_copy(self):
+        """Check 7, questions 2 and 3. Both keep their data in one folder, as two versions of one plugin do."""
+        for version, label in (("4.0.0", "open-point"), ("4.1.0", "product-question"), ("4.0.0", "open-point")):
+            with self.subTest(version=version):
+                text = self.start(f"v{version}", version, data=self.root / "data")
+                self.assertEqual(self.expected(f"v{version}", version, "0.1.0", "matched"), record_in(text))
+                self.assertIn(f"\n- copy: {self.out}/installed/{version}/copy\n", text)
+                self.assertIn(f"| `Label` | `{label}` |", self.copy_text(text))
+                self.assertIn("- build method name: Example Flow\n", text)
+
+    def test_a_team_plugins_tag_works_in_the_folder_form_too(self):
+        """O-2 A."""
+        text = self.start("v4.0.0", "0.1.0")
+        self.assertEqual(self.expected("v4.0.0", "0.1.0", "0.1.0", "matched"), record_in(text))
+        self.assertIn(f"\n- copy: {self.root}/data-v4.0.0-0.1.0/cache/copies/", text)
+
+    def test_a_team_plugin_is_refused_where_the_repository_names_its_other_release(self):
+        """O-4 A."""
+        text = self.start("v4.1.0", "4.0.0")
+        held = shasum(self.at("organization", "v4.0.0") / "methods" / "copy")
+        wanted = self.expected("v4.1.0", "4.0.0", "0.1.0", "stopped, the plugin holds another release than the tag v4.1.0",
+                               fetched=False)
+        wanted[3] = re.sub("hash .*", f"hash {held}", wanted[3])
+        wanted[-2] = "input: organization example-org 4.0.0, not fetched"
+        self.assertEqual(wanted, record_in(text))
+        self.assertIn("No method can run in this session", text)
+
+
 class Refusals(Case):
     def everything(self):
         return sorted(str(path) for path in self.root.rglob("*"))
@@ -466,12 +522,12 @@ class Refusals(Case):
         self.assertEqual([], self.everything())
 
     def test_a_failure_halfway_leaves_nothing(self):
-        """W-4 A. Git fails at the first, the fourth and the last of the 31 commits, and assembly at a delta."""
+        """W-4 A. Git fails at the first, the fourth and the last of the 34 commits, and assembly at a delta."""
         clone = self.own_clone()
         (self.root / "tools").mkdir()
         (self.root / "count").write_text("0", encoding="utf-8")
         before = self.everything()
-        for good in (0, 3, 30):
+        for good in (0, 3, 33):
             with self.subTest(good=good):
                 (self.root / "count").write_text("0", encoding="utf-8")
                 (self.root / "tools" / "git").write_text(

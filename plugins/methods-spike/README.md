@@ -41,6 +41,11 @@ package's rules and an organization's changes, and released at a tag. A code rep
 `source` is the repository that holds the copy. It can also be a path that starts with `./` or `../`, relative to
 the file. `copy` is the copy's folder there, with the layers it was made from in `layers/` beside it.
 
+**A team can install the copy as a plugin.** Such a plugin is this package with the assembled copy in a folder `copy/`, and
+without the rules that the copy is made from. A session then reads the copy there. `.methods.json` stays the same, and
+names the tag that the plugin was released at. The hook still fetches that tag, and refuses the plugin's copy if the two
+differ. Load only one of the two plugins: they have the same name.
+
 At every start, the hook fetches the copy and what it was made from, builds it again and compares the two. If
 they differ, or something can't be had, it says why and offers no method.
 [How it works](../../spikes/methods-machinery/session-start.md).
@@ -67,7 +72,8 @@ whole home folder.
 
 **To repair an edited copy**, delete the folder that the session's start names, in your own terminal, then start a new
 session. The gate refuses that command inside the session. If the new session refuses the copy again, it is wrong at
-its tag, and its owners have to release it again.
+its tag, and its owners have to release it again. For a copy inside a team's plugin, install the plugin's release again
+instead. The session's start says which of the two is needed.
 
 The gate guards against accidents, not against someone set on getting past it. If it fails or can't start, it blocks,
 which needs Claude Code 2.1.295 or later. Without Python 3, the tools it watches are blocked in every session where the
@@ -83,8 +89,8 @@ claude --plugin-dir <absolute path>/soorma-dev/plugins/methods-spike
 ```
 
 Start it in a repository that names a copy, with no `CLAUDE.md` that holds the same rules, and open with
-"This session runs the build method." The copy is kept in the plugin's data folder, outside your repository, so
-Claude Code may ask before it reads the rules there.
+"This session runs the build method." The copy is kept in the plugin's data folder, or in the plugin itself if
+it is a team's. Both are outside your repository, so Claude Code may ask before it reads the rules there.
 
 ## Where the rules come from
 

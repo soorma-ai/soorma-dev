@@ -61,7 +61,7 @@ An edit made in the middle of a session is found at the next start, as check 4's
 | The release check in CI (LA-8) | The rebuild is a command with an exit code, and the hook calls the same function |
 | The review plugin's base (RV-1) | The cache is keyed by plugin and version. The record is a list of inputs |
 | Mirrors of the base (D8l) | The source is a setting, and the tests' local repositories use exactly that |
-| The copy as a plugin (check 7) | The rebuild takes a folder, wherever it is |
+| The copy as a plugin (check 7) | The rebuild takes a folder, wherever it is. Slice 3 uses this: see *The plugin form*, below |
 | Other agents (D4) | The rebuild, the cache and the record know no agent. Only the two hooks know Claude Code |
 | A gate that lets calls through when it breaks (RV9-Q4) | One setting in the hook's registration |
 | The full contract (slice 3) | The stub is one file that slice 3 replaces |
@@ -318,6 +318,32 @@ Accepted, as in the probes' gate: a search from a folder above the cache or the 
 them. The cache is below the person's home folder. In a session with no good copy, a recursive search of the whole home
 folder is therefore refused. So is any command with a flag such as `-r`, if the session's folder is the home folder
 itself. Sessions in a project's folder aren't affected.
+
+### The plugin form
+
+**Added in slice 3** (V-2 A, B-1 A to B-3 A, and O-1 A to O-5 A, in [contract-and-sessions.md](contract-and-sessions.md),
+section 5). A team's plugin holds the copy itself, in `copy/`. The start does this:
+1. It fetches the copy at the tag that `.methods.json` names, as in the folder form. The record needs the tag's commit.
+2. It takes the plugin's own copy as the one that the session uses. The index and the verdict name that folder.
+3. It compares the fetched copy with its own hashes. If that was edited in the cache, it can't judge the plugin's.
+4. It compares the kinds, names and versions of the inputs that the two copies record, and then every file.
+5. If the two are the same, it goes on as in the folder form: it builds the copy again from its inputs, and `missing-base`
+   means what it means there.
+
+| What it finds | The record's `rebuild` | What the person is told to do |
+|---|---|---|
+| The two are the same, and are what the inputs give | `matched` | |
+| The plugin's copy was edited | `mismatched` and the files | Install the plugin's release again |
+| The plugin holds another release than the one named | `stopped, the plugin holds another release than the tag` and the tag. Its inputs are `not fetched` | Install the release that is named |
+| The tag's copy is in a format that the plugin doesn't read | `stopped` and the two formats. The inputs are `not fetched` | The same |
+| The fetched copy was edited in the cache | `stopped, the fetched copy, which the plugin's is compared with, was edited`. The inputs are `not fetched` | Delete that folder |
+| The two are the same, but not what the inputs give | `mismatched` and the files | Nothing here: the copy is wrong at its tag |
+| The tag can't be fetched | `stopped, the copy can't be fetched` | |
+
+The gate didn't change for this. It refuses the plugin's folder in every refusal, and the copy is in there.
+
+Accepted, and not detected: an edit of the fetched copy that also updates the hashes in its `copy.json`. The plugin's copy
+is then blamed for it. It is refused either way.
 
 **The probes are closed.** `make_probes.py` builds only from commits up to `2f2d3b3`, since the head's words changed after
 it.

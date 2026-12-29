@@ -166,6 +166,38 @@ class RefusedCopy(Case):
         self.refused("Read", file_path=str(self.copy / RULE))
 
 
+class PluginForm(Case):
+    """A copy inside the plugin (B-2 A). The gate is as it was: it refuses the plugin's folder and what the verdict names."""
+
+    def refuse_everything_in(self, copy, reason):
+        rule = str(copy / RULE)
+        for said in (self.gate("Skill", skill=BUILD), self.typed(BUILD), self.gate("Read", file_path=rule)):
+            self.assertIn(reason, said or "")
+        self.refused("Edit", file_path=rule, old_string="a", new_string="b")
+        self.refused("Grep", pattern="stage", path=str(copy))
+        self.refused("Glob", pattern=f"{copy}/**/*.md")
+        self.refused("Bash", command=f"cat {rule}")
+        self.refused("Bash", command=f"cat {RULE}", cwd=copy)
+        self.refused("Read", file_path=str(self.data / "cache" / "x.md"))
+        self.allowed("Read", file_path=str(self.project / "tool.py"))
+
+    def test_an_edited_copy_in_the_plugin_is_refused(self):
+        own = self.carry_copy()
+        self.start()
+        self.allowed("Skill", skill=BUILD)
+        self.allowed("Read", file_path=str(own / RULE))
+        self.add_line(own)
+        self.start("resume")
+        self.refuse_everything_in(own, f"mismatched, {RULE} was edited")
+
+    def test_a_copy_from_another_release_is_refused(self):
+        own = self.carry_copy()
+        release(self.root, "v2.0.0", layers=tuple(test_start.VERSIONS))
+        write_settings(self.root, tag="v2.0.0")
+        self.start()
+        self.refuse_everything_in(own, "the plugin holds another release than the tag v2.0.0")
+
+
 class Verdicts(Case):
     def test_a_good_verdict_refuses_nothing(self):
         """ST10, reading 10: with a good verdict the gate decides nothing. "Not checked" is one too (check 8, 4)."""

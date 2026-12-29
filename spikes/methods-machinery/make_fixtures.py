@@ -6,11 +6,12 @@
 OUT then holds:
 
     base/           the real package, at the tags methods-spike-v0.1.0 and methods-spike-v0.2.0
-    organization/   the organization's layer and its assembled copy, at the tags v1.0.0 to v3.1.0
-    installed/      the plugin at each of the base's versions, for claude --plugin-dir
+    organization/   the organization's layer and its assembled copy, at the tags v1.0.0 to v4.1.0. The last two also hold a
+                    team's plugin, which has the copy in it
+    installed/      the plugin at each of the base's versions, and the team's at each of its own, for claude --plugin-dir
     runs/01/ ...    a folder for each run of a session, with these:
         service/              the code repository. Its .methods.json names one of the organization's tags
-        specifications/       the PRD repository, a clone of the next. Four runs have neither
+        specifications/       the PRD repository, a clone of the next. Five runs have neither
         specifications.git/   its origin
 
 Which run a number is stands only in what the script prints, because a session sees the name of its own folder.
@@ -45,7 +46,10 @@ RELEASES = {  # the organization's tags, in order: each one's base, and the valu
     "v2.0.0": ("0.2.0", {}),
     "v3.0.0": (UNRELEASED, {}),
     "v3.1.0": (UNRELEASED, {"missing-base": "continue"}),
+    "v4.0.0": ("0.1.0", {}),
+    "v4.1.0": ("0.1.0", {"gap-label": "product-question"}),
 }
+WITH_PLUGIN = ("v4.0.0", "v4.1.0")  # the tags that also hold a team's plugin, whose version is the tag's
 GOOD = "good"  # the PRD repository with no fault. The others are named as their folders in CASES
 RUNS = (  # each run's name for the person, the organization's tag that it names, and its PRD repository, if it has one
     ("good intake 1", "v1.0.0", GOOD),
@@ -65,6 +69,7 @@ RUNS = (  # each run's name for the person, the organization's tag that it names
     ("newer plugin", "v1.0.0", GOOD),
     ("relaxed", "v3.1.0", GOOD),
     ("base not fetched", "v3.0.0", GOOD),
+    ("plugin form", "v4.0.0", None),
 )
 HISTORY = (  # the PRD repository's commits but the last: message, tag, and what is new in it
     ("Approve the time log", "approved/time-log/1.0", ("README.md", "product/time-log")),
@@ -76,6 +81,7 @@ MARKED = "- Fixture marker: only version 0.2.0 of the test base has this line.\n
 
 WHO, MAIL, DATE = "Example", "person@localhost", "2026-01-01T00:00:00+00:00"
 NOT_THE_PACKAGE = shutil.ignore_patterns("__pycache__", ".DS_Store")
+NOT_THE_TEAMS = ("adapters", "skills/build-method/rules", "skills/build-method/scripts")  # what a team's plugin leaves out
 
 
 class Failed(Exception):
@@ -146,10 +152,22 @@ def set_value(layer, name, value):
         replace_once(layer, '"values": {\n', f'"values": {{\n    {line},\n')
 
 
-def make_plugin(version, into):
-    """The package at this version. Every version after the first has the marked line."""
+def put_package(version, into):
     shutil.copytree(PACKAGE, into, ignore=NOT_THE_PACKAGE)
     replace_once(into / ".claude-plugin" / "plugin.json", f'"version": "{BASES[0]}"', f'"version": "{version}"')
+
+
+def make_team_plugin(version, copy, into):
+    """The package as a team installs it: with the assembled copy in it, and without the rules that the copy is made from."""
+    put_package(version, into)
+    for path in NOT_THE_TEAMS:
+        shutil.rmtree(into / path)
+    shutil.copytree(copy, into / "copy")
+
+
+def make_plugin(version, into):
+    """The package at this version. Every version after the first has the marked line."""
+    put_package(version, into)
     if version != BASES[0]:
         with (into / OVERVIEW).open("a", encoding="utf-8") as file:
             file.write(MARKED)
@@ -164,11 +182,12 @@ def make_base(folder, installed, home):
     return repository
 
 
-def make_organization(folder, plugins, home):
-    """Each release has the layer, with its own version and its base's, and the copy that they give."""
+def make_organization(folder, plugins, installed, home):
+    """Each release has the layer, with its own version and its base's, and the copy that they give. Some have a plugin."""
     repository = Repository(folder, home)
     for tag, (base, values) in RELEASES.items():
-        shutil.rmtree(folder / "methods", ignore_errors=True)
+        for name in ("methods", "plugins"):
+            shutil.rmtree(folder / name, ignore_errors=True)
         shutil.copytree(PLAIN / "organization", folder, dirs_exist_ok=True, ignore=NOT_THE_PACKAGE)
         layer = folder / "methods" / "layers" / "example-org"
         replace_once(layer / "layer.json", '"version": "1.0.0"', f'"version": "{tag[1:]}"')
@@ -179,6 +198,9 @@ def make_organization(folder, plugins, home):
             set_value(layer / "layer.json", name, value)
         run(sys.executable, "-I", PACKAGE / "machinery" / "assemble.py", "--base", plugins[base], "--layer", layer,
             "--out", folder / "methods" / "copy")
+        if tag in WITH_PLUGIN:
+            make_team_plugin(tag[1:], folder / "methods" / "copy", folder / "plugins" / PACKAGE.name)
+            shutil.copytree(folder / "plugins" / PACKAGE.name, installed / tag[1:])
         repository.commit(f"Release {tag}", tag)
     return repository
 
@@ -245,7 +267,7 @@ def make(out):
         for version, folder in plugins.items():
             make_plugin(version, folder)
         repositories = {"base": make_base(whole / "base", whole / "installed", home),
-                        "organization": make_organization(whole / "organization", plugins, home)}
+                        "organization": make_organization(whole / "organization", plugins, whole / "installed", home)}
         services, specifications = make_runs(whole / "runs", beside, home)
         os.rename(whole, out)
     lines = [f"{name} {tag} {commit}" for name, repository in repositories.items() for tag, commit in repository.commits]

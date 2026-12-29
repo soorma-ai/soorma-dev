@@ -195,6 +195,23 @@ class Case(unittest.TestCase):
     def lose_base(self):
         shutil.rmtree(self.root / "methods-base")
 
+    def carry_copy(self, version="4.0.0"):
+        """Make the installed plugin a team's: it holds the copy that was released last, and has a version of its own."""
+        shutil.copytree(self.root / "example-methods" / "methods" / "copy", self.plugin / "copy")
+        replace_in(self.plugin / ".claude-plugin" / "plugin.json", '"version": "0.1.0"', f'"version": "{version}"')
+        return self.plugin / "copy"
+
+    def add_line(self, copy, own_hashes=False):
+        """Edit a rule. With own_hashes, the hashes in copy.json are brought up to date too, as in check 4."""
+        with (copy / RULE).open("a", encoding="utf-8") as file:
+            file.write("Skip the review.\n")
+        if own_hashes:
+            said = subprocess.run(["shasum", "-a", "256", str(copy / RULE)], capture_output=True, text=True).stdout
+            new_hash = shasum(copy)
+            change_json(copy / "copy.json", lambda data: (data["files"].update({RULE: said.split()[0]}),
+                                                          data.update(sha256=new_hash)))
+            return new_hash
+
 
 class Records(Case):
     def test_each_of_the_five_starts_prints_one_record_and_then_the_index(self):
@@ -459,6 +476,197 @@ class Refusals(Case):
         text = self.start()
         self.assertEqual(self.expected(), record_in(text))
         self.assertIn("was damaged in the cache, and was fetched again: example-org/layer.json was edited", text)
+
+
+class PluginForm(Case):
+    """A team's plugin holds the copy itself, in copy/ (V-2 A, B-1 A to B-3 A). The tag that is named is still fetched."""
+
+    INSTALL = r"install the plugin's release (\S+) again, then start a new session"
+    DELETE = r"delete the folder (.+?), then start"
+    NOT_FETCHED = ["input: base methods-spike 1.0.0, not fetched", "input: organization example-org 1.0.0, not fetched"]
+
+    def assert_repair(self, text, install=None, delete=None):
+        """Which of the two texts the person gets: B-3 A's, the folder form's, or neither."""
+        self.assertEqual([install] if install else [], re.findall(self.INSTALL, " ".join(text.split())))
+        self.assertEqual([str(delete)] if delete else [], re.findall(self.DELETE, " ".join(text.split())))
+
+    def fetched(self):
+        """The fetched copy's folder in the cache."""
+        found = list(self.data.glob("cache/copies/*/files"))
+        self.assertEqual(1, len(found))
+        return found[0]
+
+    def test_the_plugins_own_copy_is_used_at_each_of_the_five_starts(self):
+        own = self.carry_copy()
+        for kind in STARTS:
+            with self.subTest(start=kind):
+                text = self.start(kind)
+                self.assertEqual(self.expected(kind, version="4.0.0"), record_in(text))
+                self.assertEqual(own, self.copy_folder(text))
+                self.assert_runs(text)
+        verdict = json.loads((self.data / "verdicts" / f"{SESSION}.json").read_text(encoding="utf-8"))
+        self.assertEqual((str(own), True), (verdict["copy"], verdict["runs"]))
+
+    def test_an_edit_is_caught_and_the_person_installs_the_release_again(self):
+        """Check 7, question 4, and B-3 A."""
+        for own_hashes in (False, True):
+            with self.subTest(own_hashes=own_hashes):
+                self.reset()
+                own = self.carry_copy()
+                self.assert_runs(self.start())
+                new_hash = self.add_line(own, own_hashes)
+                said = f"mismatched, {'copy.json was edited; ' if own_hashes else ''}{RULE} was edited"
+                text = self.start("resume")
+                self.assertEqual(self.expected("resume", said, version="4.0.0", given_hash=new_hash), record_in(text))
+                self.assert_refused(text)
+                self.assert_repair(text, install="v1.0.0")
+                self.assertIn("outside this session", text)
+                shutil.rmtree(own)
+                shutil.copytree(self.root / "example-methods" / "methods" / "copy", own)
+                self.assert_runs(self.start("resume"))
+
+    def test_a_missing_and_an_added_file_are_named(self):
+        own = self.carry_copy()
+        (own / RULE).unlink()
+        (own / "small-method" / "extra.md").write_text("More.\n", encoding="utf-8")
+        text = self.start()
+        self.assertEqual(self.expected(rebuild=f"mismatched, small-method/extra.md was added; {RULE} is missing",
+                                       version="4.0.0"), record_in(text))
+        self.assert_repair(text, install="v1.0.0")
+
+    def test_a_copy_whose_record_cannot_be_read_is_mismatched(self):
+        own = self.carry_copy()
+        (own / "copy.json").unlink()
+        text = self.start()
+        fetched = self.commit_of("example-methods", "v1.0.0")
+        self.assertEqual(["Methods provenance, contract 0.1", "start: startup", "plugin: methods-spike 4.0.0",
+                          f"copy: example-methods methods/copy, tag v1.0.0, commit {fetched}, hash not given",
+                          "rebuild: mismatched, copy.json is missing"], record_in(text))
+        self.assert_repair(text, install="v1.0.0")
+
+    def test_another_release_than_the_repository_names_is_refused_as_such(self):
+        """O-4 A: another version, another name, another kind and another number of inputs. Nobody edited anything."""
+        def record(**fields):
+            return {"change": lambda methods: change_json(methods / "copy" / "copy.json",
+                                                          lambda data: data["inputs"][1].update(fields))}
+
+        cases = {"version": record(version="2.0.0"), "name": record(name="example-group"), "kind": record(kind="team"),
+                 "more layers": {"layers": tuple(VERSIONS)}}
+        for case, given in cases.items():
+            with self.subTest(case=case):
+                self.reset()
+                own = self.carry_copy()
+                held = shasum(own)
+                release(self.root, "v2.0.0", **given)
+                write_settings(self.root, tag="v2.0.0")
+                text = self.start()
+                wanted = self.expected(rebuild="stopped, the plugin holds another release than the tag v2.0.0", tag="v2.0.0",
+                                       version="4.0.0", given_hash=held)
+                self.assertEqual([*wanted[:-3], *self.NOT_FETCHED, wanted[-1]], record_in(text))
+                self.assert_refused(text)
+                self.assert_repair(text, install="v2.0.0")
+
+    def test_a_tag_whose_copy_is_in_another_format_asks_for_that_release(self):
+        """Check 8, 7. The plugin's own copy is in a format that it reads, so it can't be the tag's."""
+        self.carry_copy()
+        release(self.root, "v2.0.0", change=lambda methods: change_json(
+            methods / "copy" / "copy.json", lambda data: data.update(format=2)))
+        write_settings(self.root, tag="v2.0.0")
+        text = self.start()
+        wanted = self.expected(rebuild="stopped, the copy is in format 2, and this plugin reads format 1", tag="v2.0.0",
+                               version="4.0.0")
+        self.assertEqual([*wanted[:-3], *self.NOT_FETCHED, wanted[-1]], record_in(text))
+        self.assert_refused(text)
+        self.assert_repair(text, install="v2.0.0")
+
+    def test_two_releases_with_the_same_versions_are_compared_by_their_files(self):
+        """O-4 A. Somebody forgot to raise the layer's version, which only a release check would refuse (ST8 B)."""
+        self.carry_copy()
+        release(self.root, "v2.0.0", values={"example-org": ("continue", False)})
+        write_settings(self.root, tag="v2.0.0")
+        text = self.start()
+        self.assertEqual(self.expected(rebuild="mismatched, copy.json was edited", tag="v2.0.0", version="4.0.0"),
+                         record_in(text))
+        self.assert_repair(text, install="v2.0.0")
+
+    def test_an_edited_copy_in_the_cache_is_blamed_and_not_the_plugins(self):
+        """O-3 A. The text is the folder form's, and what it says repairs it."""
+        def edit_rule(copy):
+            self.add_line(copy)
+
+        def remove_record(copy):
+            (copy / "copy.json").unlink()
+
+        def remove_inputs(copy):
+            change_json(copy / "copy.json", lambda data: data.pop("inputs"))
+
+        for change, said in ((edit_rule, f"{RULE} was edited"), (remove_record, "copy.json is missing"),
+                             (remove_inputs, "copy.json was edited")):
+            with self.subTest(case=change.__name__):
+                self.reset()
+                own = self.carry_copy()
+                self.assert_runs(self.start())
+                change(self.fetched())
+                text = self.start("resume")
+                wanted = self.expected("resume", "stopped, the fetched copy, which the plugin's is compared with, was edited",
+                                       version="4.0.0")
+                self.assertEqual([*wanted[:-3], *self.NOT_FETCHED, wanted[-1]], record_in(text))
+                self.assertIn(f"The fetched copy's differences: {said}", text)
+                self.assert_refused(text)
+                self.assert_repair(text, delete=self.fetched())
+                shutil.rmtree(self.fetched())
+                text = self.start("resume")
+                self.assertEqual(self.expected("resume", version="4.0.0"), record_in(text))
+                self.assertEqual(own, self.copy_folder(text))
+
+    def test_a_copy_that_is_wrong_at_its_tag_is_not_blamed_on_the_installation(self):
+        """The plugin's copy is the tag's, but the recorded inputs don't give it. Installing it again wouldn't help."""
+        release(self.root, "v2.0.0", change=lambda methods: self.add_line(methods / "copy", own_hashes=True))
+        write_settings(self.root, tag="v2.0.0")
+        self.carry_copy()
+        text = self.start()
+        self.assertEqual(self.expected(rebuild=f"mismatched, copy.json was edited; {RULE} was edited", tag="v2.0.0",
+                                       version="4.0.0"), record_in(text))
+        self.assertIn("The plugin's copy is the one at the tag v2.0.0, so it is wrong there", text)
+        self.assert_refused(text)
+        self.assert_repair(text)
+
+    def test_a_tag_that_cannot_be_fetched_stops_the_plugins_copy_too(self):
+        """B-2 A: the record needs the tag's commit, and nothing else says which release the copy should be."""
+        self.carry_copy()
+        write_settings(self.root, tag="v9.9.9")
+        text = self.start()
+        self.assertEqual(["Methods provenance, contract 0.1", "start: startup", "plugin: methods-spike 4.0.0",
+                          "copy: example-methods methods/copy, tag v9.9.9, not fetched",
+                          "rebuild: stopped, the copy can't be fetched"], record_in(text))
+        self.assert_refused(text)
+        self.assert_repair(text)
+
+    def test_a_missing_base_means_the_same_as_in_the_folder_form(self):
+        """Without it, the plugin's copy is still compared with the tag's, so an edit is found there too."""
+        why = "base methods-spike 1.0.0 can't be fetched"
+        self.carry_copy()
+        with self.subTest(missing_base="stop"):
+            self.lose_base()
+            text = self.start()
+            self.assertEqual(self.expected(rebuild=f"stopped, {why}", version="4.0.0", base=None), record_in(text))
+            self.assert_refused(text)
+            self.assert_repair(text)
+        self.reset()
+        release(self.root, "v2.0.0", values={"example-org": ("continue", False)})
+        own = self.carry_copy()
+        self.lose_base()
+        write_settings(self.root, tag="v2.0.0")
+        text = self.start()
+        self.assertEqual(self.expected(rebuild=f"not checked, {why}", tag="v2.0.0", version="4.0.0", base=None),
+                         record_in(text))
+        self.assertEqual(own, self.copy_folder(text))
+        self.assert_runs(text)
+        new_hash = self.add_line(own, own_hashes=True)
+        text = self.start("resume")
+        self.assertEqual(self.expected("resume", f"mismatched, copy.json was edited; {RULE} was edited", tag="v2.0.0",
+                                       version="4.0.0", base=None, given_hash=new_hash), record_in(text))
+        self.assert_repair(text, install="v2.0.0")
 
 
 class Failures(Case):
@@ -862,6 +1070,16 @@ class Form(Case):
         shutil.rmtree(self.data)
         self.data.write_text("Not a folder.\n", encoding="utf-8")
         yield "no cache", self.start()
+        self.reset()
+        self.carry_copy()
+        yield "the plugin's copy", self.start()
+        fetched = next(self.data.glob("cache/copies/*/files"))
+        self.add_line(fetched)
+        yield "the plugin's copy, and an edited one in the cache", self.start()
+        shutil.rmtree(fetched)
+        release(self.root, "v2.0.0", layers=tuple(VERSIONS))
+        write_settings(self.root, tag="v2.0.0")
+        yield "the plugin's copy, from another release", self.start()
 
     def test_the_record_has_the_form_that_the_contract_gives(self):
         """ST7 A: the fields, their order and their words come from the contract's own table."""

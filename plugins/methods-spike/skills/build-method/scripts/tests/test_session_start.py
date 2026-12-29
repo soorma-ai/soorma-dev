@@ -141,8 +141,9 @@ class Output(unittest.TestCase):
     def test_the_real_rules_match_and_the_index_sends_the_session_to_the_copy(self):
         out = run_hook().stdout
         self.assertRegex(out, r"(?m)^rebuild: matched$")
-        self.assertIn("Read rule files only from the copy named above", out)
-        self.assertNotIn("only from the plugin folder", out)
+        self.assertIn("Read rule files only from the copy named above, never from anywhere else, the plugin's other folders "
+                      "included.", " ".join(out.split()))
+        self.assertNotIn("from the plugin folder", out)
 
     def test_every_file_the_head_names_is_in_the_copy_that_the_index_names(self):
         copy = re.search(r"(?m)^- copy: (.+)$", run_hook().stdout)

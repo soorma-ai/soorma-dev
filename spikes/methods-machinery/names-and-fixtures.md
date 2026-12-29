@@ -73,14 +73,15 @@ release that needs `continue` (Q-2 A). The deltas' texts and the values are in s
 | In `OUT` | Holds |
 |---|---|
 | `base/` | The real package, at the tags `methods-spike-v0.1.0` and `methods-spike-v0.2.0`. The second adds one marked line to a rule file that is read at workflow start |
-| `organization/` | The layer and its assembled copy, at the tags below |
+| `organization/` | The layer and its assembled copy, at the tags below. Two tags also hold a team's plugin, in `plugins/methods-spike/` (O-2 A) |
 | `installed/0.1.0/` and `installed/0.2.0/` | The plugin at each version, for `--plugin-dir` |
-| `runs/01/` to `runs/17/` | A folder for each run of slice 3 (G-1 A, L-1 A and L-2 A) |
+| `installed/4.0.0/` and `installed/4.1.0/` | The team's plugin at each of its versions, for the same |
+| `runs/01/` to `runs/18/` | A folder for each run of slice 3 (G-1 A, L-1 A and L-2 A) |
 
 | In a run's folder | Holds |
 |---|---|
 | `service/` | The code repository: a README and `.methods.json`, which names one of the organization's tags |
-| `specifications/` | The PRD repository, good or with one fault. Four runs have none |
+| `specifications/` | The PRD repository, good or with one fault. Five runs have none |
 | `specifications.git/` | The bare repository that `specifications/` is a clone of |
 
 | Organization's tag | Its base | `missing-base` | For |
@@ -90,6 +91,12 @@ release that needs `continue` (Q-2 A). The deltas' texts and the values are in s
 | `v2.0.0` | 0.2.0 | `stop` | With plugin 0.1.0 installed, check 8, case 2. Only the hook is tested with it, so no run names it |
 | `v3.0.0` | 0.3.0, which has no tag | `stop` | Check 8, case 3 |
 | `v3.1.0` | 0.3.0, which has no tag | `continue` | Check 8, case 4 |
+| `v4.0.0` | 0.1.0 | `stop` | Check 7, the plugin form (B-4 A). This tag also holds the team's plugin |
+| `v4.1.0` | 0.1.0 | `stop` | Check 7: the team's plugin once more, with another `gap-label`. Only the hook is tested with it, so no run names it |
+
+**The team's plugin** is the package under its own name, at the tag's version (B-1 A), with the assembled copy in `copy/`. It
+leaves out what the copy is made from, `skills/build-method/rules/` and `adapters/`, and the tests (O-5 A). The script adds
+this wrapper, not the assembler.
 
 A base version that was never released can't be in anybody's cache. So cases 3 and 4 don't depend on what earlier runs
 left there. The script's table of runs gives each run's `service/` its tag. The script prints which run each number is, and
@@ -134,7 +141,7 @@ is loud, not silent: the methods are refused.
 | More anchors, for the MVP | An anchor changes no copy, so it can be added at any time |
 | A `soorma:` part inside a `base:` section (RV15-Q3) | Still refused, because none of the three sections needs it. The split will (D8u) |
 | The final names (D8g) | One default each in `base.json` |
-| The copy as a plugin (check 7) | The script has the assembled copy in a folder, and can add the wrapper |
+| The copy as a plugin (check 7) | The script has the assembled copy in a folder, and can add the wrapper. Since slice 3 it does (B-4 A) |
 | The fixtures' move into the MVP (D8m) | One setting in the script says where the plain files are |
 
 ## 4. What is decided
@@ -253,7 +260,7 @@ Details filled in while building group 3:
 - **Smaller readings** (W-5 A): every commit is by `Example <person@localhost>`, with one fixed date. Each repository has one
   branch, `main`, with one commit for each release. `--tag` takes only the four tags. `installed/` holds the whole plugin as
   it is at each base tag. `service/` names its source as `../organization`. *Replaced in slice 3 by G-1 A: `--tag` is gone,
-  there is a `service/` for each run, and it names its source as `../../../organization`.*
+  there is a `service/` for each run, and it names its source as `../../../organization`. By B-4 A, `installed/` also holds the team's plugin at its two tags.*
 
 Details filled in while building group 4:
 - **An `OUT` that exists is refused even if it is empty**, and so is one whose parent folder doesn't exist.

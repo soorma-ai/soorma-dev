@@ -9,14 +9,14 @@ and one run of check 7, all in [the plan](plan.md), section 5.
 **Status**: planned, in block S3a ([the record](../methods-loading/record.md)). Of round 1, the first part is
 built: the contract, its templates and its values (block S3c). So is the second: the rules point at the contract (block
 S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
-Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), and
-the second (block S3l). Its third part and rounds 3 and 4 aren't. The open points of section 5, V-1 to
+Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), the
+second (block S3l) and the third (block S3n), so **round 2 is built**. Rounds 3 and 4 aren't. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
-K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part, and
-G-1 to G-4 and L-1 to L-4, for its second.
+K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part,
+G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for its third.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -155,7 +155,7 @@ These are the plan's 18 runs that are left, with its caps: at most $170 of the $
 | Resumed | 1 | `v1.0.0` | 0.1.0 | $10 | Check 4 |
 | Edited copy | 1 | `v1.0.0`, edited in the cache | 0.1.0 | $5 | Check 4 |
 | Reads on GitHub | 1 | `v1.0.0` | 0.1.0 | $10 | Check 5 |
-| The plugin form (V-2) | 1 | The plugin form's tag | Its own | $10 | Check 7 |
+| The plugin form (V-2) | 1 | `v4.0.0` | The team's, 4.0.0 | $10 | Check 7 |
 | Newer plugin | 1 | `v1.0.0` | 0.2.0 | $10 | Check 8, case 1 |
 | Relaxed | 1 | `v3.1.0` | 0.1.0 | $10 | Check 8, case 4 |
 | Base not fetched | 1 | `v3.0.0` | 0.1.0 | $5 | Check 8, case 3 |
@@ -213,7 +213,13 @@ edited copy stays refused.
 - **Fixes** for what the runs find, and the runs that a fix needs again (V-12).
 - **Any capability that check 6 turns out to need.** A new entry is a finding, and check 5's criteria 1 to 3 run again.
 
-**Slice 5**: check 7's comparison, questions 6 and 7, and the human's decision on the copy's form.
+**Slice 5**: check 7's comparison, questions 6 and 7, and the human's decision on the copy's form. One cost to weigh
+there: with B-2 A, the plugin form still needs the organization's repository at the start, as the folder form does. The
+start fetches the tag from it, to compare the plugin's copy and to know the tag's commit. Another cost: with O-2 A, a
+release holds the copy twice, in `methods/copy` and in the plugin.
+
+**When plugins are distributed for real**: a team plugin has the base plugin's name (B-1 A). The two would clash as soon
+as a person can install both. In the spike a session loads only one of them, so nothing clashes.
 
 **The split** (D8u): the fallback for a single PRD that is approved but has no tag (X-2 B). FC-1's second core rule says
 that a build reads an approved PRD "at a tag, never a branch head". The contract keeps today's fallback, which reads such
@@ -235,6 +241,7 @@ commit", and the adapters call it "a change request's state and merge commit". U
 | Soorma's own kinds of PRD, at the split (D8u) | They stay in anchored parts, on a written list |
 | The review plugin (RV-1) | It can cite the contract in the copy, as the build method does |
 | The fixtures' move into the MVP (D8m) | Still one setting in `make_fixtures.py` |
+| A name of its own for a team plugin (B-1 A) | The name is fixed in two files of the package, `gate.py` and `session_start.py`. The check reads it from `plugin.json`, and compares it with the base that the copy records |
 
 ## 4. Changes to earlier work, to be named as foreseen
 
@@ -252,7 +259,11 @@ A change to approved code or tests is a stop unless a block names it. This slice
 | The organization's `layer.json`, `make_fixtures.py` and `test_make_fixtures.py` | The contract's values, the PRD repositories, one more release and a folder for each run | 2 |
 | `test_package_base.py` | The organization's values, in the tests that read its layer (K-2 A) | 2, second part |
 | `contract/contract.md`, *Tag*, and `prd-intake.md`, Step 2.2, with a new test in `test_contract.py` | A brief's tag that doesn't fit the pattern stops the reader (H-3 A) | 2, second part |
-| `session_start.py`, `provenance.py` and their tests | Only with V-2 A: a copy inside the plugin itself | 2 |
+| `session_start.py`, `provenance.py` and their tests | Only with V-2 A: a copy inside the plugin itself | 2, third part |
+| `test_gate.py`, but not `gate.py` | The gate refuses a copy inside the plugin when there is no good verdict | 2, third part |
+| `make_fixtures.py` and `test_make_fixtures.py` | Two releases of a team plugin, and run 18 (B-4 A) | 2, third part |
+| The build method's `SKILL.md`, in one sentence, and `test_package.py` | The head doesn't say where the copy is (O-1 A) | 2, third part |
+| [names-and-fixtures.md](names-and-fixtures.md), [session-start.md](session-start.md) and the package's `README.md` | Only where the third part makes them wrong | 2, third part |
 | Part 1's time report, its three faulty copies, `check_tool.py` and the two test files of part 1 | The fixes F-1 and F-2 | 2, before the second part |
 | [names-and-fixtures.md](names-and-fixtures.md) and the package's `README.md` | What the script makes, and what stops intake (L-3 A) | 2, second part |
 | [The plan](plan.md) | A link to this file. With V-4 A, section 4 no longer says that the fixture repositories have no remote. After the runs, its status | 1, 2 and 4 |
@@ -480,6 +491,36 @@ The readings in L-4:
 3. **The plugin form's run comes with the third part**, as one more row in the script's table.
 4. **Commit messages are the same in every run**, so none gives a fault away.
 5. **The bare repository is `specifications.git`**. The clone names it as `../specifications.git`, so it holds no local path.
+
+### Decided for round 2's third part
+
+B-1 to B-4 were left open by the report on the second part. Block S3m decided them. O-1 to O-5 came up while planning
+the third part. Block S3n decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| B-1 | What are the team plugin's name and version? | **A**: the name stays `methods-spike`, with its own version. The gate and the index have the name fixed, and a copy made for a plugin with another name is refused. The clash that this brings later is in section 3 |
+| B-2 | How does the start find the copy, and what does it compare? | **A**: the copy is in a fixed folder in the plugin. The start uses it, still fetches the tag that `.methods.json` names, and refuses if the two copies differ |
+| B-3 | What should the person do when the plugin's copy was edited? | **A**: the plugin form has its own text: install the plugin's release again |
+| B-4 | What do the fixtures hold? | **A**: `make_fixtures.py` builds two releases of the team plugin, each with its own tag. Run 18 has no PRD repository |
+| O-1 | The build method's head says that the copy is outside the plugin, which the plugin form makes wrong. May that sentence change? | **A**: yes. The rules are "in the assembled copy, whose folder the methods index names", which is true in both forms |
+| O-2 | Where is the team plugin in the organization's repository? | **A**: in `plugins/methods-spike/`, whole, with the copy in `copy/`. `methods/copy` and `methods/layers` stay as they are, and `.methods.json` still names `methods/copy`. The same tag then works in the folder form too |
+| O-3 | What if the fetched copy was edited in the cache, and the plugin's is good? | **A**: the start first compares the fetched copy with its own hashes. If it was edited, the start stops and says so, with the folder form's text: delete that folder. An edit that also updates the hashes isn't found, which the threat model allows |
+| O-4 | What does the record say if the plugin holds another release than the repository names? | **A**: if the kinds, names or versions of the inputs differ, `stopped, the plugin holds another release than the tag`, with the tag's name and the inputs as `not fetched`. Otherwise `mismatched`, with the files |
+| O-5 | Are the smaller readings below right? | **A**: all of them |
+
+The readings in O-5:
+1. **The fixed folder is `copy/`**, at the plugin's top level. A plugin without it works as before.
+2. **The team plugin leaves out the base's own rules, the adapters and the tests.** V-2 A lists only the heads, the hooks,
+   the machinery and the copy. `contract/` and `base.json` stay, because the start reads them.
+3. **The releases are `v4.0.0` and `v4.1.0`**, both on base 0.1.0. The plugin's version is the tag's. `v4.1.0` also has
+   another `gap-label`, `product-question`: a copy's hash leaves out `copy.json`, where the versions are, so two releases
+   that differ only in their versions would have the same hash.
+4. **The record's form stays**, and doesn't say which form the copy has. The index's `- copy:` line shows the folder.
+5. **The index says "never from anywhere else, the plugin's other folders included"**, in place of "never from the plugin
+   folder".
+6. **The script adds the wrapper, not the assembler.** It makes no marketplace file. Check 7's question 6 counts the steps
+   of an install in slice 5.
 
 The review's fixes to the first part:
 

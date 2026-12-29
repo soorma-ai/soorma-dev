@@ -53,7 +53,8 @@ OFFER = """
 Once a method is running:
 - Never load the other method's skill, and never read a file in its folders, even when the work
   touches the other method's subject.
-- Read rule files only from the copy named above, never from the plugin folder or anywhere else.
+- Read rule files only from the copy named above, never from anywhere else, the plugin's other folders
+  included.
 """
 
 AFTER_COMPACTION = """
@@ -91,6 +92,13 @@ The copy differs from what its recorded inputs give. The user can repair it, out
 delete the folder {copy}, then start a new session, which fetches the copy again.
 Here, every command that names the folder is refused. If the copy is refused again after that, it is
 wrong at its tag, and that is for the people who release it."""
+
+# For a team's plugin, which holds the copy itself.
+NOT_THE_TAGS = """\
+The plugin's own copy isn't the one at the tag {tag}, which this repository names. The user can repair
+it, outside this session: install the plugin's release {tag} again, then start a new session.
+Here, every command that names the plugin's folder is refused. If the copy is refused again after that,
+it is wrong at its tag, and that is for the people who release it."""
 
 
 class Refusal(Exception):
@@ -186,8 +194,10 @@ def answer(source, index_id, check, refusal, previous):
 
 def why_refused(check):
     said = [f"The copy is refused: {check.verdict.verdict}. The record above says why.", *provenance.shorten(check.said)]
-    if check.verdict.verdict == provenance.MISMATCHED:
-        said.append(EDITED.format(copy=check.copy))
+    if check.repair == provenance.FETCH_AGAIN:
+        said.append(EDITED.format(copy=check.fetched))
+    elif check.repair == provenance.INSTALL_AGAIN:
+        said.append(NOT_THE_TAGS.format(tag=check.settings.tag))
     return "\n\n".join(said)
 
 

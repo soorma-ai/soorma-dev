@@ -12,7 +12,7 @@ This session runs the build method. This page is its head: it says what to load 
 rules themselves are in the files it links to, and a rule you haven't read in this session
 doesn't apply itself.
 
-**Where the rules are**: in the assembled copy, a folder outside this plugin. The methods index that
+**Where the rules are**: in the assembled copy, whose folder the methods index names. The methods index that
 this session received at its start names it, on its `- copy:` line. `COPY` below stands for that
 folder. Paths inside the rule files, such as `common/process-overview.md`, are relative to
 `COPY/build-method/rules/`. Never use the rules in this skill's own folder, or any found elsewhere.

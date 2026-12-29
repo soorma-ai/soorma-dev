@@ -91,6 +91,12 @@ class Head(unittest.TestCase):
         self.assertNotIn("${CLAUDE_SKILL_DIR}", head)
         self.assertEqual([], re.findall(r"(?<!COPY/build-method/)\brules/\S*", head))
 
+    def test_the_head_does_not_say_where_the_copy_is(self):
+        """O-1 A. It can be outside the plugin or inside it, and the index names it."""
+        head = " ".join(read(HEAD).split())
+        self.assertIn("in the assembled copy, whose folder the methods index names.", head)
+        self.assertNotRegex(head, "(?i)(outside|inside|in|within|beside) (this|the) plugin(?!'s README)")
+
     def test_the_head_states_none_of_the_names_that_an_organization_sets(self):
         """T-1 A. They are in the index. The third party's repository only looks like one of them."""
         self.assertEqual(["awslabs/aidlc-workflows"], re.findall(r"(?i)[\w/.-]*ai[ _-]?dlc[\w/.-]*", read(HEAD)))
