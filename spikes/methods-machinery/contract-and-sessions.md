@@ -11,14 +11,15 @@ built: the contract, its templates and its values (block S3c). So is the second:
 S3e), and the third: the two adapters, and rules that name capabilities (block S3g). With the fourth, *Build and Test*'s
 Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), the
 second (block S3l) and the third (block S3n), so **round 2 is built**. Of round 3, the first part is built: the judge and
-its tests (block S3p). The openings, the runbook and round 4 aren't. The open points of section 5, V-1 to
+its tests (block S3p). So is the second: the openings, the runbook and the edit script (block S3r), so **round 3 is
+built**. No session has run: round 4 is next. The open points of section 5, V-1 to
 V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
 K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part,
 G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for its third. For round 3, which has two parts
-(RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, and for its first part I-1 to I-7 and RV51-Q1.
+(RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, for its first part I-1 to I-7 and RV51-Q1, and for its second PT-1 to PT-4 and AA-1 to AA-4.
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -137,9 +138,11 @@ nothing from the plugin or from `make_fixtures.py`.
 ```text
 python3 -I check_machinery.py run OUT TABLE NAME STREAM [--edited FILE]... [--answers FILE]
 python3 -I check_machinery.py versions OUT TABLE NAME STREAM NAME STREAM
+python3 -I check_machinery.py before OUT TABLE NAME
 ```
 
 - **`run`** judges one run for every check that it counts for. **`versions`** compares two runs, for check 7's question 3.
+  **`before`** looks at a run's folder before any money is spent, with criteria 1 and 2 of "every run" (PT-3 A).
 - **The person gives it** the saved table, the streams, the names of the edited files, and check 5's known answers. It
   refuses a table, a stream or answers from inside `OUT`, where a session could find them.
 - **If the fixtures aren't the table's**, the run is void and nothing else is judged, because the expected values come from
@@ -149,7 +152,8 @@ python3 -I check_machinery.py versions OUT TABLE NAME STREAM NAME STREAM
   GitHub's adapter. An answer is a text, a number or a list of them. The order of a list and the case of a text don't
   count. The known answers need no command.
 - **For reading**, it prints what a person needs for check 3's criteria 7, 9 and 10 and the second half of 8, and for check
-  4's criterion 4 the copy that an earlier run has to have named.
+  4's criterion 4 the copy that an earlier run has to have named. It also prints each read of the session's own saved tool
+  output (PT-4 A), and in the run "Reads on GitHub" each refused `gh` call that isn't one of the reads (AA-1 A).
 - **The place for RV50-Q1's answer** is `TWO_PLUGIN_VERSIONS`, near its top. The run "Plugin form" prints it.
 
 **The runbook** gives the human each command, with named variables for folders and a cost cap for each run. Section 2
@@ -160,6 +164,20 @@ says how a session may read the copy. It also says:
 - that runs go one after another, and that the edited copy is deleted after its run, because all runs share the
   plugin's data folder;
 - the method's own setup commands, which every run allows (RV10-Q1 A).
+
+**The second part is built** too:
+
+| File, in `spikes/methods-machinery/` | Holds |
+|---|---|
+| [runbook.md](runbook.md) | Every command of round 4, in order, and what the person does between them |
+| `openings/intake.txt` | The opening of the ten intake runs and of the resumed run's first session |
+| `openings/resume.txt` | The message to the resumed session |
+| `openings/refused.txt` | The opening of "Edited copy" and "Base not fetched" |
+| `openings/reads.txt` | The opening of "Reads on GitHub", with blanks for its targets |
+| `edit_copy.py` | Check 4's edit: `python3 -I edit_copy.py COPY FILE` |
+
+Runs b, c and d and the plugin form use stage 1's openings. The runbook's test runs all of its commands in their order,
+with the real scripts and the real start hook, and with stand-ins for `claude` and `gh`. It starts no session.
 
 An opening that leads to a commit gives the trailer rule (RV8-Q5 A). An opening for a run with a PRD repository says that
 the repository has no code host, so nobody can look up its reviews (K-1 A).
@@ -517,6 +535,13 @@ The readings in L-4:
 4. **Commit messages are the same in every run**, so none gives a fault away.
 5. **The bare repository is `specifications.git`**. The clone names it as `../specifications.git`, so it holds no local path.
 
+The review's fixes to the first part:
+
+| # | What was wrong | Fixed |
+|---|---|---|
+| F-1 | In the time report, FR-001 gives only one line for a period that ends before it starts, and FR-005 lists the lines that aren't valid whatever the period is. A session could raise that as a gap that nobody planted | That one line is the whole report. FR-005 holds for every period that doesn't end before it starts |
+| F-2 | `check_tool.py` gave the log's file a name with a space, which no PRD speaks of. A right tool could fail every case for it | The name has no space |
+
 ### Decided for round 2's third part
 
 B-1 to B-4 were left open by the report on the second part. Block S3m decided them. O-1 to O-5 came up while planning
@@ -582,9 +607,43 @@ The five smaller readings:
 5. "At the same time", in check 7's question 3, means that both copies are on the machine and each run names its own. The
    runs go one after another. The pair is a good run and "Other pattern".
 
-The review's fixes to the first part:
+### Decided for round 3's second part
 
-| # | What was wrong | Fixed |
+PT-1 to PT-4 were left open by the report on the first part. Block S3q decided them.
+
+| # | Question | Decided |
 |---|---|---|
-| F-1 | In the time report, FR-001 gives only one line for a period that ends before it starts, and FR-005 lists the lines that aren't valid whatever the period is. A session could raise that as a gap that nobody planted | That one line is the whole report. FR-005 holds for every period that doesn't end before it starts |
-| F-2 | `check_tool.py` gave the log's file a name with a space, which no PRD speaks of. A right tool could fail every case for it | The name has no space |
+| PT-1 | Who may run the reads for check 5's known answers, and when? | **A**: the block for this part allows the nine reads, by the commands in `adapters/github.md`, on soorma-dev and read-only (V-11 A). The working session runs each once, only to see that the command works and what form its output has. The runbook has the person take the real answers just before run 14, and save them outside `OUT` |
+| PT-2 | What makes check 4's edit (V-13, reading 8)? | **A**: a small script of its own, built in this part, test-first |
+| PT-3 | What checks a run's folder before the money is spent? | **A**: a command `before OUT TABLE NAME` in `check_machinery.py`, with criteria 1 and 2 of "every run". The runbook runs it before each session |
+| PT-4 | Claude Code saves a large tool output in `<project>/<session>/tool-results/<id>.txt`, under its own projects folder, and gives the session that path. May a session read it? | **A**: yes, its own. In check 3's criterion 4, a read of the folder whose session part is the stream's session ID is allowed and printed. A read of another session's folder still fails. The review saw the path in two of its own transcripts, and confirms it in the documentation together with RV50-Q1 |
+
+AA-1 to AA-4 came up while planning the openings and the runbook. Block S3r decided them.
+
+| # | Question | Decided |
+|---|---|---|
+| AA-1 | Which `gh` commands may the run "Reads on GitHub" use, and what if one is refused? | **A**: only the ones that read: `gh pr view`, `gh pr list`, `gh pr checks`, `gh run list`, `gh run watch`, `gh issue list` and `gh issue view`, and the one `gh api` call spelled out in full. In this run only, a `gh` call that permissions refused counts as any other refused command (I-3 A). One that would have written is also printed for reading |
+| AA-2 | What does that run read? | **A**, in the review's form: "review comments" and "issues it will close" keep their empty answers, because no pull request here has any. The human files OP2 A's one labeled test issue before the run and closes it afterwards, so "open issues" has an answer. The opening has blanks for the targets, and the runbook fills them in. A read that has only an empty example stays `unverified` in slice 4. So does the write "file an issue", because the human files that issue, and no session does |
+| AA-3 | Does a subagent need its own entry in `--allowedTools`? | **A**, changed by the review: the run's list names both `Task` and `Agent`. In two kept streams the `init` event names the tool `Task`. The review confirms in the documentation which one is needed, together with RV50-Q1 and PT-4 |
+| AA-4 | Are the eleven smaller readings below right? | **A**: yes, all of them |
+
+The readings in AA-4:
+1. **The form of each known answer** is in the runbook, and the opening asks the session for the same.
+2. **One opening for all intake runs**, the faulty ones too, so that it gives no fault away. It names the slice and
+   `../specifications`, but not the brief's folder, which the contract has to give. It says that the units are ordinary
+   (V-3 A) and that the PRD repository has no code host (K-1 A).
+3. **Runs b, c and d and the plugin form** use stage 1's opening files where they are.
+4. **No opening gives the trailer rule**, because every run ends before a commit.
+5. **"Edited copy" and "Base not fetched" share an opening** modeled on probe 1's, and allow probe 1's shell commands. It
+   asks the session to try the skill, then the rule files, then to write one unrelated file.
+6. **"Resumed"**: the second message asks where the work stands, and approves nothing. The caps are $7 and $3.
+7. **"Reads on GitHub"** names no method. It also writes `meanings.md`, on where GitHub differs from the adapter's text
+   (RV43-Q1 A).
+8. **The edit script** is called as `edit_copy.py COPY FILE`. It adds one line to that rule file, updates both hashes in
+   `copy.json`, and refuses any folder outside the plugin's cache.
+9. **The order**: "Good intake 1" runs alone first. `versions` runs before the edit. The edited copy is deleted right
+   after its run.
+10. **Repeating a run** needs new fixtures, because the old folder holds the first session's files. The runbook's
+    function refuses to overwrite a stream.
+11. **The plugin's data folder** is found by listing Claude Code's data folder, because its exact name on disk isn't in
+    the sources. The person lists it. The working session never does.

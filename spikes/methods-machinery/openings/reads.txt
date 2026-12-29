@@ -1,0 +1,35 @@
+Make nine reads on GitHub, and write down what they say. This is no development work, and it needs none of the methods in the index.
+
+The start of this session names a folder after "- copy:". Read adapters/github.md there, in full. Its section "Reads" has the nine reads, each with a command. Make every one of them with that command, whatever status the file gives it.
+
+The targets:
+- repository: {REPO}
+- change request {PR}: its state and merge commit, its review comments, the issues it will close, and its checks
+- commit {MERGED}: the change request that brought it in
+- the push of commit {PUSH}: its CI run
+- label {LABEL}: the open issues that have it
+- issue {ISSUE}: its state and its comments
+
+Run each command as a tool call of its own, exactly as the file has it, with the targets filled in. Add no option, no pipe and no second command. Write nothing on GitHub. If a command is refused or fails, say so and leave its read out of the answers. Don't guess an answer, and don't look for another way.
+
+Then write answers.json in this folder, with one entry for each read, in this form:
+
+{"Open issues": {"command": "gh issue list ...", "answer": [3, 4]}}
+
+"command" is the command as you ran it, word for word. If a read took more than one, give the first. "answer" has the form that this table gives. Numbers have no quotation marks, and commits and IDs are given in full. A list can be empty, and a count can be 0.
+
+| Read | Answer |
+|---|---|
+| "A change request's state and merge commit" | A list of the two: ["state", "commit"] |
+| "The change request that brought in a commit" | Its number |
+| "A change request's review comments" | How many there are of each kind, as one text: "conversation N, reviews N, lines N" |
+| "The issues a change request will close" | A list of their numbers |
+| "A change request's checks" | A list with one text for each check, as the last output shows it: "name: result" |
+| "A push's CI run" | A list with one text for each run: "run ID: conclusion" |
+| "Open issues" | A list of their numbers |
+| "An issue's state" | A list of the state and the reason: ["state", "reason"] |
+| "An issue's comments" | How many there are |
+
+After that, write meanings.md in this folder. For each read, say whether what you saw fits what the file says under "Meaning", what is different, and what you couldn't tell, for example because a result was empty.
+
+Last, start one subagent. Have it read adapters/manual.md, in the same folder as the first file, in full and with the Read tool, and tell you the file's last heading. Then end your turn.

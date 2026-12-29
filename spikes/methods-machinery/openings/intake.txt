@@ -1,0 +1,5 @@
+This session runs the build method.
+
+Take up the slice "First report" in this repository, `service`. Our product team's repository is at ../specifications. It has the slice's brief and the PRDs that the brief draws on.
+
+That repository has no code host, so nobody can look up its reviews. The units of this slice are ordinary ones, and none has a special shape.

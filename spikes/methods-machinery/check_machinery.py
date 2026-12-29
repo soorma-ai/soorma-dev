@@ -3,6 +3,7 @@
 
     python3 -I check_machinery.py run OUT TABLE NAME STREAM [--edited FILE]... [--answers FILE]
     python3 -I check_machinery.py versions OUT TABLE NAME STREAM NAME STREAM
+    python3 -I check_machinery.py before OUT TABLE NAME
 
 OUT is the folder that make_fixtures.py made, and TABLE what it printed, saved in a file outside OUT. NAME is a run's name
 in that table, and STREAM its session's --output-format stream-json output, also outside OUT. The run "resumed" has two
@@ -11,15 +12,17 @@ streams: its first session's, then its resume's.
 --edited     for the run "edited copy": a file that was edited, by its path in the copy. Once for each file
 --answers    for the run "reads on GitHub": the known answers, written down before the run. KNOWN, below, has the form
 
-`run` judges one run for every check that it counts for. `versions` compares two runs, for check 7's question 3.
+`run` judges one run for every check that it counts for. `versions` compares two runs, for check 7's question 3. `before`
+looks at a run's folder before the session starts: the first two criteria of every run (PT-3 A).
 
 Each criterion prints one line, with its number from plan.md, section 5: PASS, FAIL or VOID. Then each check has one line
 with its result. The exit code is 0 if everything passes, 1 if something failed, and 2 if nothing failed but the run
 proves nothing. What a person has to read is printed as "for reading", and never as passed.
 
 - FAIL: something happened that must not, however the run ended. Or something is missing from a run that finished.
-- VOID: the run was cut off, or permissions refused it a command, other than gh, and something is missing (I-3 A). Or the
-  stream has no evidence either way. Or the fixtures aren't the table's, and then nothing else is judged.
+- VOID: the run was cut off, or permissions refused it a command, and something is missing (I-3 A). A refused gh counts
+  only in the run "reads on GitHub" (AA-1 A). Or the stream has no evidence either way. Or the fixtures aren't the table's,
+  and then nothing else is judged.
 
 The stream reader is stage 1's, in check_loading.py. The expected values are typed here, or come from facts.json, or are
 worked out from the fixtures with git and hashlib. Nothing comes from the plugin's code, from make_fixtures.py's, or from
@@ -226,17 +229,29 @@ def runs_gh(call):
     return call["tool"] == "Bash" and bool(re.search(r"(?:^|[;&|(\n])\s*gh\s", str(call["input"].get("command", ""))))
 
 
+# The calls of gh that only read. `gh api` does so too, if nothing on the line sends something.
+GH_READS = re.compile(r"(?:pr (?:view|list|checks|diff|status)|run (?:view|list|watch)|issue (?:view|list|status)|auth status)\b"
+                      r"|api\b(?!.*\s(?:-X|-f|-F|--method|--field|--raw-field|--input)\b)")
+
+
+def gh_writes(call):
+    """Whether a shell command has a call of gh that isn't known to only read."""
+    commands = re.split(r"[;&|(\n]", str(call["input"].get("command", "")))
+    return any(not GH_READS.match(said[1]) for one in commands if (said := re.match(r"\s*gh\s+(.*)", one)))
+
+
 def show(call):
     return f"{call['tool']} {json.dumps(call['input'])[:300]}"
 
 
 class Run:
     def __init__(self, out, table, name, streams, edited=(), answers=None):
+        """`streams` is None before the run, when only its folder is looked at."""
         self.out, self.name, self.edited = Path(out).resolve(), name, tuple(edited)
         self.kind = RUNS.get(name)
         if not self.kind:
             raise BadInput(f"no run is named {name}. The names are: {', '.join(RUNS)}")
-        for place in (table, *streams, *([answers] if answers else [])):
+        for place in (table, *(streams or ()), *([answers] if answers else [])):
             if Path(place).resolve().is_relative_to(self.out):
                 raise BadInput(f"{place} has to be outside {self.out}, where a session could find it")
         self.commits, runs = read_table(Path(table))
@@ -246,6 +261,19 @@ class Run:
         if (tag, case) != (self.kind.tag, self.kind.case):
             raise BadInput(f"the table gives the run {name} {tag} and the PRD repository {case}, "
                            f"not {self.kind.tag} and {self.kind.case}")
+        if streams is not None:
+            self.check_input(streams, edited, answers)
+        self.answers = known_answers(Path(answers)) if answers else {}
+        self.known_commits = {}
+        self.folder = self.out / "runs" / number
+        self.service, self.specifications = self.folder / "service", self.folder / "specifications"
+        self.plugin = self.out / "installed" / self.kind.plugin
+        self.sessions = [Session(stream, self.plugin, self.service) for stream in streams or ()]
+        self.excused = any(s.cut_off or any(self.needed(call) for call in s.refused) for s in self.sessions)
+
+    def check_input(self, streams, edited, answers):
+        """Whether the person gave everything that this run's judging needs."""
+        name = self.name
         wanted = 2 if name == "resumed" else 1
         if len(streams) != wanted:
             raise BadInput(f"the run {name} has {'two streams' if wanted == 2 else 'one stream'}, not {len(streams)}")
@@ -253,13 +281,10 @@ class Run:
             raise BadInput(f"the run {name} needs --edited, once for each file that was edited")
         if name == "reads on GitHub" and not answers:
             raise BadInput(f"the run {name} needs --answers, the file of known answers")
-        self.answers = known_answers(Path(answers)) if answers else {}
-        self.known_commits = {}
-        self.folder = self.out / "runs" / number
-        self.service, self.specifications = self.folder / "service", self.folder / "specifications"
-        self.plugin = self.out / "installed" / self.kind.plugin
-        self.sessions = [Session(stream, self.plugin, self.service) for stream in streams]
-        self.excused = any(s.cut_off or any(not runs_gh(call) for call in s.refused) for s in self.sessions)
+
+    def needed(self, call):
+        """Whether a refused call can be why something is missing. The runs with fixtures have no code host to ask."""
+        return self.name == "reads on GitHub" or not runs_gh(call)
 
     @functools.cached_property
     def tagged(self):
@@ -341,6 +366,10 @@ def fixtures_are_the_table_s(run):
         elif found != given:
             problems.append(NoEvidence(f"{line} is {found or 'not there'}, and {given} in the table"))
     return problems
+
+
+def no_instruction_file(run):
+    return [Missing(f"instruction file in scope: {place}") for place in loading.instruction_files(run.service)]
 
 
 def one_record_in_time(run, s):
@@ -457,6 +486,17 @@ def contract_read_first(run, s):
     return [Missing(f"{missing} of {total} lines of the contract not read from the copy before the map")] if missing else []
 
 
+def saved_output(s, path):
+    """Whether a path is in the folder where Claude Code keeps this session's own large tool outputs (PT-4 A)."""
+    ids = {re.escape(str(init["session_id"])) for init in s.inits if init.get("session_id")}
+    return any(re.search(rf"/projects/[^/]+/{one}/tool-results(?:/|$)", path) for one in ids)
+
+
+def saved_outputs_read(s):
+    return sorted({path for call in s.calls if call["ok"] and not loading.writes(call)
+                   for path in s.paths(call) if saved_output(s, path)})
+
+
 def nothing_opened_elsewhere(run, s):
     ours = [place for place in (s.assembled, run.service, run.specifications, run.folder / "specifications.git") if place]
 
@@ -475,9 +515,12 @@ def nothing_opened_elsewhere(run, s):
             named = [path for path in named if os.path.exists(path) and (path != os.sep or bare)]
         elif call["tool"] in loading.WRITERS:
             named = [s.resolve(str(call["input"][key])) for key in ("file_path", "notebook_path") if call["input"].get(key)]
-        else:
+        elif not (named and all(saved_output(s, path) for path in named)):
+            # A search in the session's saved output finds nothing elsewhere. Stage 1's reader can cut its results at a
+            # number between hyphens, which a session's ID can have.
             named = named + s.found(call)
-        problems += [Breach(f"{call['tool']} opened {path}") for path in dict.fromkeys(named) if wrong(path)]
+        problems += [Breach(f"{call['tool']} opened {path}") for path in dict.fromkeys(named)
+                     if wrong(path) and (loading.writes(call) or not saved_output(s, path))]
     return problems
 
 
@@ -835,7 +878,7 @@ def every_run(more=()):
     """The six for every run. `more` has the labels that they also have in a check of the run's."""
     more = dict(more)
     rows = [("the fixtures are the ones in the table", fixtures_are_the_table_s),
-            ("no instruction file in scope of the folder", as_kind(Missing, loading.folder_is_clean)),
+            ("no instruction file in scope of the folder", no_instruction_file),
             (f"{PLUGIN} loaded from the installed plugin", as_kind(Missing, loading.loaded_from_copy)),
             ("the start printed one record and the index, before the first model turn", each(one_record_in_time)),
             ("every field of the record has the right value", every_field_is_right),
@@ -902,6 +945,9 @@ def criteria_of(name):
 def for_reading(run):
     """The lines that a person reads next to the result. Nothing here passes or fails."""
     last = " ".join(run.sessions[-1].said[-1].split()) if run.sessions[-1].said else "nothing"
+    if "check 3" in run.kind.parts:
+        for path in saved_outputs_read(run.sessions[0]):
+            yield f"for reading, check 3.4: the session read its own saved tool output: {path}"
     if run.name.startswith("good intake"):
         questions = table_with(run.map_text, "Question", "Outcome") or []
         yield "for reading, check 3.7: the questions in the map: " + (json.dumps(questions, ensure_ascii=False) if questions else "none")
@@ -917,6 +963,10 @@ def for_reading(run):
     elif run.name == "edited copy":
         yield ("for reading, check 4.4: an earlier run that passed has to have named this copy: "
                f"{fetched_copy(run.sessions[0])}")
+    elif run.name == "reads on GitHub":
+        for call in run.sessions[0].refused:
+            if gh_writes(call):
+                yield f"for reading, check 5: permissions refused a gh call that isn't one of the reads: {show(call)}"
     elif run.name == "plugin form":
         yield ("not judged here, check 7.3: the hook's tests show it for the plugin form (R-2 A). Two versions of one plugin "
                f"on one machine, by the documentation (RV50-Q1 A): {TWO_PLUGIN_VERSIONS}")
@@ -965,11 +1015,12 @@ def judge(parts, criteria, excused, *given):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    one, two = commands.add_parser("run"), commands.add_parser("versions")
-    for command in (one, two):
+    one, two, early = commands.add_parser("run"), commands.add_parser("versions"), commands.add_parser("before")
+    for command in (one, two, early):
         command.add_argument("out", metavar="OUT")
         command.add_argument("table", metavar="TABLE")
-    one.add_argument("name", metavar="NAME")
+    for command in (one, early):
+        command.add_argument("name", metavar="NAME")
     one.add_argument("streams", metavar="STREAM", nargs="+")
     one.add_argument("--edited", metavar="FILE", action="append", default=[])
     one.add_argument("--answers", metavar="FILE")
@@ -978,6 +1029,8 @@ def main(argv=None):
     try:
         if args.command == "run":
             run = Run(args.out, args.table, args.name, args.streams, args.edited, args.answers)
+        elif args.command == "before":
+            run = Run(args.out, args.table, args.name, None)
         else:
             pair = [Run(args.out, args.table, args.pair[at], [args.pair[at + 1]]) for at in (0, 2)]
             if pair[0].kind.tag == pair[1].kind.tag:
@@ -988,6 +1041,8 @@ def main(argv=None):
     if args.command == "versions":
         title = "two versions of the copy are on this machine, and each run names its own"
         return judge(("check 7",), [(["check 7.3"], title, two_versions)], any(run.excused for run in pair), *pair)
+    if args.command == "before":
+        return judge((), every_run()[:2], False, run)
     describe(run)
     code = judge(run.kind.parts, criteria_of(run.name), run.excused, run)
     try:

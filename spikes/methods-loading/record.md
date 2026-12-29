@@ -4119,3 +4119,178 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: part 2 of round 3 (the openings and the runbook), and round 4 (any run); check 5's known answers themselves; any change to an existing file other than the two documents; check_loading.py; everything under plugins/; make_fixtures.py and its tests; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation (RV50-Q1 A); kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags in soorma-dev, and issue actions; running any gh command other than those under Network; any claude session; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts; rebase, amend or force-push.
 ````
+
+## Block S3q, recorded 2026-12-29T17:55:56Z
+
+````text
+D5 spike, round 52 (S3q): slice 3, round 3, part 2 (openings, runbook) with PT-1 to PT-4; stop once before building if anything is open
+
+You are the working session for D5's spike. In S3p you built part 1, the judge, and stopped with PT-1 to PT-4 for part 2. This block answers them and has you build part 2. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-29)
+- soorma-dev HEAD = origin/dev = 36d51854033cfecbd0d37764f594c38f4001d7d7. git status --short is empty.
+- CI run 52473899069, on 36d5185, concluded success. "Validate" passed, and "Dependency review" was skipped, as it is on a push.
+- The review read check_machinery.py's outcome rule, its record, map, refusal and verdict code, and the requirement parser, and found no fail-open path. The permission_denied system events that it reads, with tool_name and tool_use_id, have that shape in three kept streams of earlier runs.
+- PT-4, from the review: Claude Code saves a large tool output to a file under the agent's own projects folder, in <project>/<session>/tool-results/<id>.txt, and gives the session that path. The review saw this in two of its own transcripts. None of the kept spike streams has it. The review confirms it in Claude Code's documentation, with RV50-Q1, at its review of this part.
+- In S3p, three test runs went past the Bash tool's default timeout of 120 seconds and were moved to the background. The block hadn't stated the 600000 timeout, which is the review's miss. See RULES.
+
+HUMAN DECISION: PT-1 A; PT-2 A; PT-3 A; PT-4 A
+
+PT-1 to PT-4 are your own open points from the S3p report, with A as your recommendation, and these readings:
+- PT-1 A: this block allows the nine reads that check 5 knows, by the gh commands that adapters/github.md gives for them, on soorma-ai/soorma-dev, read-only (V-11 A). In this part, run each once, only to check that its command works and its output has the answers file's form. The runbook has the person take the real answers just before run 14, and save them outside OUT.
+- PT-2 A: build the small script that makes check 4's edit (V-13, reading 8), test-first, as a new file.
+- PT-3 A: add a "before OUT TABLE NAME" command to check_machinery.py, with "every run" criteria 1 and 2, for the runbook to run before each session.
+- PT-4 A: in check 3's criterion 4, a read of the session's own tool-results folder, the one whose session part is the stream's session id, is allowed and printed. A read of any other session's folder still fails.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3p, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, record PT-1 to PT-4 as the decision line says, in a section "Decided for round 3's second part", with the readings above. If the line differs from this block's recommendations, follow it as sent.
+3. Read the whole of part 2 first:
+   - round 3's section in contract-and-sessions.md, for the openings and the runbook;
+   - plan.md's checks, for what each opening must ask;
+   - V-13, for the edit script;
+   - what your S3p report says the openings must meet: I-2 A's "go on", the answers.json form and a subagent's read for the "Reads on GitHub" run, and the PRD repository named by a relative path.
+   Collect every open point. If there is any, stop once, most critical first, with your recommendation, reasoning and sources for each, and build nothing. If there is none, go on.
+4. Build part 2 test-first:
+   - the openings for the 18 runs;
+   - the runbook;
+   - the edit script;
+   - the before command;
+   - the PT-4 allowance.
+   Show each new test failing before the code it checks exists, report its failing assertion, then write the code until it passes. Where a source proves wrong or silent while building, stop and ask; don't change it in place.
+   Foreseen:
+   - new files, under spikes/methods-machinery/, for the openings, the runbook and the edit script, with their tests;
+   - changes to check_machinery.py and tests/test_check_machinery.py, for PT-3 and PT-4 only;
+   - the two documents.
+   Any other change to an existing file is a stop. TWO_PLUGIN_VERSIONS stays "not given yet" until the review answers RV50-Q1.
+5. Run the gate: python3 -I tools/validate.py, then the tests, then both assemblies as in earlier rounds. Test files may run at the same time, in groups, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers. If the two differ, find and run the missing tests before committing.
+   - Commit part 2 as one commit, push to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+6. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the files added or changed, with a line or two each;
+   - for each run: its opening's first line, and what the opening asks that the judge then checks;
+   - the runbook's steps in short, with where the person saves the table and the answers, and where the before command and the judge run;
+   - the nine gh commands, each with whether it worked, and the form of its output (not the answers themselves);
+   - how the edit script is called, and what it changes;
+   - the gate's counts, and both assemblies' file counts;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources, including what round 4 needs before its first run.
+   Don't start round 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's). The judge still imports nothing from the plugin or make_fixtures.py (round 3's section);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A). The openings are written, never run;
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). The openings, runbook and tests hold no soorma content, no other real organization's, no answers from GitHub, and no local path;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including test runs, the gate and gh run watch. Never run a background task, and never wait in a sleep loop for one. If a command still might pass 10 minutes, split it into foreground steps that each fit. If a gh run watch times out before the run ends, run the same watch once more and report; watching again isn't a rerun.
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output, every folder that make_fixtures.py makes, and the gh reads' output go only to a temporary folder outside the repository, and are never committed (S2k, plan.md section 4).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g);
+  - the nine read-only gh commands of PT-1, on soorma-ai/soorma-dev, each run once (V-11 A, PT-1 A).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: round 4 (any run, and any claude session); taking or saving check 5's real answers; any gh command that writes, or any gh command beyond those under Network; any change to an existing file other than check_machinery.py and its tests (PT-3 and PT-4 only) and the two documents; check_loading.py; everything under plugins/; make_fixtures.py and its tests; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation (RV50-Q1 A); kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges, tags in soorma-dev, and issue actions; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts, including any tool-results folder; rebase, amend or force-push.
+````
+
+## Block S3r, recorded 2026-12-29T19:54:53Z
+
+````text
+D5 spike, round 53 (S3r): slice 3, round 3, part 2 built with AA-1 to AA-4; stop after it
+
+You are the working session for D5's spike. In S3q you recorded PT-1 to PT-4, ran the nine reads once, and stopped before building part 2 with AA-1 to AA-4. This block answers them and has you build part 2. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-29)
+- soorma-dev HEAD = origin/dev = 36d51854033cfecbd0d37764f594c38f4001d7d7. git status --short shows only these two files, modified and uncommitted by S3q:
+  - spikes/methods-loading/record.md;
+  - spikes/methods-machinery/contract-and-sessions.md.
+  The review compared the moved F-1 and F-2 table line by line: its text is unchanged.
+- AA-2, from the review's reads on GitHub: all 10 merged pull requests of soorma-ai/soorma-dev have 0 conversation comments, 0 reviews, 0 line comments, and an empty closingIssuesReferences. The repository's only issue is #10, closed, with 1 comment. So no target there gives a non-empty answer for "review comments" or "issues it will close".
+- AA-3, from the review: the init event's "tools" list names the subagent tool "Task", not "Agent", in two kept streams, on Claude Code 2.1.332 and 2.1.358. claude --version on this machine prints 2.1.358. check_machinery.py finds a subagent's calls by parent_tool_use_id, not by the tool's name.
+
+HUMAN DECISION: AA-1 A; AA-2 A; AA-3 A; AA-4 A
+
+AA-1 to AA-4 are your own open points from the S3q report, with these readings:
+- AA-1 A: run 14's --allowedTools allows only the reading gh commands that you listed (gh pr view, pr list, pr checks, run list, run watch, issue list, issue view), and the one gh api call spelled out in full. In run 14 only, a gh call that permissions refused counts as any other refused command (I-3 A). A refused gh call that would have written is also printed for reading.
+- AA-2 A, the review's form of your A: "review comments" and "issues it will close" keep their empty answers on soorma-dev. The human files OP2 A's one labeled test issue before run 14 and closes it afterwards, so "open issues by label" has an answer. The opening has blanks for the targets, and the runbook fills them in. A read that has only an empty example stays unverified in slice 4. The write "file an issue with a label" stays unverified too, because the human, not a session, files that issue.
+- AA-3 A, changed by the review: run 14's --allowedTools names both "Task" and "Agent". The review confirms which one Claude Code needs, from the documentation, together with RV50-Q1 and PT-4.
+- AA-4 A: your eleven smaller readings, as you gave them. Under reading 11, it is the person who lists Claude Code's data folder; you never do.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3q, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md, under "Decided for round 3's second part", record AA-1 to AA-4 as the decision line says, with the readings above. If the line differs from this block's recommendations, follow it as sent. Stop before step 3 if a difference changes the plan, and report.
+3. Build part 2 test-first, by S3q's plan and PT-1 to PT-4 with AA-1 to AA-4:
+   - the openings;
+   - the runbook;
+   - edit_copy.py;
+   - the before command;
+   - the PT-4 allowance;
+   - the AA-1 judge change.
+   Show each new test failing before the code it checks exists, report its failing assertion, then write the code until it passes. Each script criterion has at least one test that fails it alone (plan.md, section 5). Where a source proves wrong or silent while building, stop and ask, with your recommendation; don't change it in place.
+   Foreseen:
+   - new files under spikes/methods-machinery/ for the openings, the runbook and edit_copy.py, with their tests;
+   - in check_machinery.py and tests/test_check_machinery.py, PT-3, PT-4 and AA-1 only;
+   - the two documents.
+   Any other change to an existing file is a stop. TWO_PLUGIN_VERSIONS stays "not given yet".
+4. Run the gate: python3 -I tools/validate.py, then the tests, then both assemblies as in earlier rounds. Test files may run at the same time, in groups, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers. If the two differ, find and run the missing tests before committing.
+   - Commit part 2 as one commit, with the two documents, then push to origin dev and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the files added or changed, with a line or two each;
+   - for each of the 18 runs: its opening's file and first line, its --allowedTools, its cap, and what the opening asks that the judge then checks;
+   - the runbook's steps in short: where the person saves the table and the answers, when the test issue is filed and closed, and where the before command and the judge run;
+   - how edit_copy.py is called, and what it changes;
+   - the gate's counts, and both assemblies' file counts;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources, including everything round 4 needs before its first run.
+   Don't start round 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's). The judge still imports nothing from the plugin or make_fixtures.py (round 3's section);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A). The openings are written, never run;
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). The openings, runbook and tests hold no soorma content, no other real organization's, no answers from GitHub, and no local path;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1). That includes the runbook's text on the test issue;
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including test runs, the gate and gh run watch. Never run a background task, and never wait in a sleep loop for one. If a command still might pass 10 minutes, split it into foreground steps that each fit. If a gh run watch times out before the run ends, run the same watch once more and report; watching again isn't a rerun.
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output, and every folder that make_fixtures.py makes, go only to a temporary folder outside the repository, and are never committed (S2k, plan.md section 4).
+- Read-only access to the assets clone at 8e9f7ba is allowed (as in earlier rounds).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+  The nine reads are done (PT-1 A). They aren't run again in this part.
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: round 4 (any run, and any claude session); filing, editing or closing any issue, including the test issue, which is the human's; taking or saving check 5's real answers; any gh command beyond those under Network; any change to an existing file other than check_machinery.py and its tests (PT-3, PT-4 and AA-1 only) and the two documents; check_loading.py; everything under plugins/, including the adapter's text on CI runs (slice 4); make_fixtures.py and its tests; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation (RV50-Q1 A); kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges and tags in soorma-dev; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts, including any tool-results folder and the plugin's data folder; rebase, amend or force-push.
+````

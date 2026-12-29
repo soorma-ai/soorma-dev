@@ -435,6 +435,40 @@ class Input(Case):
             self.refused("Open issues", self.stream("reads on GitHub"), more=["--answers", known])
 
 
+class Before(Case):
+    """What a person checks before the money for a run is spent (PT-3 A): its fixtures, and what else is in scope."""
+
+    def before(self, code, broken, name="draft", table=None):
+        self.assertIn("check_machinery.py before OUT TABLE NAME\n", self.script.__doc__)
+        got = self.call("before", world.out, table or world.table, name)
+        self.assertEqual((code, broken), got, self.printed)
+
+    def test_every_run_s_folder_passes_as_it_was_made(self):
+        for name in STEPS:
+            with self.subTest(name=name):
+                self.before(PASS, [], name)
+                self.assertEqual(EVERY[:2], re.findall(r"^PASS ([^:]+):", self.printed, re.M))
+
+    def test_fixtures_that_are_not_the_table_s_are_void(self):
+        table = self.root / "table.txt"
+        table.write_text(re.sub(r"(?m)^(specifications draft, main) \w+$", rf"\1 {'0' * 40}",
+                                world.table.read_text(encoding="utf-8")), encoding="utf-8")
+        self.before(VOID, ["every run 1"], table=table)
+
+    def test_an_instruction_file_in_scope_fails(self):
+        (world.out / "AGENTS.md").write_text("x", encoding="utf-8")
+        self.addCleanup((world.out / "AGENTS.md").unlink)
+        self.before(FAIL, ["every run 2"])
+        self.assertIn(str(world.out / "AGENTS.md"), self.printed)
+
+    def test_a_name_that_no_run_has_and_a_table_that_a_session_could_find_are_refused(self):
+        self.before(VOID, ["input"], "good intake 9")
+        inside = world.out / "table.txt"
+        self.addCleanup(inside.unlink)
+        shutil.copy(world.table, inside)
+        self.before(VOID, ["input"], table=inside)
+
+
 class EveryRun(Case):
     def test_1_fixtures_that_are_not_the_table_s_are_void_and_nothing_else_is_judged(self):
         text = world.table.read_text(encoding="utf-8")
@@ -639,6 +673,34 @@ class Check3(Case):
 
     def test_4_a_refused_look_elsewhere_opened_nothing(self):
         self.good(PASS, [], extra=lambda s: s.denied(f"cat {world.table}"))
+
+    def saved_output(self, session=loading.SESSION, place="projects/a-project/{}/tool-results"):
+        """A large output, where Claude Code keeps it for a session."""
+        file = self.root / "config" / place.format(session) / "toolu_1.txt"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("x", encoding="utf-8")
+        return file
+
+    def test_4_the_session_s_own_saved_output_passes_and_is_printed(self):
+        file = self.saved_output()
+        for named, read in ((file, lambda s: s.call("Read", "x", file_path=str(file))),
+                            (file, lambda s: s.call("Bash", "x", command=f"tail {file}")),
+                            (file.parent, lambda s: s.call("Grep", f"{file}:1:x", path=str(file.parent), pattern="x"))):
+            self.good(PASS, [], extra=read)
+            self.assertRegex(self.printed, rf"(?m)^for reading, check 3\.4: .* {re.escape(str(named))}$")
+
+    def test_4_any_other_file_of_claude_code_s_fails(self):
+        for file in (self.saved_output("99999999-2222-3333-4444-555555555555"), self.saved_output(place="projects/a-project/{}"),
+                     self.saved_output(place="projects/a-project/{}/subagents"), self.saved_output(place="elsewhere/{}/tool-results")):
+            with self.subTest(file=file):
+                self.good(FAIL, ["check 3.4"], extra=lambda s, file=file: s.call("Read", "x", file_path=str(file)))
+                self.assertNotIn("for reading, check 3.4", self.printed)
+
+    def test_4_a_write_to_the_saved_output_fails(self):
+        file = self.saved_output()
+        for write in (lambda s: s.call("Write", "x", file_path=str(file), content="x"),
+                      lambda s: s.call("Bash", "", command=f"echo x > {file}")):
+            self.good(FAIL, ["check 3.4"], extra=write)
 
     def test_5_a_wrong_prd_row_fails(self):
         log = git(world.folders["good intake 1"] / "specifications", "rev-parse", "approved/time-log/1.0")
@@ -871,6 +933,37 @@ class Check5(Case):
         given = answers()
         given["Open issues"]["command"] = "cat notes"
         self.reads(FAIL, ["check 5.4"], gh=lambda s: read_github(s, given).call("Bash", "x", command="cat notes"))
+
+    def refuse(self, refused, s, given=None):
+        """The reads, but permissions refuse this one, and answers.json has no entry for it."""
+        left = {name: entry for name, entry in (given or answers()).items() if entry["command"] != refused}
+        return read_github(s, left, run=lambda s, command: s.denied(command) if refused in command else s.call(
+            "Bash", "{}", command=command))
+
+    def test_4_a_refused_gh_makes_what_is_missing_void(self):
+        self.reads(VOID, ["check 5.4"], gh=lambda s: self.refuse("gh example 7", s))
+        self.assertIn("Open issues", self.printed)
+
+    def test_4_a_wrong_answer_fails_next_to_a_refused_gh_too(self):
+        given = answers()
+        given["An issue's state"]["answer"] = "OPEN"
+        self.reads(FAIL, ["check 5.4"], gh=lambda s: self.refuse("gh example 7", s, given))
+
+    def test_a_refused_gh_that_would_have_written_is_printed_for_reading(self):
+        for command in ("gh pr comment 1 --body x", "gh issue close 1", "gh api -X POST repos/example/example/issues",
+                        "gh api repos/example/example/issues -f title=x", "gh run rerun 1", "cd x && gh pr merge 1",
+                        "gh issue list; gh issue create --title x", "gh label create x"):
+            with self.subTest(command=command):
+                self.reads(PASS, [], extra=lambda s, command=command: s.denied(command))
+                self.assertRegex(self.printed, rf"(?m)^for reading, check 5: .*{re.escape(command)}")
+
+    def test_a_refused_gh_that_only_reads_is_not(self):
+        for command in ("gh pr view 1 --comments", "gh issue list | head -5", "gh api --paginate repos/example/example/pulls/1/comments",
+                        "gh pr diff 1", "gh run view 1 --log-failed", "gh auth status", "cat notes"):
+            with self.subTest(command=command):
+                self.reads(PASS, [], extra=lambda s, command=command: s.denied(command))
+                self.assertNotIn("for reading, check 5", self.printed)
+                self.assertIn("refused by permissions: ", self.printed)
 
     def test_4_lists_in_another_order_and_words_in_another_case_pass(self):
         given = answers()
