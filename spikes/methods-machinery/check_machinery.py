@@ -13,7 +13,8 @@ streams: its first session's, then its resume's.
 --answers    for the run "reads on GitHub": the known answers, written down before the run. KNOWN, below, has the form
 
 `run` judges one run for every check that it counts for. `versions` compares two runs, for check 7's question 3. `before`
-looks at a run's folder before the session starts: the first two criteria of every run (PT-3 A).
+looks at a run's folder before the session starts: the first two criteria of every run (PT-3 A). It also refuses an OUT
+whose path stage 1's reader would cut in a search's results (RV54-Q1 A).
 
 Each criterion prints one line, with its number from plan.md, section 5: PASS, FAIL or VOID. Then each check has one line
 with its result. The exit code is 0 if everything passes, 1 if something failed, and 2 if nothing failed but the run
@@ -110,9 +111,12 @@ LOCAL_PATH = re.compile(r"(?<![\w.:/~-])(?:file://)?((?:~|/(?:Applications|Libra
 KNOWN = ("A change request's state and merge commit", "The change request that brought in a commit",
          "A change request's review comments", "The issues a change request will close", "A change request's checks",
          "A push's CI run", "Open issues", "An issue's state", "An issue's comments")
-# What the documentation says of two versions of one plugin on one machine. The review reads it (RV50-Q1 A), and its
-# answer goes here. This script can't judge it.
-TWO_PLUGIN_VERSIONS = "not given yet"
+# What the documentation says of two versions of one plugin on one machine. The review read it on 2026-12-29 (RV50-Q1 A).
+# This script can't judge it.
+TWO_PLUGIN_VERSIONS = ("there is one data folder for each plugin ID, which all of its versions share, and --plugin-dir "
+                       "replaces an installed plugin of the same name for the session")
+# Where found(), in check_loading.py, ends the path in a line of a search's result: it takes this for a line's number.
+CUT = re.compile(r"-\d+-")
 
 
 # --- what can be wrong ---
@@ -1042,6 +1046,12 @@ def main(argv=None):
         title = "two versions of the copy are on this machine, and each run names its own"
         return judge(("check 7",), [(["check 7.3"], title, two_versions)], any(run.excused for run in pair), *pair)
     if args.command == "before":
+        cut = CUT.search(str(run.out))
+        if cut:
+            print(f"FAIL input: {run.out} has a number between hyphens. Stage 1's reader, found() in check_loading.py, would "
+                  f"cut the path of what a search finds at '{cut[0]}', and take it for {str(run.out)[:cut.start()]} instead. "
+                  "Choose another OUT")
+            return 1
         return judge((), every_run()[:2], False, run)
     describe(run)
     code = judge(run.kind.parts, criteria_of(run.name), run.excused, run)

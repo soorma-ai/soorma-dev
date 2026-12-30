@@ -372,6 +372,13 @@ class Passing(Case):
         self.assertRegex(self.printed, r"(?m)^not judged here, check 7\.3: .*RV50-Q1")
         self.assertRegex(self.printed, r"(?m)^not judged here, check 7\.4: ")
 
+    def test_the_plugin_form_s_run_prints_what_the_documentation_says_of_two_versions(self):
+        self.judge(self.stream("plugin form"))
+        line = re.search(r"(?m)^not judged here, check 7\.3: .*$", self.printed)[0]
+        self.assertNotIn("not given yet", line)
+        self.assertRegex(line, r"RV50-Q1 A\): .*one data folder for each plugin ID.* versions share")
+        self.assertRegex(line, r"--plugin-dir replaces an installed plugin of the same name for the session")
+
 
 class PassingEdited(Edited):
     def test_the_edited_copy(self):
@@ -438,9 +445,9 @@ class Input(Case):
 class Before(Case):
     """What a person checks before the money for a run is spent (PT-3 A): its fixtures, and what else is in scope."""
 
-    def before(self, code, broken, name="draft", table=None):
+    def before(self, code, broken, name="draft", table=None, out=None):
         self.assertIn("check_machinery.py before OUT TABLE NAME\n", self.script.__doc__)
-        got = self.call("before", world.out, table or world.table, name)
+        got = self.call("before", out or world.out, table or world.table, name)
         self.assertEqual((code, broken), got, self.printed)
 
     def test_every_run_s_folder_passes_as_it_was_made(self):
@@ -467,6 +474,36 @@ class Before(Case):
         self.addCleanup(inside.unlink)
         shutil.copy(world.table, inside)
         self.before(VOID, ["input"], table=inside)
+
+    def out_at(self, place):
+        """The fixtures, copied into another folder."""
+        shutil.copytree(world.out, self.root / place, symlinks=True)
+        return self.root / place
+
+    def link(self, name, folder):
+        """A link to that folder, whose own name says nothing about it."""
+        (self.root / name).symlink_to(folder)
+        return self.root / name
+
+    def test_a_path_that_stage_1_s_reader_cuts_is_refused(self):
+        """found(), in check_loading.py, splits each line of a search's result at the pattern typed here (RV54-Q1 A)."""
+        for place, part in (("2026-12-29-runs", "-12-"), ("spike-54-runs/work", "-54-")):
+            out = self.out_at(place)
+            left = re.split(r"-\d+-", str(out), maxsplit=1)[0]
+            self.assertNotEqual(str(out), left)
+            for given in (out, self.link(f"link to {part.strip('-')}", out)):
+                with self.subTest(given=given.name):
+                    self.before(FAIL, ["input"], out=given)
+                    line = re.search(r"(?m)^FAIL input: .*$", self.printed)[0]
+                    for said in (f"{out} ", f"'{part}'", f"{left} "):
+                        self.assertIn(said, line)
+
+    def test_a_path_that_stage_1_s_reader_leaves_whole_passes(self):
+        out = self.out_at("2026-runs/54/runs-12/a-b2-c")
+        self.assertEqual([str(out)], re.split(r"-\d+-", str(out)))
+        for given in (out, self.link("a-12-link", out)):
+            with self.subTest(given=given.name):
+                self.before(PASS, [], out=given)
 
 
 class EveryRun(Case):

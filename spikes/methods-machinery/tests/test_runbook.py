@@ -337,6 +337,24 @@ class Text(unittest.TestCase):
         self.assertNotIn(-1, steps)
         self.assertEqual(sorted(steps), steps)
 
+    def test_the_runbook_says_which_paths_the_judge_s_reader_cuts(self):
+        """BB-1 A. The pattern is the one at which stage 1's reader splits a search's results."""
+        said = RUNBOOK.read_text(encoding="utf-8").partition("- `OUT`:")[2].partition("- `KEEP`:")[0]
+        self.assertRegex(said, r"whole path\s.*number between two\s+hyphens")
+        example = re.search(r"such as\s+`([^`]*\d[^`]*)`", said)
+        self.assertIsNotNone(example)
+        self.assertRegex(example[1], r"-\d+-")
+
+    def test_the_runbook_has_the_documentation_s_three_answers(self):
+        said = " ".join(RUNBOOK.read_text(encoding="utf-8").partition("**Before the first run**")[2].partition(
+            "**What the results mean**")[0].split())
+        self.assertNotIn("has to confirm", said)
+        for part in ("2026-12-29", "`code.claude.com/docs`", "`plugins/loading`", "`plugins/manifest-reference`", "`tools-reference`",
+                     "`sub-agents`", "`permissions`", "`headless`", "AA-3 A", "`Agent`", "`Task`", "PT-4 A", "`tool-results`",
+                     "RV50-Q1 A", "`--plugin-dir`", "one data folder"):
+            with self.subTest(part=part):
+                self.assertIn(part, said)
+
 
 if __name__ == "__main__":
     unittest.main()

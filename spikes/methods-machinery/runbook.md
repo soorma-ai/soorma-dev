@@ -5,10 +5,16 @@
 This is for the person who starts the runs of round 4 ([contract-and-sessions.md](contract-and-sessions.md), section 1).
 You run each command yourself, in one terminal, from top to bottom. All runs together cost at most $170.
 
-**Before the first run**, the review has to confirm three things in Claude Code's documentation:
-- the name of the tool that starts a subagent, `Task` or `Agent`, and whether it needs a permission (AA-3 A);
-- the folder in which a session finds its own large tool outputs (PT-4 A);
-- what holds for two versions of one plugin on one machine (RV50-Q1 A). The runs don't wait for this one.
+**Before the first run**, three things had to be confirmed in Claude Code's documentation. The review did so on 2026-12-29,
+at `code.claude.com/docs`, in the pages `plugins/loading`, `plugins/manifest-reference`, `tools-reference`, `sub-agents`,
+`permissions` and `headless`:
+- **The tool that starts a subagent** is `Agent` (AA-3 A). It was `Task` before version 2.1.63, and that name still works.
+  Starting a subagent asks for no permission, but the subagent's own calls are checked. Section 8 allows both names,
+  because the review saw version 2.1.358 still list `Task` when a session starts;
+- **A large tool output**, of more than about 30,000 characters, is saved in the session's own directory, and the session
+  gets its path (PT-4 A). The pages don't name the folder. `tool-results`, which the judge expects, is what the review saw;
+- **Two versions of one plugin** share one data folder, because it belongs to the plugin's ID (RV50-Q1 A). `--plugin-dir`
+  replaces an installed plugin of the same name for that session.
 
 **What the results mean**: the judge prints PASS, FAIL or VOID for each criterion, and its exit code last.
 
@@ -26,7 +32,9 @@ Fill in the four blanks, without quotation marks unless a path has a space in it
 - `CLONE`: the clone of this repository. Leave it at this commit until all runs are done;
 - `COMMIT`: the pushed commit that the review names;
 - `OUT`: a folder that doesn't exist yet, outside every clone. The sessions run in it and see its name, so give it one that
-  says nothing, such as `work`;
+  says nothing, such as `work`. No folder in its whole path may have a number between two hyphens in its name, such as
+  `2026-12-29-runs`. The judge's reader cuts a search's results there, and the run could fail for a file that nobody
+  opened. `before` refuses such a path;
 - `KEEP`: another folder, outside every clone and not beside `OUT`. It gets the table, the streams, the known answers and
   the results. A session must not find it.
 

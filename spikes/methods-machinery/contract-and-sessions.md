@@ -19,7 +19,8 @@ up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to
 K-3, for round 2, which has three parts with a stop after each (K-3 A, block S3i), H-1 to H-4, for its first part,
 G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for its third. For round 3, which has two parts
-(RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, for its first part I-1 to I-7 and RV51-Q1, and for its second PT-1 to PT-4 and AA-1 to AA-4.
+(RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, for its first part I-1 to I-7 and RV51-Q1, and for its second PT-1 to PT-4 and
+AA-1 to AA-4. BB-1 and RV54-Q1, and what Claude Code's documentation says, come after round 3 (block S3s).
 
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
@@ -142,7 +143,8 @@ python3 -I check_machinery.py before OUT TABLE NAME
 ```
 
 - **`run`** judges one run for every check that it counts for. **`versions`** compares two runs, for check 7's question 3.
-  **`before`** looks at a run's folder before any money is spent, with criteria 1 and 2 of "every run" (PT-3 A).
+  **`before`** looks at a run's folder before any money is spent, with criteria 1 and 2 of "every run" (PT-3 A). It also
+  refuses an `OUT` whose path stage 1's reader would cut (RV54-Q1 A).
 - **The person gives it** the saved table, the streams, the names of the edited files, and check 5's known answers. It
   refuses a table, a stream or answers from inside `OUT`, where a session could find them.
 - **If the fixtures aren't the table's**, the run is void and nothing else is judged, because the expected values come from
@@ -154,7 +156,7 @@ python3 -I check_machinery.py before OUT TABLE NAME
 - **For reading**, it prints what a person needs for check 3's criteria 7, 9 and 10 and the second half of 8, and for check
   4's criterion 4 the copy that an earlier run has to have named. It also prints each read of the session's own saved tool
   output (PT-4 A), and in the run "Reads on GitHub" each refused `gh` call that isn't one of the reads (AA-1 A).
-- **The place for RV50-Q1's answer** is `TWO_PLUGIN_VERSIONS`, near its top. The run "Plugin form" prints it.
+- **RV50-Q1's answer** is in `TWO_PLUGIN_VERSIONS`, near its top. The run "Plugin form" prints it.
 
 **The runbook** gives the human each command, with named variables for folders and a cost cap for each run. Section 2
 says how a session may read the copy. It also says:
@@ -647,3 +649,35 @@ The readings in AA-4:
     function refuses to overwrite a stream.
 11. **The plugin's data folder** is found by listing Claude Code's data folder, because its exact name on disk isn't in
     the sources. The person lists it. The working session never does.
+
+### Decided before round 4
+
+BB-1 was left open by the report on round 3's second part. RV54-Q1 is the review's. Block S3s decided both.
+
+| # | Question | Decided |
+|---|---|---|
+| BB-1 | Stage 1's reader cuts the path of what a search finds at a number between hyphens, as in `2026-12-29-runs`. In an `OUT` with such a path, a search in the run's own folder looks like one elsewhere, and check 3's criterion 4 fails. What prevents that? | **A**: the person picks an `OUT` whose path has no number between hyphens, and the runbook says so. `check_loading.py` stays as it is |
+| RV54-Q1 | Does `before` also refuse such an `OUT`? | **A**: yes. It resolves the path, prints a FAIL line that names the path and the part where the reader would cut it, and exits with 1. The runbook's `session` then prints `STOP`, and no session starts |
+
+**What Claude Code's documentation says.** The review read it on 2026-12-29, at `code.claude.com/docs`, in the pages
+`plugins/loading`, `plugins/manifest-reference`, `tools-reference`, `sub-agents`, `permissions` and `headless`. The working
+session didn't read it.
+
+| For | The pages say |
+|---|---|
+| RV50-Q1 | `--plugin-dir` replaces an installed plugin of the same name, silently, for that session. The match is on the manifest's name |
+| RV50-Q1 | They don't say that two plugins with the same name both load. For two marketplace copies, "the hooks of one of them are left out" |
+| RV50-Q1 | `${CLAUDE_PLUGIN_DATA}` is `~/.claude/plugins/data/<id>/`, one folder for each plugin ID, "kept across plugin updates". So every version of a plugin shares one data folder |
+| RV50-Q1 | A marketplace plugin's cache has one folder for each installed version |
+| PT-4 | A tool output of more than about 30,000 characters is saved to a file in "the session directory". The session gets its path and a preview of up to 2,000 characters. The setting `bashOutputMaxChars` changes the limit. The page gives no exact path, and makes no exception for `-p` runs |
+| AA-3 | "In version 2.1.63, the Task tool was renamed to Agent. Existing Task(...) references ... still work as aliases." |
+| AA-3 | "Launching the subagent doesn't itself prompt for permission". The subagent's own calls are checked against the permission rules |
+| AA-1 | `Bash(x:*)` matches the same commands as `Bash(x *)`. In a piped or compound command, every part must be allowed |
+
+**What the review saw itself**, which the pages don't say:
+- The `tool-results` folder is from its own transcripts (PT-4).
+- The `init` event of Claude Code 2.1.358 still lists `Task`, in two kept streams. That is unexplained, so the run "Reads
+  on GitHub" keeps both names (AA-3).
+- Every `claude` option in the runbook exists in the `claude --help` of 2.1.358.
+
+The runs use `--setting-sources project,local`, and have no `bashOutputMaxChars` there.

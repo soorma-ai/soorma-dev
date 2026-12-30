@@ -4294,3 +4294,93 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: round 4 (any run, and any claude session); filing, editing or closing any issue, including the test issue, which is the human's; taking or saving check 5's real answers; any gh command beyond those under Network; any change to an existing file other than check_machinery.py and its tests (PT-3, PT-4 and AA-1 only) and the two documents; check_loading.py; everything under plugins/, including the adapter's text on CI runs (slice 4); make_fixtures.py and its tests; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation (RV50-Q1 A); kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges and tags in soorma-dev; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts, including any tool-results folder and the plugin's data folder; rebase, amend or force-push.
 ````
+
+## Block S3s, recorded 2026-12-30T06:39:33Z
+
+````text
+D5 spike, round 54 (S3s): before round 4, refuse a run path the reader cuts (BB-1), and write in the documentation's answers; stop after it
+
+You are the working session for D5's spike. In S3r you built round 3's second part, and reported BB-1 and what the review had to confirm before round 4. This block answers them. This block has no local paths, so record it as is.
+
+VERIFIED STATE (review, 2026-12-29)
+- soorma-dev HEAD = origin/dev = 7729dea4a2cca3df63a9f7756354890dc0b69e12. git status --short is empty. CI run 52604463957, on 7729dea, concluded success.
+- The review read Claude Code's documentation, at code.claude.com/docs, pages plugins/loading, plugins/manifest-reference, tools-reference, sub-agents, permissions and headless (2026-12-29):
+  - RV50-Q1:
+    - "--plugin-dir" replaces an installed plugin of the same name, silently, for that session. The match is on the manifest's name.
+    - Of two plugins with the same name, the documentation doesn't say that both load; for two marketplace copies, "the hooks of one of them are left out".
+    - "${CLAUDE_PLUGIN_DATA}" is "~/.claude/plugins/data/<id>/", one folder for each plugin ID, "kept across plugin updates". So every version of a plugin shares one data folder.
+    - A marketplace plugin's cache has one folder for each installed version.
+  - PT-4:
+    - A tool output over about 30,000 characters is saved to a file in "the session directory", and the session gets its path and a preview of up to 2,000 characters.
+    - The setting bashOutputMaxChars changes the limit. The runs use --setting-sources project,local and have no such setting.
+    - The documentation gives no exact path. The tool-results path is the review's observation, from its own transcripts.
+    - The page makes no exception for -p runs.
+  - AA-3:
+    - "In version 2.1.63, the Task tool was renamed to Agent. Existing Task(...) references ... still work as aliases."
+    - "Launching the subagent doesn't itself prompt for permission"; the subagent's own calls are checked against the permission rules.
+    - The init event of Claude Code 2.1.358 still lists "Task" (two kept streams). That is unexplained, so run 14 keeps both names.
+  - Permissions: "Bash(x:*)" matches the same commands as "Bash(x *)". In a piped or compound command, every part must be allowed.
+- The review checked the runbook's claude options against claude --help on 2.1.358: every option exists.
+
+HUMAN DECISION: BB-1 A; RV54-Q1 A
+
+The questions:
+- BB-1 is your own point from the S3r report, with A as your recommendation: the person picks an OUT whose path has no number between hyphens, and the runbook says so.
+- RV54-Q1, the review's: should "before" also refuse such an OUT?
+  - A: yes. "before" prints a FAIL line naming the path and the part that stage 1's reader would cut there (found() in check_loading.py), and exits 1. The runbook's session function then stops with STOP, so no session starts.
+  - B: no, the runbook's sentence only.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in spikes/methods-loading/record.md, below block S3r, as your workflow records input, with a heading time from date -u. Quote the decision line in your reply.
+2. In contract-and-sessions.md:
+   - record BB-1 and RV54-Q1 as the decision line says;
+   - record the documentation's answers from the verified state, as the review's, with the pages and the date. Keep the review's observation (the tool-results path, Task in the init event) apart from what the pages say.
+3. Build test-first. Show each new test failing before its code exists, and report its failing assertion.
+   a. RV54-Q1 as decided: "before" refuses an OUT, after resolving its path, in which the cut that found() makes, re.split(r"-\d+-", ...), would fall. A test for a path that is cut, and one for a path that isn't. Use the same pattern as found(), typed in the test, not imported from it.
+   b. In runbook.md:
+      - section 1's OUT bullet gets the sentence of BB-1 A;
+      - "Before the first run" records the three answers above in short, as confirmed by the review on 2026-12-29, with the pages, instead of the three things to confirm. AA-3's list keeps both Task and Agent.
+      test_runbook.py's tests change only as these need.
+   c. In check_machinery.py, TWO_PLUGIN_VERSIONS gets RV50-Q1's answer in short: one data folder per plugin ID, shared by its versions; --plugin-dir replaces an installed plugin of the same name for the session. Add a test that the plugin form's run prints it. "Not given yet" goes.
+   Foreseen: check_machinery.py and tests/test_check_machinery.py (RV54-Q1 and TWO_PLUGIN_VERSIONS only), runbook.md and tests/test_runbook.py (BB-1 and "Before the first run" only), and the two documents. Any other change to an existing file is a stop. Where a source proves wrong or silent, stop and ask, with your recommendation.
+4. Run the gate: python3 -I tools/validate.py, then the tests, then both assemblies as in earlier rounds. Test files may run at the same time, in groups, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers. If the two differ, find and run the missing tests before committing.
+   - Commit as one commit, push to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report. Don't fix or rerun anything past a red run.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the diff in short, file by file;
+   - what "before" prints for a path that is cut;
+   - the gate's counts, and both assemblies' file counts;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendations for any open point, with reasoning and sources, including anything else round 4 needs before its first run.
+   Don't start round 4.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a wrong step in an approved plan is a stop, not an edit; a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, and no local path in the files;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including test runs, the gate and gh run watch. Never run a background task, and never wait in a sleep loop for one. If a command still might pass 10 minutes, split it into foreground steps that each fit. If a gh run watch times out before the run ends, run the same watch once more and report; watching again isn't a rerun.
+- US English in documents, code, tests, commit messages and reports (the human's, 2026-12-26; RV31-Q2 A).
+- Build and test output, and every folder that make_fixtures.py makes, go only to a temporary folder outside the repository, and are never committed (S2k, plan.md section 4).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: round 4 (any run, and any claude session, other than claude --help); filing, editing or closing any issue, including the test issue, which is the human's; any gh command beyond those under Network; any change to an existing file beyond those named as foreseen in step 3; check_loading.py, whose cut stays as it is; everything under plugins/; make_fixtures.py and its tests; edit_copy.py and the openings; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation, which the review did; kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges and tags in soorma-dev; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts, including any tool-results folder and the plugin's data folder; rebase, amend or force-push.
+````
