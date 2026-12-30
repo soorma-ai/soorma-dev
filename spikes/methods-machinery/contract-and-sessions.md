@@ -12,8 +12,9 @@ S3e), and the third: the two adapters, and rules that name capabilities (block S
 Step 1a and the two READMEs (block S3h), **round 1 is built**. Of round 2, the first part is built (block S3j), the
 second (block S3l) and the third (block S3n), so **round 2 is built**. Of round 3, the first part is built: the judge and
 its tests (block S3p). So is the second: the openings, the runbook and the edit script (block S3r), so **round 3 is
-built**. No session has run: round 4 is next. The open points of section 5, V-1 to
-V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
+built**. **Round 4 has run**, and all 18 runs pass: one of them after a fix of the judge, and one on its repeat. See
+[its results](../methods-loading/record.md#round-4s-results-recorded-2026-12-30t082531z) in the record. The open points
+of section 5, V-1 to V-13, are all decided as recommended, **A** (block S3b). Where a round below depends on one, it names the point. Round 1
 stops after each of its four parts (RV37-Q1 A, block S3b), which replaces the single stop of reading 2 in V-13. What came
 up in the first part, X-1 to X-8, RV39-Q1 and C-1, before the second, C-2 to C-9, after it, RV41-Q1 and E-1 to E-3, before
 the third, J-1 to J-7 and RV42-Q1, and after it, RV43-Q1 to RV43-Q3, is decided at the end of section 5. So are K-1 to

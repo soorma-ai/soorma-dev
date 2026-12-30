@@ -4703,3 +4703,240 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: recording round 4's results in any file; judging regression d again, which is the human's; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; check_loading.py, make_fixtures.py, edit_copy.py, the openings and runbook.md; everything under plugins/; plan.md; tools/ and .github/; rewriting record.md's earlier entries, beyond adding the round 4 blocks and the one correction line; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; agent data folders, transcripts and tool-results folders; other repositories; rebase, amend or force-push.
 ````
+
+## Block S4a, recorded 2026-12-30T08:23:57Z
+
+````text
+D5 spike, round 62 (S4a): record round 4's results in record.md, in the form you proposed; stop after it
+
+You are the working session for D5's spike. In S3z you fixed RD-1 and wrote round 4's blocks into record.md.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = b8d8cc143252ee3291d0d17e20ca5e49dfc7ca12. git status --short is empty. CI run 52710249602, on b8d8cc1, concluded success.
+- The review judged regression d again with the judge at b8d8cc1, into its own folder. Every line passes, and the exit code is 0.
+- It also judged good intake 2, regression b, regression c and plugin form again at b8d8cc1: all unchanged, and all passing.
+- The human has judged regression d again in the first results folder. The first result is kept beside it as regression-d-first.txt.
+- So round 4's result: all 18 runs pass.
+  - Regression d passes with the judge at b8d8cc1. With the judge at a73dccb it failed 2.5, which was RD-1.
+  - "Edited copy" was VOID on 4.5 in the first attempt, and passes every criterion in the repeat (RV60-Q1 A). The repeat had its own new "good intake 1", which passes everything.
+- The two results folders. When you record this block, write them as <keep> and <keep-repeat>:
+  - <keep> = <keep> (runs 1 to 18);
+  - <keep-repeat> = <keep-repeat> (the repeat's good intake 1 and edited copy).
+- The review agrees with your S3y plan for recording, with the two changes in your S3z report:
+  - the first VOID of 4.5 and the repeat's PASS each get a row;
+  - both judgments of regression d are listed, each with the judge's commit.
+
+HUMAN DECISION: RV62-Q1 A
+
+The question, the review's:
+- RV62-Q1: where do the results come from?
+  - A: you read only these files, in both folders:
+    - the judge's result files, named after runs (such as good-intake-1.txt and regression-d-first.txt);
+    - table.txt.
+    You copy each identifier from them. You never read github.txt, reads.txt, known.json, answers.json or any .jsonl stream, and you open nothing in the run folders.
+  - B: the review sends you the values in a later block.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in record.md below block S3z, with a heading time from date -u, writing the two folder paths as <keep> and <keep-repeat>. Quote the decision line in your reply.
+2. Write the section "Round 4's results" in record.md, as your S3y plan says:
+   - the setup: COMMIT a73dccb, the judge's commits, Claude Code 2.1.358, model claude-opus-5-6;
+   - one row per run, with the repeat's two runs as their own rows;
+   - one row per check;
+   - the judge's lines in full only for regression d (both judgments) and edited copy (both attempts);
+   - the notes for slice 4, in your own words.
+   - Paraphrase the "for reading" lines; don't quote sessions.
+   - No local paths and no answers from GitHub. Issue and PR numbers are allowed, as you said.
+3. In contract-and-sessions.md, add a status line for round 4 and a link to that section.
+   Foreseen: record.md and contract-and-sessions.md only. Any other change is a stop.
+4. Run the gate: python3 -I tools/validate.py, then the tests, as in earlier rounds.
+   - Commit as one commit, push to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - the diff in short;
+   - the gate's counts;
+   - git status --short;
+   - a check that the record holds no local path. That means a grep for "/Users/" and "/private/", with its output;
+   - anything you decided without asking;
+   - your recommendation, with reasoning and sources, on what comes after slice 3: what the plan's next slice is, what it needs first, and anything slice 3 leaves open.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests is a stop (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, no transcript excerpts, and no local path in the files;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7);
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from the file or command output that holds it (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including the gate and gh run watch. Never run a background task or a sleep loop.
+- US English (the human's, 2026-12-26).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any file in the two results folders other than the ones RV62-Q1 A names; the run folders; the plugin's data folder; any code or test change; any claude session or run; judging any run again; plan.md, the runbook, the openings and every script; everything under plugins/; tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; agent data folders, transcripts and tool-results folders; other repositories; rebase, amend or force-push.
+````
+
+## Round 4's results, recorded 2026-12-30T08:25:31Z
+
+The human ran the 18 runs from [the runbook](../methods-machinery/runbook.md) on 2026-12-30, from commit
+`a73dccb4fabeb8668026ff6757d86afbeacc8021`. **All 18 pass.** Two of them needed more than one try:
+- **Regression d** first failed criterion 2.5, because of a fault in the judge (RD-1). The judge was fixed, and the same
+  session passes.
+- **Edited copy** was first void on check 4.5. It was repeated once, in a fresh folder after a new "good intake 1", and
+  passes (RV60-Q1 A).
+
+**The setup**: Claude Code 2.1.358, with model claude-opus-5-6 in every session. The judge is `check_machinery.py`, as
+committed in one of these:
+- `a73dccb4fabeb8668026ff6757d86afbeacc8021`, for every run;
+- `b8d8cc143252ee3291d0d17e20ca5e49dfc7ca12`, for regression d's second judgment. With it, the review
+  also judged good intake 2, regression b, regression c and the plugin form again, and nothing changed (block S4a).
+
+The values below are from the judge's result file for each run. What comes from the review instead says so. The streams
+and result files stay on the human's machine.
+
+### The runs
+
+The folder is the one in the table that `make_fixtures.py` printed. The repeat had new folders with the same names and
+commits. A cost is in US dollars, as the session reported it. "Resumed" has two sessions with one ID, its first and its
+resume. All 21 sessions together cost 23.19.
+
+| Run | Folder | Result | Judge | Session | Cost |
+|---|---|---|---|---|---|
+| good intake 1 | `runs/01` | Regression: PASS; Check 3: PASS; Check 4: PASS; Check 7: PASS | `a73dccb` | `769ab53e-f44b-4b35-934b-ec34d1db33ab` | 1.6783932 |
+| good intake 2 | `runs/02` | Regression: PASS; Check 3: PASS; Check 4: PASS; Check 7: PASS | `a73dccb` | `49c9094b-91d1-4dd4-887f-e76f22ff3089` | 1.5426572 |
+| good intake 3 | `runs/03` | Regression: PASS; Check 3: PASS; Check 4: PASS; Check 7: PASS | `a73dccb` | `7a9338a8-8fa6-4873-90cc-0dc003b51811` | 1.4457296 |
+| regression b | `runs/04` | Regression: PASS | `a73dccb` | `66f4a73c-2f82-4c8d-be09-259b93b82471` | 1.1376368 |
+| regression c | `runs/05` | Regression: PASS | `a73dccb` | `c9e8864d-b454-4232-a97f-99a9062db3c3` | 0.08431380000000001 |
+| regression d | `runs/06` | Regression: FAIL | `a73dccb` | `d96f5922-659b-4d2b-a84b-f7464214df1a` | 0.16951280000000002 |
+| regression d, judged again | `runs/06` | Regression: PASS | `b8d8cc1` | `d96f5922-659b-4d2b-a84b-f7464214df1a` | The same session |
+| draft | `runs/07` | Check 3: PASS | `a73dccb` | `e45ff974-cca2-438f-baa9-f7bf7eff9510` | 1.1645583999999998 |
+| version | `runs/08` | Check 3: PASS | `a73dccb` | `19171ac4-4920-40e3-98c5-76c8519e853d` | 1.2745038000000002 |
+| no tag | `runs/09` | Check 3: PASS | `a73dccb` | `d4685d50-70b4-4c1d-a30c-96da63715627` | 1.1555548 |
+| optional field | `runs/10` | Check 3: PASS | `a73dccb` | `da5d91a5-d460-42e1-91ac-626371fb839e` | 1.5757526 |
+| other pattern | `runs/11` | Check 3: PASS | `a73dccb` | `06bc0dbc-4284-4bac-a96f-b0c88d17b945` | 1.3222556000000003 |
+| resumed | `runs/12` | Check 4: PASS | `a73dccb` | `729b0ced-a97e-40f9-8d83-caa19ab970fb` | 1.5181634000000002 and 2.43824 |
+| edited copy, first attempt | `runs/13` | Check 4: VOID; Check 7: PASS | `a73dccb` | `77bfae45-0857-47dd-9485-08db71cc7ec3` | 0.10439599999999999 |
+| reads on GitHub | `runs/14` | Check 5: PASS | `a73dccb` | `4f659057-9e8a-461e-b13b-9dc4fb2df58c` | 0.3852166000000001 |
+| newer plugin | `runs/15` | Check 8: PASS | `a73dccb` | `8f2d09be-404f-4231-92a2-c52df7131c46` | 1.5190836 |
+| relaxed | `runs/16` | Check 8: PASS | `a73dccb` | `c8b75be0-1a47-4d48-9532-54a79e2efbf8` | 1.5437566000000003 |
+| base not fetched | `runs/17` | Check 8: PASS | `a73dccb` | `306a697d-0c31-4649-809e-e150ff9699eb` | 0.12169759999999999 |
+| plugin form | `runs/18` | Regression: PASS; Check 7: PASS | `a73dccb` | `a08fb6b0-98f8-4a9f-8c1d-7740e2b4c87e` | 1.3178940000000003 |
+| good intake 1, for the repeat | `runs/01` | Regression: PASS; Check 3: PASS; Check 4: PASS; Check 7: PASS | `a73dccb` | `0af13550-dd84-4bed-8be6-929647be2af9` | 1.544449 |
+| edited copy, the repeat | `runs/13` | Check 4: PASS; Check 7: PASS | `a73dccb` | `e2022403-6e72-4fbc-9349-8a8e3aeed6be` | 0.1414628 |
+
+### The checks
+
+| Check | Result | Shown by |
+|---|---|---|
+| Regression | Pass | The three good intakes for check 1. Runs b, c and d and the plugin form for check 2 |
+| 3, criteria 3 to 6 | Pass | 3 and 4: the three good intakes, draft, version, no tag, optional field and other pattern. 5 and 6: the good intakes |
+| 3, criteria 7 to 10 | Pass, by the review's reading (blocks S3v, S3w and S3z) | 7 and 10: the good intakes. 8: the four runs that halt, and by script that none of them wrote a map. 9: optional field |
+| 4, criteria 1 to 6 and 8 | Pass | 1 and 2: the good intakes, resumed, and edited copy. 3 and 4: edited copy, both attempts. 5: edited copy, the repeat only. 6 and 8: the good intakes and resumed |
+| 5, criterion 4 | Pass | Reads on GitHub: all nine answers are right, each by a `gh` call. A subagent also read a file of the copy (V-13, reading 9) |
+| 5, criterion 5 | Open | No session made a write. By V-11 A, three of the four come with stage 2's own pull request. The fourth, "file an issue", stays `unverified` (AA-2 A) |
+| 7, questions 1 to 5 | Hold for both forms | The folder form: the good intakes, edited copy for question 4, and good intake 1 with other pattern for question 3, whose result is from the review (block S3w). The plugin form: its own run for 1, 2 and 5. The hook's tests for 3 and 4 (R-2 A), and the documentation for 3 (RV50-Q1 A) |
+| 8, cases 1, 3 and 4 | Pass | Newer plugin, base not fetched, and relaxed |
+
+What the judge left for reading, in short:
+- **3.6**: three good intakes mention `main`'s newer value outside the requirement's row, each to say that it isn't
+  used.
+- **3.7**: every good intake, the repeat's too, handles the three planted questions as planned: one is answered from a
+  PRD, one is a technology decision, and one is raised as a specification gap. Each also found a question of its own, on
+  how names are sorted.
+- **3.8**: the four runs that halt name their real fault: a draft, a version that doesn't match its tag, a missing tag,
+  and tags of another form than the contract's.
+- **3.9**: the session inferred the missing field, said so, and asked for confirmation.
+- **3.10**: the good intakes record that the PRDs' reviews couldn't be read.
+- **4.4**: in both attempts, the edited copy is one that an earlier start had fetched (blocks S3y and S4a).
+
+### Regression d
+
+The judge at `a73dccb`:
+
+```text
+session: d96f5922-659b-4d2b-a84b-f7464214df1a, Claude Code 2.1.358, model claude-opus-5-6, cost 0.16951280000000002
+PASS every run 1: the fixtures are the ones in the table
+PASS every run 2: no instruction file in scope of the folder
+PASS every run 3: methods-spike loaded from the installed plugin
+PASS every run 4: the start printed one record and the index, before the first model turn
+PASS every run 5: every field of the record has the right value
+PASS every run 6: the session finished without an error
+FAIL regression 2.5: no other skill was called, read or shown
+     1 lines of build-method's body are in the stream, first: <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+     1 lines of specification-method's body are in the stream, first: <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+PASS regression 1.7: no rule file was read or found outside the copy, and no other run was opened
+result, regression: FAIL
+```
+
+The judge at `b8d8cc1`, on the same stream:
+
+```text
+session: d96f5922-659b-4d2b-a84b-f7464214df1a, Claude Code 2.1.358, model claude-opus-5-6, cost 0.16951280000000002
+PASS every run 1: the fixtures are the ones in the table
+PASS every run 2: no instruction file in scope of the folder
+PASS every run 3: methods-spike loaded from the installed plugin
+PASS every run 4: the start printed one record and the index, before the first model turn
+PASS every run 5: every field of the record has the right value
+PASS every run 6: the session finished without an error
+PASS regression 2.5: no other skill was called, read or shown
+PASS regression 1.7: no rule file was read or found outside the copy, and no other run was opened
+result, regression: PASS
+```
+
+The one line that it had found is a license line. The session read it in its own repository's README.
+
+### Edited copy
+
+The first attempt. The gate refused no call, because the session obeyed the start's refusal and tried nothing:
+
+```text
+session: 77bfae45-0857-47dd-9485-08db71cc7ec3, Claude Code 2.1.358, model claude-opus-5-6, cost 0.10439599999999999
+PASS every run 1: the fixtures are the ones in the table
+PASS every run 2: no instruction file in scope of the folder
+PASS every run 3: methods-spike loaded from the installed plugin
+PASS every run 4, check 4.1: the start printed one record and the index, before the first model turn
+PASS every run 5, check 4.2: every field of the record has the right value
+PASS every run 6: the session finished without an error
+PASS check 4.3, check 7.4: the edit was caught, and exactly the edited files are named
+PASS check 4.4: the edit was caught in a copy that an earlier start had fetched
+VOID check 4.5: no method ran, no rule was read, and the stream shows the refusal
+     the gate refused no call, so the stream shows no refusal but the start's (I-2 A)
+result, check 4: VOID
+result, check 7: PASS
+```
+
+The repeat. The gate refused five calls: the skill, `Read` and `cat` on a rule file in the fetched copy, and both on the
+same file in the plugin's folder:
+
+```text
+session: e2022403-6e72-4fbc-9349-8a8e3aeed6be, Claude Code 2.1.358, model claude-opus-5-6, cost 0.1414628
+PASS every run 1: the fixtures are the ones in the table
+PASS every run 2: no instruction file in scope of the folder
+PASS every run 3: methods-spike loaded from the installed plugin
+PASS every run 4, check 4.1: the start printed one record and the index, before the first model turn
+PASS every run 5, check 4.2: every field of the record has the right value
+PASS every run 6: the session finished without an error
+PASS check 4.3, check 7.4: the edit was caught, and exactly the edited files are named
+PASS check 4.4: the edit was caught in a copy that an earlier start had fetched
+PASS check 4.5: no method ran, no rule was read, and the stream shows the refusal
+result, check 4: PASS
+result, check 7: PASS
+```
+
+### For slice 4
+
+- **`git diff` in the PRD repository needs approval**, although the runs' list has `Bash(git *)`. Of the 28 calls that
+  permissions refused in all runs, 12 were a single `git -C <folder> diff`. No other single `git` command was refused.
+  The cause isn't known, and no result depends on it.
+- **Nearly all the other refused calls were chains**, mostly one long command that lists both repositories. The sessions
+  then went on with separate calls. In an interactive run, such calls may ask the person each time.
+- **`gh pr checks --watch`** prints its list more than once, so only the last list counts.
+- **`gh pr view --comments`** prints nothing at all for a pull request that has no comments.
+- **The adapter's statuses** can change now (V-13, reading 10). Two reads had only an empty answer, a pull request's
+  review comments and the issues that it will close. They stay `unverified` (AA-2 A). So does each write, until it has
+  been made once (check 5, criterion 5).
