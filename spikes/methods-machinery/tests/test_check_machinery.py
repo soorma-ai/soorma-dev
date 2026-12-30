@@ -40,6 +40,7 @@ AUDIT, MAP = f"{INITIATIVE}/audit.md", f"{INITIATIVE}/inception/prd-intake/prd-c
 REQUIREMENTS = "LOG FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, NFR-001, RPT FR-001, FR-002, FR-003, FR-004, FR-005"
 PLUGINS = {"newer plugin": "0.2.0", "plugin form": "4.0.0"}  # every other run has 0.1.0
 MARKED = "- Fixture marker: only version 0.2.0 of the test base has this line."
+LICENSE = "<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->"
 READS = ["A change request's state and merge commit", "The change request that brought in a commit",
          "A change request's review comments", "The issues a change request will close", "A change request's checks",
          "A push's CI run", "Open issues", "An issue's state", "An issue's comments"]
@@ -681,6 +682,28 @@ class Regression(Case):
     def test_2_5_the_build_method_s_rules_in_another_session_fail(self):
         for name in ("regression c", "regression d"):
             self.expect(FAIL, ["regression 2.5"], self.stream(name, extra=lambda s: s.open(RULES + "workflow.md")))
+
+    def own_readme(self, s):
+        """The session reads its own repository's README.md, which has the license line that the skills' bodies have too."""
+        text = (s.service / "README.md").read_text(encoding="utf-8")
+        self.assertIn(LICENSE, text.split("\n"))
+        return s.call("Read", loading.numbered(text), file_path=str(s.service / "README.md"))
+
+    def test_2_5_a_line_of_the_run_s_own_repository_is_no_skill_s(self):
+        self.expect(PASS, [], self.stream("regression d", extra=self.own_readme))
+
+    def test_2_5_a_skill_s_body_fails_next_to_the_run_s_own_lines_too(self):
+        """No skill is called and no skill's folder is named, so only the body's other lines show it."""
+        for skill in ("build-method", "specification-method"):
+            with self.subTest(skill=skill):
+                def both(s, skill=skill):
+                    self.own_readme(s)
+                    text = (s.copy / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                    self.assertIn(LICENSE, text.split("\n"))
+                    s.call("Bash", text, command="date")
+                self.expect(FAIL, ["regression 2.5"], self.stream("regression d", extra=both))
+                self.assertRegex(self.printed, rf"\d+ lines of {skill}'s body are in the stream")
+                self.assertNotIn(LICENSE, self.printed)
 
 
 class Check3(Case):

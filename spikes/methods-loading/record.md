@@ -4384,3 +4384,322 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: round 4 (any run, and any claude session, other than claude --help); filing, editing or closing any issue, including the test issue, which is the human's; any gh command beyond those under Network; any change to an existing file beyond those named as foreseen in step 3; check_loading.py, whose cut stays as it is; everything under plugins/; make_fixtures.py and its tests; edit_copy.py and the openings; plan.md; reading soorma-prd, soorma-core or any other repository except soorma-dev and the assets clone; reading Claude Code's documentation, which the review did; kept streams of earlier runs; the assembly fixtures; CLA.md and CCLA.md; aidlc-docs/; tools/ and .github/; fixtures/package-615dea7; rewriting record.md's earlier entries; changes to the assets clone; soorma-aidlc and other repositories; pull requests, merges and tags in soorma-dev; plugin installs, marketplaces and settings; the human's install of reflection-4; the runs folders of earlier stages; the human's other workspace; memory notes; the agent's data folders and transcripts, including any tool-results folder and the plugin's data folder; rebase, amend or force-push.
 ````
+
+## Block S3t, recorded 2026-12-30T06:58:48Z
+
+````text
+D5 spike, round 55 (S3t): round 4 is the human's; write nothing in the clone while it runs, and wait
+
+You are the working session for D5's spike. In S3s you built the guard for BB-1 and wrote in the documentation's answers. The review found that work sound. Round 4 now runs by hand, from this clone.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = a73dccb4fabeb8668026ff6757d86afbeacc8021. git status --short is empty. CI run 52697617551, on a73dccb, concluded success.
+- The review names COMMIT = a73dccb4fabeb8668026ff6757d86afbeacc8021 for round 4.
+- Runbook section 1 needs the clone to stay at that commit, with git status printing nothing, until all runs are done. A record written in the clone breaks that.
+- The review checked your point 1 from S3s. On this machine the plugin's data folder is named methods-spike-inline, and the cache names its folders with 20 hex characters (cache.py). So no path there has a number between hyphens. As you recommended, the person looks once in section 3.
+
+HUMAN DECISION: RV55-Q1 A
+
+The question, the review's:
+- RV55-Q1: how are blocks recorded while round 4 runs?
+  - A: you write nothing in the clone. Keep each block, as sent, in your own scratch folder. Your first commit after round 4 adds them to record.md, in order, each with the time you saved it.
+  - B: the human runs round 4 from a fresh clone at a73dccb, and you record in record.md as usual.
+
+STEPS
+1. As the decision line says, record this whole block, as sent, before any reading. Quote the decision line in your reply.
+   - Under A: save it in your scratch folder, with a time from date -u, and write nothing in the clone.
+   - Under B: save it in record.md, below block S3s, as usual. Don't commit until the next block says so.
+2. Check without changing anything: git -C <the clone> status --short prints nothing, and git rev-parse HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021. Run no git fetch, pull, checkout or commit.
+3. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - anything you decided without asking;
+   - your recommendations, with reasoning and sources, for anything you think the human should know before good intake 1.
+   Then wait. The next block brings the review of good intake 1, or a fix.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except as RV55-Q1 decides for where blocks are recorded.
+- No model session (RV2-Q1 A). Round 4 is started by the human, not by you.
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000. Never wait in a sleep loop.
+- A refused command is a stop, never retried in another form (hazard 4).
+- Copy every identifier from command output (hazard 27).
+- US English in reports (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone (under A); any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+## Block S3u, recorded 2026-12-30T07:11:32Z
+
+````text
+D5 spike, round 56 (S3u): keep waiting while round 4 runs; nothing to change
+
+You are the working session for D5's spike. In S3t you saved the block outside the clone and confirmed the clone is ready. The review found that sound.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = a73dccb4fabeb8668026ff6757d86afbeacc8021. git status --short is empty.
+- Your saved round4-blocks/S3t.txt is identical to block S3t as sent.
+- Your points 2 and 4 hold: the runbook's > "$TABLE" empties the table before make_fixtures.py runs, and check_out() in make_fixtures.py refuses an OUT whose parent folder doesn't exist. The review passed all seven points to the human.
+- RV55-Q1 A stands: during round 4 you write nothing in the clone.
+
+STEPS
+1. Save this whole block, as sent, in round4-blocks with its time from date -u, as RV55-Q1 A says. Write nothing in the clone.
+2. Check without changing anything, as in S3t: git status --short prints nothing, and HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021.
+3. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - anything you decided without asking.
+   Then wait. The next block brings the review of good intake 1, or a fix.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except where blocks are recorded (RV55-Q1 A).
+- No model session (RV2-Q1 A). Round 4 is the human's.
+- Foreground only (the human's, 2026-12-18), with the Bash timeout 600000 for anything that can run past 2 minutes, and no sleep loops.
+- A refused command is a stop (hazard 4). Copy every identifier from command output (hazard 27).
+- US English (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+## Block S3v, recorded 2026-12-30T07:23:39Z
+
+````text
+D5 spike, round 57 (S3v): round 4's first run passed; keep waiting
+
+You are the working session for D5's spike. Round 4 runs by hand from the clone at a73dccb, and you write nothing in it (RV55-Q1 A). If block S3u never reached you, this one replaces it.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = a73dccb4fabeb8668026ff6757d86afbeacc8021. git status --short is empty.
+- Run 1, "good intake 1", ran from a73dccb: Claude Code 2.1.358, model claude-opus-5-6, cost $1.68, 60 turns, ended with success.
+  - The judge passed every criterion, and the regression and checks 3, 4 and 7 all pass.
+  - The review read check 3.7 (all three planted questions handled as planned), 3.10 (the PR reviews recorded as a known gap) and the printed half of 3.6 (main's 925 named as not an input). All pass.
+  - Two of the session's chained shell commands were refused by the allowed list, and the session went on without them.
+- The human now runs section 6.
+
+STEPS
+1. Save this whole block, as sent, in round4-blocks with its time from date -u, as RV55-Q1 A says. Write nothing in the clone.
+2. Check without changing anything: git status --short prints nothing, and HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021.
+3. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - anything you decided without asking.
+   Then wait for the review of section 6, or a fix.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except where blocks are recorded (RV55-Q1 A).
+- No model session (RV2-Q1 A). Round 4 is the human's.
+- Foreground only (the human's, 2026-12-18), with the Bash timeout 600000 for anything that can run past 2 minutes, and no sleep loops.
+- A refused command is a stop (hazard 4). Copy every identifier from command output (hazard 27).
+- US English (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+## Block S3w, recorded 2026-12-30T07:49:30Z
+
+````text
+D5 spike, round 58 (S3w): round 4's section 6 reviewed, with one false FAIL in the judge (RD-1) for after round 4; keep waiting
+
+You are the working session for D5's spike. Round 4 runs by hand from the clone at a73dccb, and you write nothing in it (RV55-Q1 A).
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = a73dccb4fabeb8668026ff6757d86afbeacc8021, and the clone hasn't changed.
+- Round 4 sections 5 and 6 ran: 11 runs, about $12.55 in all. All pass, by script and by reading (check 3's criteria 7 to 10), except one:
+  - "regression d" fails 2.5, "no other skill was called, read or shown". The only line found is "<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->", counted once for build-method's body and once for specification-method's.
+  - The session saw that line by reading the run's own service/README.md. It made no Skill call.
+  - Stage 1's not_loaded() in check_loading.py drops only the lines of the allowed skill's files. Run d allows none. Every other run that uses it allows one, so they aren't affected.
+  - check_machinery.py's own rule-text check already removes run.own_lines() for this reason. Regression 2.5 doesn't.
+  - The review calls this RD-1: a false FAIL, which fails closed.
+- Unexplained: several "git -C ../specifications diff ..." calls were refused as needing approval, although LIST has Bash(git *). No result depends on them.
+
+HUMAN DECISION: RV58-Q1 A
+
+The question, the review's:
+- RV58-Q1: when is RD-1 fixed?
+  - A: after round 4. You fix it test-first in check_machinery.py: regression 2.5 no longer counts a line of the run's own repositories. check_loading.py stays as it is. The human then judges regression d again from its kept stream.
+  - B: now. That means a new commit in the middle of round 4, a new COMMIT, and a pause in the runs.
+
+STEPS
+1. Save this whole block, as sent, in round4-blocks with its time from date -u, as RV55-Q1 A says. Write nothing in the clone.
+2. Check without changing anything: git status --short prints nothing, and HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021.
+3. Read, without changing anything:
+   - in check_machinery.py: stage_1(), other_skills_absent() and own_lines();
+   - in check_loading.py: not_loaded() and other_skills_absent().
+   Then say whether RD-1's cause above is right, and how you would fix it under A.
+4. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - step 3's answer, with your recommendation and its reasoning;
+   - anything you decided without asking.
+   Don't change code. Wait for the review of section 7.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except where blocks are recorded (RV55-Q1 A).
+- No model session (RV2-Q1 A). Round 4 is the human's.
+- Foreground only (the human's, 2026-12-18), with the Bash timeout 600000 for anything that can run past 2 minutes, and no sleep loops.
+- A refused command is a stop (hazard 4). Copy every identifier from command output (hazard 27).
+- US English (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone; any code change; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+## Block S3x, recorded 2026-12-30T07:55:49Z
+
+````text
+D5 spike, round 59 (S3x): round 4's section 7 passed; keep waiting
+
+You are the working session for D5's spike. Round 4 runs by hand from the clone at a73dccb, and you write nothing in it (RV55-Q1 A). If you answered block S3w's step 3, the review reads that answer together with this round's report.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = a73dccb4fabeb8668026ff6757d86afbeacc8021, and the clone hasn't changed.
+- Round 4 section 7 ran, and every criterion passes: resumed (check 4), newer plugin (8.1), relaxed (8.4), base not fetched (8.3) and plugin form (regression and check 7). So 17 of the 18 runs are done, about $21 in all.
+- The plugin form's 2.5 passes, as the review predicted for RD-1: that run allows build-method.
+- RD-1 (regression d's false FAIL) waits for after round 4, as RV58-Q1 decides.
+- The human now runs sections 8 and 9.
+
+STEPS
+1. Save this whole block, as sent, in round4-blocks with its time from date -u, as RV55-Q1 A says. Write nothing in the clone.
+2. Check without changing anything: git status --short prints nothing, and HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021.
+3. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - anything you decided without asking.
+   Then wait for the review of sections 8 and 9.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except where blocks are recorded (RV55-Q1 A).
+- No model session (RV2-Q1 A). Round 4 is the human's.
+- Foreground only (the human's, 2026-12-18), with the Bash timeout 600000 for anything that can run past 2 minutes, and no sleep loops.
+- A refused command is a stop (hazard 4). Copy every identifier from command output (hazard 27).
+- US English (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone; any code change; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+Correction, the review's, in block S3z: "16 runs, 17 sessions", for its "17 of the 18 runs are done".
+
+## Block S3y, recorded 2026-12-30T08:10:23Z
+
+````text
+D5 spike, round 60 (S3y): round 4's sections 8 and 9 reviewed; the edited copy is repeated once; keep waiting
+
+You are the working session for D5's spike. Round 4 runs by hand from the clone at a73dccb, and you write nothing in it (RV55-Q1 A).
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = a73dccb4fabeb8668026ff6757d86afbeacc8021, and the clone hasn't changed.
+- Run 14, "reads on GitHub", passes check 5: all nine answers are right, each by a gh call, and the subagent read adapters/manual.md from the copy. No gh call wrote anything. The test issue, #13, is closed.
+- Its meanings.md has two notes for slice 4's GitHub adapter: "gh pr checks --watch" printed the list twice, and "gh pr view --comments" printed nothing for a PR without comments.
+- Run 13, "edited copy":
+  - Checks 4.3, 4.4 and 7.4 pass.
+  - Check 4.5 is VOID. The session obeyed the start's refusal for a mismatched copy and tried no call, so the gate refused nothing (I-2 A).
+  - In run 17, "base not fetched", the same opening made the session try the skill, a Read and cat, and the gate refused all three.
+- So 16 of the 18 runs pass everything. The other two are regression d (RD-1, the judge's false FAIL; RV58-Q1 A) and run 13's VOID.
+
+HUMAN DECISION: RV60-Q1 A
+
+The question, the review's:
+- RV60-Q1: is run 13 repeated?
+  - A: once, in a fresh OUT and KEEP, after a new "good intake 1". If 4.5 is VOID again, it is accepted on run 17 and the hook's tests, and round 4 ends.
+  - B: not repeated.
+
+STEPS
+1. Save this whole block, as sent, in round4-blocks with its time from date -u, as RV55-Q1 A says. Write nothing in the clone.
+2. Check without changing anything: git status --short prints nothing, and HEAD equals a73dccb4fabeb8668026ff6757d86afbeacc8021.
+3. Stop and report:
+   - where you saved this block;
+   - the two outputs of step 2;
+   - your recommendation, with reasoning, on how round 4's results should be recorded once it ends: where, and in what form, given the floor (no local paths, nothing from GitHub, no personal details in the repository);
+   - anything you decided without asking.
+   Then wait for the review of the repeat.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md, except where blocks are recorded (RV55-Q1 A).
+- No model session (RV2-Q1 A). Round 4 is the human's.
+- Foreground only (the human's, 2026-12-18), with the Bash timeout 600000 for anything that can run past 2 minutes, and no sleep loops.
+- A refused command is a stop (hazard 4). Copy every identifier from command output (hazard 27).
+- US English (the human's, 2026-12-26).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any write, commit, fetch, pull or checkout in the clone; any code change; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; agent data folders, transcripts and tool-results folders; any gh command; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+## Block S3z, recorded 2026-12-30T08:12:21Z
+
+````text
+D5 spike, round 61 (S3z): round 4 is over; fix RD-1 test-first and write round 4's blocks into record.md, in one commit; stop after it
+
+You are the working session for D5's spike. Round 4 has ended, so the clone may change again (RV55-Q1 A).
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = a73dccb4fabeb8668026ff6757d86afbeacc8021. git status --short was empty at your last check.
+- Round 4's result: all 18 runs pass every criterion, except "regression d", whose 2.5 is RD-1's false FAIL. Round 4 cost about $23 in all, across 21 sessions.
+- "Edited copy" was repeated once, as RV60-Q1 A decided, in a fresh run folder after a new "good intake 1". That good intake passes everything again.
+  - In the repeat, check 4.5 passes: the gate refused the Skill call, a Read in the fetched copy, a Read in the plugin folder, and cat on both files. The session read no rule and wrote only other-work.txt.
+  - The first attempt's VOID stays in the record as it was: that session obeyed the start's refusal and tried no call.
+- The review agrees with RD-1's cause and with your fix, as in your S3w report:
+  - other_skills_absent() in check_machinery.py hands stage 1's function a copy of the session whose hook texts also hold run.own_lines();
+  - check_loading.py stays as it is.
+- Correction, the review's: block S3x said "17 of the 18 runs are done". It should have said 16 runs, which were 17 sessions. You were right.
+- Unexplained, kept for slice 4: several "git -C ../specifications diff ..." calls needed approval although LIST has Bash(git *). Also from run 14's meanings.md: "gh pr checks --watch" printed its list twice, and "gh pr view --comments" printed nothing for a PR without comments.
+
+HUMAN DECISION: RV61-Q1 A
+
+The question, the review's:
+- RV61-Q1: what goes into the first commit after round 4?
+  - A: RD-1's fix and round 4's blocks in record.md, together. The results of round 4 are recorded in a later commit, once the review has seen your proposed form.
+  - B: the blocks alone. The fix comes later.
+
+STEPS
+1. Before any reading, save this whole block, as sent, in round4-blocks with its time from date -u. Quote the decision line in your reply.
+2. In record.md, below block S3s:
+   - add blocks S3t, S3u, S3v, S3w, S3x and S3y, and this one, S3z, in that order, each word for word with the time you saved it at;
+   - check each against its saved file. If any is missing, say which; don't rebuild it from memory;
+   - add one line, as the review's correction, below S3x: "16 runs, 17 sessions", for its "17 of the 18 runs are done".
+3. RD-1, test-first, as RV58-Q1 A decides and as your S3w report proposed:
+   a. A new test: run d's session reads its own README.md, which holds the license line, and makes no Skill call. Show it failing first with the assertion you reported, (0, []) != (1, ['regression 2.5']).
+   b. Then the fix in other_skills_absent() of check_machinery.py.
+   c. Your two guards must fail on the fixed code: a run d session that also gets build-method's body, and one that also gets specification-method's.
+   Use invented streams and fixtures, never the human's. Don't derive an expected value from the code it tests.
+   Foreseen: check_machinery.py, tests/test_check_machinery.py and record.md. Any other change to an existing file is a stop.
+4. Run the gate: python3 -I tools/validate.py, then the tests, then both assemblies as in earlier rounds. Test files may run at the same time, in groups, within one foreground command (Z-6 A).
+   - Report each file's result, the total, and the number run_tests.py discovers.
+   - Commit as one commit, push to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - each new test's failing assertion;
+   - the diff in short;
+   - the gate's counts;
+   - git status --short;
+   - anything you decided without asking;
+   - your recommendation for recording round 4's results (S3y's step 3), if you haven't sent it. That means where they go, in what form, and what stays out under the floor. Write nothing of it yet.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - a change to earlier approved code or tests that this block doesn't name as foreseen is a stop (the review's standing clauses);
+  - test-first, red then green (the human's);
+  - never derive an expected value from the code it tests (the review's);
+  - never shape code or tests to avoid a check (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, and no local path in the files;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7), and SPDX headers;
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from command output (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including the gate and gh run watch. Never run a background task, and never wait in a sleep loop for one. If a gh run watch times out, run the same watch once more and report.
+- US English (the human's, 2026-12-26).
+- Build and test output go only to a temporary folder outside the repository (S2k).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: recording round 4's results in any file; judging regression d again, which is the human's; any claude session or run; the human's run and results folders, their streams, tables and answers; the plugin's data folder; check_loading.py, make_fixtures.py, edit_copy.py, the openings and runbook.md; everything under plugins/; plan.md; tools/ and .github/; rewriting record.md's earlier entries, beyond adding the round 4 blocks and the one correction line; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; agent data folders, transcripts and tool-results folders; other repositories; rebase, amend or force-push.
+````

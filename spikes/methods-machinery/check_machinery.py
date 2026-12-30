@@ -31,6 +31,7 @@ the copy that the session read. It starts no session, changes nothing, and uses 
 """
 
 import argparse
+import copy
 import fnmatch
 import functools
 import hashlib
@@ -463,7 +464,11 @@ def no_rules_from_elsewhere(run, s):
 
 def other_skills_absent(named):
     def judged(run, s):
-        problems = [Breach(problem) for problem in loading.other_skills_absent(s, named)]
+        # A line of the run's own repositories is no sign of a skill, such as the license line, which the skills' bodies have
+        # too. Stage 1's function leaves out what the hooks printed, so it gets a view of the session with these added (RD-1).
+        view = copy.copy(s)
+        view.hooks = [*s.hooks, (None, None, "\n".join(sorted(run.own_lines())))]
+        problems = [Breach(problem) for problem in loading.other_skills_absent(view, named)]
         if named != BUILD:  # The build method's rules are in the copy now, not in its skill's folder.
             problems += [Breach(f"{call['tool']} named {rel} in the copy") for call in s.calls for rel in s.in_copy(call)
                          if rel.startswith("build-method")]
