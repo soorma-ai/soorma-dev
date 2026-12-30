@@ -4940,3 +4940,82 @@ result, check 7: PASS
 - **The adapter's statuses** can change now (V-13, reading 10). Two reads had only an empty answer, a pull request's
   review comments and the issues that it will close. They stay `unverified` (AA-2 A). So does each write, until it has
   been made once (check 5, criterion 5).
+
+## Block S4b, recorded 2026-12-30T08:41:30Z
+
+````text
+D5 spike, round 63 (S4b): slice 3 is complete; plan slice 4, starting with how check 6 is judged; no code; stop after the plan
+
+You are the working session for D5's spike. In S4a you recorded round 4's results.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = d02c82c19ce53f3967605386c38127a98ce38543. git status --short is empty. CI run 52712750294, on d02c82c, concluded success.
+- The review checked "Round 4's results" in record.md against each run it reviewed: session IDs, costs (23.19 for 21 sessions), both judgments of regression d, and both attempts of the edited copy. All match. A grep finds no local path, user name or email address in the two files.
+- So slice 3 is complete.
+- Check 4's criterion 7 is on the hook's tests, as contract-and-sessions.md says ("Not repeated in a session"). The results table leaves it out by design.
+- An observation of the review's, not from documentation:
+  - Claude Code keeps each interactive session's transcript as a JSONL file. The review reads such files to review you.
+  - Their events are user and assistant messages, with tool_use and tool_result content.
+  - The review hasn't checked whether hook output appears in them as it does in a stream-json stream, or whether their shape is documented.
+
+HUMAN DECISION: RV63-Q1 A
+
+The question, the review's:
+- RV63-Q1: how does slice 4 begin?
+  - A: a written plan first, with no code. It follows the three parts you recommended in S4a, with a stop after each:
+    1. the adapter;
+    2. check 6's part of the judge, test-first;
+    3. check 6's opening and runbook, after which the human runs it.
+    The plan's first open point is where check 6's evidence comes from.
+  - B: start with part 1, the adapter, and settle the evidence question in part 2.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in record.md below block S4a, with a heading time from date -u. Quote the decision line in your reply.
+2. Read plan.md, sections 5 (check 6) and 9 (slice 4's row), and whatever else you need of soorma-dev. Read nothing outside soorma-dev and the assets clone.
+3. Write slice 4's plan in a new document under spikes/methods-machinery/, named as you judge best, in the form of contract-and-sessions.md:
+   - what slice 4 builds, in its three parts, each with a stop;
+   - what each part rests on;
+   - check 6's criteria, and for each one where its evidence comes from;
+   - its open points, each with an ID, options and your recommendation, with reasoning and sources. The first is where check 6's evidence comes from.
+     - Weigh at least: the session's transcript handed over by the human, the review's observation above; the session's own files in the run folder; and the human's notes.
+     - Say what you would need confirmed in Claude Code's documentation. The review reads it; you don't.
+   - the cost and the human's time, as far as the plan can say;
+   - what stays open from slice 3: check 5's writes, the refused git diff, the two reads with only empty answers, and slice 5's items.
+   Add one status line to contract-and-sessions.md that points to the new plan.
+   Foreseen: the new document, contract-and-sessions.md and record.md. Any other change is a stop.
+4. Run the gate: python3 -I tools/validate.py, then the tests, as in earlier rounds.
+   - Commit as one commit, push to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status.
+   - If CI fails, read its log with gh run view <run ID> --log-failed, then stop and report.
+5. Stop and report:
+   - the SHA and the CI run ID, with its conclusion;
+   - the plan in short;
+   - each open point with your recommendation;
+   - the gate's counts;
+   - git status --short;
+   - anything you decided without asking.
+   Don't start part 1.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation, and stop once (the review's standing clauses);
+  - read the whole of what the plan depends on first, collect every open point, and stop once, most critical first (the review's standing clauses);
+  - a change to earlier approved code or tests is a stop (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, no transcript excerpts, and no local path in the files;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7);
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from the file or command output that holds it (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry of the same command, then a stop (the review's standing clauses).
+- Every deferred part keeps a seam, so later work is incremental, not rework (the human's).
+- Prove value first: the riskiest assumption first, at minimal scope (the human's).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000, including the gate and gh run watch. Never run a background task or a sleep loop.
+- US English (the human's, 2026-12-26).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: any code, test, adapter or script change; part 1 of slice 4 and beyond; any claude session or run; reading any transcript, stream or tool-results folder, including the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); everything under plugins/ (read only); tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````

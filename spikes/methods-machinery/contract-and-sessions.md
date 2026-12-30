@@ -23,6 +23,9 @@ G-1 to G-4 and L-1 to L-4, for its second, and B-1 to B-4 and O-1 to O-5, for it
 (RV50-Q2 A), they are R-1 to R-3 and RV50-Q1, for its first part I-1 to I-7 and RV51-Q1, and for its second PT-1 to PT-4 and
 AA-1 to AA-4. BB-1 and RV54-Q1, and what Claude Code's documentation says, come after round 3 (block S3s).
 
+**What comes next**: slice 4, a small build judged by check 6, is planned in [build-and-check-6.md](build-and-check-6.md)
+(block S4b).
+
 **What it rests on**:
 - [the plan](plan.md): the slice's row in section 9, the checks in section 5, and OP2, OP3, OP8 and OP10 in section 11;
 - [assembly.md](assembly.md), [session-start.md](session-start.md) and [names-and-fixtures.md](names-and-fixtures.md),
