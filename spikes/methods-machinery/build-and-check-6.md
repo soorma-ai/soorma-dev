@@ -7,9 +7,10 @@ of its runs ended at or before the first gate. This slice shows the rest: a team
 builds one small tool, from intake to *Build and Test*. It is judged by check 6 in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S4b ([the record](../methods-loading/record.md)). **Part 1, the adapter, is built** (block
-S4c). Of part 2, group 2a comes next (RV65-Q1 A, block S4d). The open points of section 4, CK-1 to CK-10, are all
-decided as recommended, **A**, with the stop of CK-8 at $40 (block S4c). The same block decides RV64-Q1 A, part 1 with a
-stop after it, and RV64-Q2 A, a comparison that checks part 2's reader before check 6.
+S4c). **Group 2a, the reader and the comparison, is built** (block S4e), and waits for the human's comparison run. Group
+2b comes after it. The open points of section 4, CK-1 to CK-10, are all decided as recommended, **A**, with the stop of
+CK-8 at $40 (block S4c). The same block decides RV64-Q1 A, part 1 with a stop after it, and RV64-Q2 A, a comparison that
+checks part 2's reader before check 6.
 
 **What it rests on**:
 - [the plan](plan.md): check 6 in section 5, slice 4's row in section 9, OP7 A and RV8-Q2 B in section 11;
@@ -47,7 +48,7 @@ There are three, with a stop after each (RV63-Q1 A). Part 2 has two groups, 2a a
 
 ### Part 2: the judge's part
 
-2a makes the reader and the comparison, and 2b the rest.
+2a makes the reader, `transcript.py`, and the comparison, `compare_transcripts.py`. 2b makes the rest.
 
 - A new part joins the judge's list, as slice 3's seam foresaw. It judges criteria 1 to 5 and 8, prints 6, 7 and 9 as
   "for reading", and never as passed.
@@ -123,7 +124,7 @@ All are under `code.claude.com/docs/en/`. "Observed" is what the review saw in r
 | 8 | Do `--session-id` and `--resume` work in an interactive session? | Yes. The ID must be a valid UUID | Documented, `cli-reference` | The runbook fixes the ID before the start, as stage 1 did |
 | 9 | Could C, the recorder, be built? | Yes. A hook's input names the tool, its input and its result, and `--plugin-dir` can be repeated. A refused call fires no event for a failure | Documented, `hooks`, and for `--plugin-dir` `cli-reference` | C stays the named fallback. It would miss why a call was refused, as A does |
 
-**The form that the reader is made for**, by the names of the keys, is in block S4c. Its values there are invented.
+**The form that the reader is made for**, by the names of the keys, is in blocks S4c and S4e. Their values are invented.
 
 ## 4. Open points
 
@@ -151,6 +152,21 @@ needed.
 - **The comparison comes before the first run** (RV64-Q2 A). It checks tool calls, and those of subagents. It can't
   check what a `claude -p` run doesn't have: a person's messages at a gate, an approval, or an answer picked from a
   list. So the first look stays.
+
+### Decided for group 2a
+
+These came up before its code (block S4d), and are decided in block S4e.
+
+| ID | Question | Decision |
+|---|---|---|
+| TR-1 | When are two calls equal, and what may the output say? | **A**: the same ID, tool, input, success and result. The output names the fields that differ, and never shows what is in them |
+| TR-2 | How are a subagent's calls matched? | **C**: by the call that started it. Its meta file names that call, and so does the start call's result, by the ID in the file's name. The stream marks the subagent's events with it. A file with no start call, or a start call with no file, counts as differing |
+| TR-3 | What if two lists can't be compared? | **A**: the run's line gives a short reason, and the run counts as differing |
+| TR-4 | How are the two streams of "resumed" joined? | **A**: by the runbook's file names. Both must name the same session |
+| TR-5 | Must all of round 4's runs be there? | **A**: yes, all 18, and at least one stream of the repeat |
+| RV66-Q1 | Smaller choices | **A**: two files, transcripts found at any depth, the repeat's runs marked, and another version of Claude Code shown but not counted |
+
+For 2b this means that the transcript itself shows a missing subagent's file, with no stream beside it.
 
 ### Why the transcript, for CK-1
 
@@ -243,9 +259,9 @@ A change to approved code or tests is a stop, unless a block names it. These fol
 |---|---|---|
 | `adapters/github.md` in the package | Seven statuses, three meanings | 1 |
 | `tests/test_adapters.py` | The pinned status becomes the typed list of the seven | 1 |
-| `make_fixtures.py` and `tests/test_make_fixtures.py` | The 19th run (CK-3) | 2 |
-| `check_machinery.py` and `tests/test_check_machinery.py` | The new part, its reader and the first look. No earlier criterion changes | 2 |
-| The same two files (RV64-Q2 A) | The comparison command, and the version that the reader was checked on. The stream's reader is used as it is | 2 |
+| `make_fixtures.py` and `tests/test_make_fixtures.py` | The 19th run (CK-3) | 2b |
+| `check_machinery.py` and `tests/test_check_machinery.py` | The new part and the first look. No earlier criterion changes | 2b |
+| `transcript.py`, `compare_transcripts.py` and their tests, all new (RV64-Q2 A) | The reader, with the version that it is made for, and the comparison. The stream's reader is used as it is | 2a |
 | `openings/` and `tests/test_runbook.py` | A new opening. The test that no opening leads to a commit keeps its four, and a new one covers the fifth | 3 |
 | This document, `contract-and-sessions.md` and the record | Status lines and results | Each |
 

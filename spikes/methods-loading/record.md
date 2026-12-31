@@ -5247,3 +5247,85 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: part 2b and beyond, including check 6's criteria, the 19th run, the first look, the opening and the runbook; running the comparison, which the human does; any claude session or run; reading any transcript, stream or tool-results folder, including round 4's, the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); check_loading.py (read only); everything under plugins/ except plugins/methods-spike/adapters/github.md; tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
 ````
+
+## Block S4e, recorded 2026-12-31T09:12:37Z
+
+````text
+D5 spike, round 66 (S4e): TR-1 to TR-5 answered; build part 2a, the transcript reader and the comparison, test-first; push; stop after 2a
+
+You are the working session for D5's spike. In S4d you made commit f66df7c and stopped with TR-1 to TR-5 before part 2a's code.
+
+VERIFIED STATE (review, 2026-12-31)
+- soorma-dev local HEAD = f66df7c7cc80e6e838b89ddd95bcdfede4db1408, one commit ahead of origin/dev = 9cc7c404c80583a3cba9c733a97a9c625fcec05c, and not pushed. git status --short is empty.
+- The review read f66df7c's diff:
+  - the adapter's sentence on "Open issues", the test's new entry and its rename to test_the_meanings_are_exact, the plan's split of part 2, and section 3's pages are all as the block asked;
+  - its message passes the closing-keyword scan and carries the trailer;
+  - no local path, user name or email address was added.
+- The human copied round 4's transcripts: 20 session folders, at a place written <transcripts> here. <keep> holds 19 streams: one for each of the 18 runs, plus resumed-resume.jsonl. <keep-repeat> holds 2: good-intake-1.jsonl and edited-copy.jsonl.
+- The review's observation on Claude Code 2.1.358, from the run "reads on GitHub", by key names only. The values are invented:
+  - <session-id>/subagents/agent-<id>.jsonl has a sibling, agent-<id>.meta.json, with keys including "toolUseId": "toolu_X" (the ID of the call that started the subagent), "agentType", "description" and "finished".
+  - The call that starts a subagent is a tool_use named "Agent" in the main transcript.
+  - Its result is a user event whose "toolUseResult" holds "agentId": "<id>", the same <id> as in the file name.
+  - Every event in the subagent's file carries "agentId": "<id>", "isSidechain": true, and the main session's "sessionId".
+  - In the stream, the subagent's events carry "parent_tool_use_id": "toolu_X".
+  These are observed, not documented: the sessions page calls the format internal.
+
+HUMAN DECISION: TR-1 A; TR-2 C; TR-3 A; TR-4 A; TR-5 A; RV66-Q1 A
+
+TR-1 to TR-5 are your questions, with your options in your S4d report. TR-2 C uses the link above: agent-<id>.meta.json's toolUseId, or the start call's toolUseResult.agentId, matched with the stream's parent_tool_use_id.
+The review's question:
+- RV66-Q1: your four smaller choices in S4d, which are the reader and comparison in separate files, transcripts found at any depth, repeat runs marked, and another version shown but not counted as a difference.
+  - A: as you proposed.
+  - B: the human names changes.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in record.md below block S4d, with a heading time from date -u. Quote the decision line in your reply.
+2. Build part 2a as decided, test-first, as block S4d's step 5 says (a to d), with these answers:
+   - TR-1 A: the field that differs is printed by name, never its content;
+   - TR-2 C: each subagent file is matched to its start call through toolUseId or agentId, and to the stream's group through parent_tool_use_id. A subagent file with no start call, or a start call with no file, counts as differing and is printed as such;
+   - TR-3 A, TR-4 A, TR-5 A, and RV66-Q1 A.
+   Every test's events are invented and typed in the test, in the shape that blocks S4c and S4e give.
+   Foreseen: as in S4d step 5, new files under spikes/methods-machinery/ for the reader, the comparison and their tests; build-and-check-6.md's status line and the section that the answers settle; record.md. No earlier criterion, test or reader changes. Any other change is a stop.
+   If the build shows an open point that these answers don't settle, stop with it before going further, with options and your recommendation.
+3. Gate, then commit 2a as one commit. Push both commits, f66df7c and 2a, to origin dev. Watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status. If CI fails, read gh run view <run ID> --log-failed, then stop and report.
+4. Stop and report:
+   - the SHAs and the CI run ID, with its conclusion;
+   - each red assertion and the green results;
+   - the gate's counts;
+   - the comparison's exact command, ready for the human with <keep>, <keep-repeat> and <transcripts> as placeholders;
+   - what it prints for an invented agreeing run, a differing one, one with a subagent and one that can't be compared;
+   - git status --short;
+   - anything you decided without asking.
+   Don't start 2b, and don't run the comparison.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation (the review's standing clauses);
+  - read the whole group first, collect every open point, and stop once, most critical first (the review's standing clauses);
+  - a change to earlier approved code or tests is a stop unless step 2 names it (the review's standing clauses);
+  - never shape code or tests to avoid a check; a red check is fixed, never rerun until it passes (the review's standing clauses);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, no transcript excerpts, and no local path in the files. The tests' events are invented;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7);
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from the output that holds it (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry, then a stop (the review's standing clauses).
+- Test-first, red then green (the human's).
+- Every deferred part keeps a seam (the human's): the list of calls between reader and criteria (section 7). Prove value first (the human's).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000. Never run a background task or a sleep loop.
+- US English (the human's, 2026-12-26).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 2b and beyond, including check 6's criteria, the 19th run, the first look, the opening and the runbook; running the comparison, which the human does; any claude session or run; reading any transcript, stream or tool-results folder, including round 4's, the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); check_loading.py (read only); everything under plugins/; tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+**Group 2a of slice 4**, in block S4e: `transcript.py` reads a session's transcript into its list of calls, and
+`compare_transcripts.py` compares round 4's transcripts with its streams. Both were built test-first: 16 and 23 tests, all
+of which failed on an empty file or stub first. Every event in them is invented. **The comparison hasn't run on the real
+transcripts.** The human runs it, and the reader is ready only if every run agrees (RV64-Q2 A).
