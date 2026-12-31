@@ -53,7 +53,7 @@ its content with the branch.
 - **CLI**: `gh pr view {n} --repo {repo} --json state,mergeCommit`
 - **By hand**: The label under the pull request's title, and the line "merged commit … into …" near the end of its
   *Conversation* tab
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### The change request that brought in a commit
 
@@ -62,13 +62,13 @@ its content with the branch.
 - **Source**: A merged pull request whose `mergeCommit` is the commit
 - **CLI**: `gh pr list --repo {repo} --state merged --search {sha} --json number,title,mergeCommit`
 - **By hand**: The commit's page, which names the pull request beside the branch, below the commit's message
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### A change request's review comments
 
 - **Meaning**: GitHub keeps three kinds: the conversation, the text of each review, and comments on single lines of
   code. Read all three. As far as is known, the first command below leaves out the third kind, which the second one
-  reads. That is unverified too.
+  reads. That is unverified too. For a pull request without comments, the first command prints nothing.
 - **Source**: The pull request's comments, its reviews, and its comments on lines
 - **CLI**: `gh pr view {n} --repo {repo} --comments`, and `gh api --paginate repos/{repo}/pulls/{n}/comments`
 - **By hand**: The pull request's *Conversation* tab, with every resolved or hidden thread opened
@@ -86,21 +86,23 @@ its content with the branch.
 ### A change request's checks
 
 - **Meaning**: Every check on the pull request's newest commit, not only those that the branch requires. Just after a
-  push there may be none yet, and that isn't a pass.
+  push there may be none yet, and that isn't a pass. A wait for them can print the list more than once, and only the
+  last one counts.
 - **Source**: The result of each check on the newest commit
 - **CLI**: `gh pr checks {n} --repo {repo} --watch`, which waits until all have finished
 - **By hand**: The list of checks at the end of the pull request's *Conversation* tab, with all of them shown
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### A push's CI run
 
-- **Meaning**: The runs of GitHub Actions on the pushed commit, one for each workflow. Just after the push there may be
-  none yet. Another CI system reports only a check on the commit, and has no run here.
+- **Meaning**: The runs of GitHub Actions on the pushed commit. One workflow can have more than one, such as one for the
+  push and one for a pull request. Just after the push there may be none yet. Another CI system reports only a check on
+  the commit, and has no run here.
 - **Source**: The `conclusion` of every run whose `headSha` is the pushed commit
 - **CLI**: `gh run list --repo {repo} --commit {sha} --json databaseId,headSha,status,conclusion`, then for each run
   `gh run watch {id} --repo {repo} --exit-status`, which waits until it has finished
 - **By hand**: The repository's *Actions* tab, in the runs of that commit
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### Open issues
 
@@ -110,7 +112,7 @@ its content with the branch.
 - **CLI**: `gh issue list --repo {repo} --state open --label {label} --limit 500`, or with `--search "{words}"` in place
   of the label
 - **By hand**: The repository's *Issues* tab, filtered by the label or the words
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### An issue's state
 
@@ -119,7 +121,7 @@ its content with the branch.
 - **Source**: The issue's `state` and `stateReason`
 - **CLI**: `gh issue view {n} --repo {repo} --json state,stateReason,closedAt`
 - **By hand**: The label under the issue's title
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ### An issue's comments
 
@@ -128,7 +130,7 @@ its content with the branch.
 - **Source**: The issue's `comments`, with their authors
 - **CLI**: `gh issue view {n} --repo {repo} --json comments`
 - **By hand**: The issue's page
-- **Status**: `unverified`
+- **Status**: `verified` on 2026-12-30, by a session whose answer equaled the known one (the run "reads on GitHub")
 
 ## Writes
 

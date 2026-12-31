@@ -5138,3 +5138,10 @@ Correction, the review's, in block S4c: round 4's 21 sessions cost **21.67** US 
 "Round 4's results" do sum to 23.19, but the resume of "resumed" reported 2.43824, which includes the 1.5181634000000002
 of its first part. So the resume alone cost 0.92. The review's verified state in block S4b, "costs (23.19 for 21 sessions)
 ... All match", was wrong: the review had checked the sum, and not what a resume reports.
+
+**Part 1 of slice 4**, in block S4c: GitHub's adapter says what round 4 verified (CK-9 A). The test came first. On the
+adapter as it was, two of its nine tests failed: the one for the 15 statuses, and the one for the three meanings.
+- **The date**: 2026-12-30. The run "reads on GitHub" was made between blocks S3x and S3y, both of that day.
+- **The third meaning** is from `ci.yml`: the one workflow runs on a push to `main` or `dev`, and on a pull request.
+- **No run is repeated.** The adapter is part of the package, so the hash of a copy made from now on differs from
+  round 4's.

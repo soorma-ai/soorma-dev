@@ -6,10 +6,10 @@ Slice 3 showed that sessions load the method from an organization's copy, and re
 of its runs ended at or before the first gate. This slice shows the rest: a team that has only the configuration value
 builds one small tool, from intake to *Build and Test*. It is judged by check 6 in [the plan](plan.md), section 5.
 
-**Status**: planned, in block S4b ([the record](../methods-loading/record.md)). Nothing is built. The open points of
-section 4, CK-1 to CK-10, are all decided as recommended, **A**, with the stop of CK-8 at $40 (block S4c). The same
-block decides RV64-Q1 A, part 1 with a stop after it, and RV64-Q2 A, a comparison that checks part 2's reader before
-check 6.
+**Status**: planned, in block S4b ([the record](../methods-loading/record.md)). **Part 1, the adapter, is built** (block
+S4c). Parts 2 and 3 aren't. The open points of section 4, CK-1 to CK-10, are all decided as recommended, **A**, with the
+stop of CK-8 at $40 (block S4c). The same block decides RV64-Q1 A, part 1 with a stop after it, and RV64-Q2 A, a
+comparison that checks part 2's reader before check 6.
 
 **What it rests on**:
 - [the plan](plan.md): check 6 in section 5, slice 4's row in section 9, OP7 A and RV8-Q2 B in section 11;

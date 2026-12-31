@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 """Tests for the code host's adapters, and for the rules that name its capabilities: check 5's criteria 1, 2, 3 and 6.
 
-The capabilities are typed here from J-3 A, and the statuses from J-5 A, both in contract-and-sessions.md. Nothing here runs
-a host's command. The one thing that runs is the search for closing keywords, with a shell and grep.
+The capabilities are typed here from J-3 A, and the statuses from J-5 A, both in contract-and-sessions.md. What round 4
+verified, and the meanings that it made exact, are typed from CK-9 A, in build-and-check-6.md. Nothing here runs a host's
+command. The one thing that runs is the search for closing keywords, with a shell and grep.
 """
 
 import re
@@ -29,7 +30,28 @@ CAPABILITIES = {
 }
 # Each adapter's fields, in order (check 5's criterion 3, D7a). A person has no command line form.
 FIELDS = {"github.md": ["Meaning", "Source", "CLI", "By hand", "Status"], "manual.md": ["Meaning", "Source", "By hand", "Status"]}
-STATUS = {"github.md": "`unverified`", "manual.md": "`manual`"}  # until check 5's run (V-13, reading 10)
+# The reads of GitHub's adapter that a run verified, with the run and its date (CK-9 A). Every other entry there is
+# unverified: two reads had only empty answers (AA-2 A), and no write has been made.
+VERIFIED = {
+    "A change request's state and merge commit": ("reads on GitHub", "2026-12-30"),
+    "The change request that brought in a commit": ("reads on GitHub", "2026-12-30"),
+    "A change request's checks": ("reads on GitHub", "2026-12-30"),
+    "A push's CI run": ("reads on GitHub", "2026-12-30"),
+    "Open issues": ("reads on GitHub", "2026-12-30"),
+    "An issue's state": ("reads on GitHub", "2026-12-30"),
+    "An issue's comments": ("reads on GitHub", "2026-12-30"),
+}
+UNVERIFIED = [
+    "A change request's review comments", "The issues a change request will close", "Open a change request",
+    "Edit a change request's description", "Comment on a change request", "File an issue", "Comment on an issue",
+    "Rerun a CI run or check"]
+# The meanings that are made exact (CK-9 A). The first two are from round 4, the third from this repository's ci.yml, whose
+# one workflow runs on a push and on a pull request.
+MEANINGS = {
+    "A change request's checks": "A wait for them can print the list more than once, and only the last one counts.",
+    "A change request's review comments": "For a pull request without comments, the first command prints nothing.",
+    "A push's CI run": "One workflow can have more than one, such as one for the push and one for a pull request.",
+}
 # J-7, reading 1, and the commands of two other hosts.
 HOSTS_COMMAND = re.compile(r"(?<![\w-])(?:gh|glab|az)(?![\w-])|closingIssuesReferences|github\.com")
 KEYWORD = re.compile(r"`(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)`")
@@ -96,9 +118,7 @@ class Adapters(unittest.TestCase):
 
     def test_what_isnt_verified_uses_manual_mode(self):
         """Criterion 6, with J-5 A."""
-        for name, status in STATUS.items():
-            with self.subTest(adapter=name):
-                self.assertEqual({status}, {dict(entry)["Status"] for entry in self.entries(name).values()})
+        self.assertEqual({"`manual`"}, {dict(entry)["Status"] for entry in self.entries("manual.md").values()})
         rule = sections(markdown(RULES)["common/content-validation.md"], 2).get("Using a Code Host", "")
         items = [" ".join(item.split()) for item in re.findall(r"^- (.+?)(?=^- |^$|\Z)", rule, re.M | re.S)]
         chosen = {item.split(":")[0]: item for item in items}
@@ -106,6 +126,22 @@ class Adapters(unittest.TestCase):
         self.assertIn("`adapters/manual.md`", chosen.get("**Any other repository**, or one with no remote", ""))
         self.assertIn("**manual mode**", chosen.get("**Any other status**, or no tool for it", ""))
         self.assertIn("attested", rule)
+
+    def test_each_status_on_github_is_the_one_that_a_run_gave(self):
+        """V-13, reading 10, and CK-9 A."""
+        self.assertEqual(sorted(CAPABILITIES["Reads"] + CAPABILITIES["Writes"]), sorted([*VERIFIED, *UNVERIFIED]))
+        wanted = {name: f"`verified` on {date}, by a session whose answer equaled the known one (the run \"{run}\")"
+                  for name, (run, date) in VERIFIED.items()}
+        wanted.update(dict.fromkeys(UNVERIFIED, "`unverified`"))
+        self.assertEqual(wanted, {name: dict(entry)["Status"] for name, entry in self.entries("github.md").items()})
+
+    def test_the_three_meanings_are_exact(self):
+        """CK-9 A."""
+        found = self.entries("github.md")
+        for name, sentence in MEANINGS.items():
+            with self.subTest(capability=name):
+                self.assertIn(sentence, dict(found[name])["Meaning"])
+        self.assertNotIn("one for each workflow", dict(found["A push's CI run"])["Meaning"])
 
     def test_the_closing_keywords_are_in_the_adapter_and_the_check_in_the_rule(self):
         """V-8 A, J-1 A and J-7, reading 2."""
