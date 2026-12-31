@@ -107,7 +107,8 @@ its content with the branch.
 ### Open issues
 
 - **Meaning**: The open issues with a label, or with words in their title or text. A list ends at its limit without
-  saying so, and the search can miss other words for the same thing.
+  saying so, and the search can miss other words for the same thing. In round 4, only the form with a label was
+  verified, and the form with words is unverified.
 - **Source**: The repository's list of open issues, read to its end
 - **CLI**: `gh issue list --repo {repo} --state open --label {label} --limit 500`, or with `--search "{words}"` in place
   of the label

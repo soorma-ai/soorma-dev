@@ -5145,3 +5145,105 @@ adapter as it was, two of its nine tests failed: the one for the 15 statuses, an
 - **The third meaning** is from `ci.yml`: the one workflow runs on a push to `main` or `dev`, and on a pull request.
 - **No run is repeated.** The adapter is part of the package, so the hash of a copy made from now on differs from
   round 4's.
+
+## Block S4d, recorded 2026-12-31T08:23:56Z
+
+````text
+D5 spike, round 65 (S4d): part 1 reviewed; part 2a, the transcript reader and the comparison, test-first; stop after 2a for the human's comparison run
+
+You are the working session for D5's spike. In S4c you updated the plan and built part 1, the adapter.
+
+VERIFIED STATE (review, 2026-12-31)
+- soorma-dev HEAD = origin/dev = 9cc7c404c80583a3cba9c733a97a9c625fcec05c, above 0d372987f59cc9b3e16156ef0401d86edbb749e4. git status --short is empty.
+- CI run 52928833517, on 9cc7c40, concluded success.
+- Both messages pass the closing-keyword scan and carry the trailer. No local path, user name or email address was added.
+- The review read part 1's diff:
+  - the seven statuses, the two reads and six writes left unverified, and the three meanings are as decided;
+  - the third meaning matches ci.yml's push and pull_request triggers;
+  - the test types its expected values, covers all fifteen capabilities, and was red, then green.
+  - test_what_isnt_verified_uses_manual_mode now checks only manual.md. Its GitHub half moved into the new test. That is within step 5's foreseen change to that file.
+- The pages for section 3's answers, all under code.claude.com/docs/en/ (the review's docs agents, 2026-12-30):
+  1. sessions (the location), settings-reference (cleanupPeriodDays);
+  2. sessions;
+  3. claude-directory ("messages, tool calls, and tool results"). For permission_denials as "the authoritative record" of a stream: agent-sdk/typescript;
+  4. hooks (SubagentStop, agent_transcript_path) and claude-directory;
+  5. sessions;
+  6. hooks, unconfirmed as before;
+  7. none;
+  8. cli-reference;
+  9. hooks, and cli-reference for --plugin-dir.
+- Round 4's transcripts are on the human's machine: 18 session folders from the first set and 2 from the repeat, with subagent files where a subagent ran. The review asked the human to copy them before cleanupPeriodDays removes them. Their location is the human's and is written <transcripts> here. The streams are in <keep> and <keep-repeat>.
+- In round 4, the run "resumed" has two streams, resumed.jsonl and resumed-resume.jsonl, for one session ID and one transcript file. The run "reads on GitHub" started one subagent.
+
+HUMAN DECISION: RV65-Q1 A; RV65-Q2 A
+
+The review's questions:
+- RV65-Q1: how part 2 is built.
+  - A: two groups, each with a stop.
+    - 2a: the reader and the comparison. The human then runs the comparison and hands over its output.
+    - 2b: check 6's criteria, the 19th run (CK-3 A) and the first look.
+  - B: all of part 2 in one group.
+- RV65-Q2: "Open issues" was verified only with its label.
+  - A: one sentence in its entry says that round 4 verified the form with a label, and that the form with words is unverified. The test types that sentence.
+  - B: leave it.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in record.md below block S4c, with a heading time from date -u. Quote the decision line in your reply.
+2. In build-and-check-6.md:
+   - section 3: replace "on one of the five pages" with the page that the verified state names for each answer;
+   - section 1: part 2 becomes 2a and 2b, with a stop after each (RV65-Q1 A);
+   - the status line.
+3. RV65-Q2 A, test-first:
+   a. add the sentence to MEANINGS in test_adapters.py, and show it failing;
+   b. add the sentence to plugins/methods-spike/adapters/github.md;
+   c. show the test passing.
+   Gate, then commit steps 1 to 3 as one commit.
+4. Read everything part 2a depends on: check_machinery.py's stream reader and its tests, check_loading.py's reader (read only), and the plan's sections 1, 2, 3 and 7.
+   If you find open points, such as how calls are told equal, how a subagent's calls are matched with the stream's, or how the resumed run's two streams are joined, stop once with all of them, most critical first, each with options and your recommendation. Write no code before that stop.
+   If there are none, go on to step 5.
+5. Part 2a, test-first:
+   a. A reader that turns a transcript into the list of calls. It takes the session's .jsonl and its <session-id>/subagents/ folder. Work from the shape in block S4c only, with invented events typed in the tests.
+   b. A comparison command that the human runs as: compare <keep> <keep-repeat> <transcripts>. For each run's stream or streams, it finds the transcript by the stream's session ID, and compares the two lists of calls.
+      - It prints, for each run, only: the run's name, the counts of calls on each side (subagents' apart), and agree or the first index that differs, with the tool names there.
+      - It never prints a call's input, a result, a message or any metadata value.
+      - It ends with one line, all agree or how many differ, and exits 0 only if all agree.
+   c. The version of Claude Code that the reader is made for, 2.1.358, as a constant. The comparison prints the version that each stream names.
+   d. Each new test shown failing before its code, with its failing assertion, then passing.
+   Foreseen: new files under spikes/methods-machinery/ for the reader and its tests, or new functions in check_machinery.py with new tests in test_check_machinery.py; build-and-check-6.md; record.md. No earlier criterion, test or reader changes. Any other change is a stop.
+6. Gate. Commit 2a as one commit. Push both commits to origin dev, and watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status. If CI fails, read gh run view <run ID> --log-failed, then stop and report.
+7. Stop and report:
+   - the SHAs and the CI run ID, with its conclusion;
+   - each red assertion and the green results;
+   - the gate's counts;
+   - the comparison's exact command, ready for the human with <keep>, <keep-repeat> and <transcripts> as placeholders;
+   - what it prints for an invented agreeing run and an invented differing one;
+   - git status --short;
+   - anything you decided without asking.
+   Don't start 2b.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation (the review's standing clauses);
+  - read the whole group first, collect every open point, and stop once, most critical first (the review's standing clauses);
+  - a change to earlier approved code or tests is a stop unless step 3 or 5 names it (the review's standing clauses);
+  - never shape code or tests to avoid a check; a red check is fixed, never rerun until it passes (the review's standing clauses);
+  - never derive an expected value from the code it tests (the review's);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, no transcript excerpts, and no local path in the files. The tests' events are invented;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7);
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from the output that holds it (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry, then a stop (the review's standing clauses).
+- Test-first, red then green (the human's).
+- Every deferred part keeps a seam (the human's): the list of calls between reader and criteria (section 7). Prove value first (the human's).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000. Never run a background task or a sleep loop.
+- US English (the human's, 2026-12-26).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 2b and beyond, including check 6's criteria, the 19th run, the first look, the opening and the runbook; running the comparison, which the human does; any claude session or run; reading any transcript, stream or tool-results folder, including round 4's, the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); check_loading.py (read only); everything under plugins/ except plugins/methods-spike/adapters/github.md; tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````

@@ -45,12 +45,13 @@ UNVERIFIED = [
     "A change request's review comments", "The issues a change request will close", "Open a change request",
     "Edit a change request's description", "Comment on a change request", "File an issue", "Comment on an issue",
     "Rerun a CI run or check"]
-# The meanings that are made exact (CK-9 A). The first two are from round 4, the third from this repository's ci.yml, whose
-# one workflow runs on a push and on a pull request.
+# The meanings that are made exact (CK-9 A, and RV65-Q2 A for the open issues). The third is from this repository's ci.yml,
+# whose one workflow runs on a push and on a pull request. The others are from round 4.
 MEANINGS = {
     "A change request's checks": "A wait for them can print the list more than once, and only the last one counts.",
     "A change request's review comments": "For a pull request without comments, the first command prints nothing.",
     "A push's CI run": "One workflow can have more than one, such as one for the push and one for a pull request.",
+    "Open issues": "In round 4, only the form with a label was verified, and the form with words is unverified.",
 }
 # J-7, reading 1, and the commands of two other hosts.
 HOSTS_COMMAND = re.compile(r"(?<![\w-])(?:gh|glab|az)(?![\w-])|closingIssuesReferences|github\.com")
@@ -135,8 +136,8 @@ class Adapters(unittest.TestCase):
         wanted.update(dict.fromkeys(UNVERIFIED, "`unverified`"))
         self.assertEqual(wanted, {name: dict(entry)["Status"] for name, entry in self.entries("github.md").items()})
 
-    def test_the_three_meanings_are_exact(self):
-        """CK-9 A."""
+    def test_the_meanings_are_exact(self):
+        """CK-9 A and RV65-Q2 A."""
         found = self.entries("github.md")
         for name, sentence in MEANINGS.items():
             with self.subTest(capability=name):

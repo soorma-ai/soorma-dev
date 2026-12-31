@@ -7,9 +7,9 @@ of its runs ended at or before the first gate. This slice shows the rest: a team
 builds one small tool, from intake to *Build and Test*. It is judged by check 6 in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S4b ([the record](../methods-loading/record.md)). **Part 1, the adapter, is built** (block
-S4c). Parts 2 and 3 aren't. The open points of section 4, CK-1 to CK-10, are all decided as recommended, **A**, with the
-stop of CK-8 at $40 (block S4c). The same block decides RV64-Q1 A, part 1 with a stop after it, and RV64-Q2 A, a
-comparison that checks part 2's reader before check 6.
+S4c). Of part 2, group 2a comes next (RV65-Q1 A, block S4d). The open points of section 4, CK-1 to CK-10, are all
+decided as recommended, **A**, with the stop of CK-8 at $40 (block S4c). The same block decides RV64-Q1 A, part 1 with a
+stop after it, and RV64-Q2 A, a comparison that checks part 2's reader before check 6.
 
 **What it rests on**:
 - [the plan](plan.md): check 6 in section 5, slice 4's row in section 9, OP7 A and RV8-Q2 B in section 11;
@@ -22,12 +22,14 @@ comparison that checks part 2's reader before check 6.
 
 ## 1. The parts
 
-There are three, with a stop after each (RV63-Q1 A). None of them starts a session. The human does, after part 3.
+There are three, with a stop after each (RV63-Q1 A). Part 2 has two groups, 2a and 2b, also with a stop after each
+(RV65-Q1 A). No part starts a session. The human does, after part 3.
 
 | Part | Builds | Rests on | Shows, before its stop |
 |---|---|---|---|
 | **1. The adapter** | GitHub's adapter says which reads are verified, how and when. Its test follows | Round 4's run "reads on GitHub", and V-13's reading 10. CK-9 | The tests pass, and the real package still assembles |
-| **2. The judge's part** | Check 6's part of `check_machinery.py`, test-first, and the run's folder | CK-1's answer from the documentation, CK-2, CK-3 and CK-7. Part 1, because a changed adapter changes the copy's hash | For each script criterion, one invented run fails it alone, and one full success passes |
+| **2a. The reader and the comparison** | A reader that turns a transcript into a list of calls, and the comparison with round 4's streams, both test-first | CK-1's answers in section 3, and the form in block S4c. RV64-Q2 A | An invented run whose two lists agree passes, and each invented difference is found. Then the human runs the comparison, and hands over its output |
+| **2b. Check 6's criteria** | Check 6's part of `check_machinery.py`, test-first, the run's folder and the first look | 2a, with every run agreeing. CK-2, CK-3 and CK-7. Part 1, because a changed adapter changes the copy's hash | For each script criterion, one invented run fails it alone, and one full success passes |
 | **3. The opening and the runbook** | The opening, a runbook of its own, and the table of prepared answers | Part 2's commands, and CK-4 to CK-8 | The runbook's commands match the judge's, by test. Then the human runs it |
 
 ### Part 1: the adapter
@@ -44,6 +46,8 @@ There are three, with a stop after each (RV63-Q1 A). None of them starts a sessi
   the seven, so a status can't change unseen.
 
 ### Part 2: the judge's part
+
+2a makes the reader and the comparison, and 2b the rest.
 
 - A new part joins the judge's list, as slice 3's seam foresaw. It judges criteria 1 to 5 and 8, prints 6, 7 and 9 as
   "for reading", and never as passed.
@@ -73,9 +77,9 @@ There are three, with a stop after each (RV63-Q1 A). None of them starts a sessi
 
 ### After the parts
 
-First the human runs the comparison, and it has to agree for every run. Then the human runs the initiative and the
-judge. Round 4's rules hold: a void run is made again, and a failure stops for a
-decision (V-12 A). Then the results go into the record. Any fix, and what a fix needs again, is decided there.
+The comparison has agreed for every run by then (part 2a). The human runs the initiative and the judge. Round 4's rules
+hold: a void run is made again, and a failure stops for a decision (V-12 A). Then the results go into the record. Any
+fix, and what a fix needs again, is decided there.
 
 ## 2. Check 6's criteria, and where the evidence comes from
 
@@ -101,24 +105,23 @@ criteria 1 to 3 run again.
 
 ## 3. What Claude Code's documentation says
 
-The review read it on 2026-12-30, and this session didn't (block S4c). It names five pages for its answers: `sessions`,
-`claude-directory`, `settings-reference`, `hooks` and `cli-reference`, all under `code.claude.com/docs/en/`. Where the
-block says which page an answer is from, the table does too. "Observed" is what the review saw in round 4's transcripts,
-from version 2.1.358. No page promises it.
+The review read it on 2026-12-30, and this session didn't (blocks S4c and S4d). The table names the page of each answer.
+All are under `code.claude.com/docs/en/`. "Observed" is what the review saw in round 4's transcripts, from version
+2.1.358. No page promises it.
 
 | # | Question | Answer | Basis | What follows |
 |---|---|---|---|---|
-| 1 | Is the transcript documented? | Yes: one JSONL file for each session, in Claude Code's own projects folder. It is kept for `cleanupPeriodDays`, by default 30 | Documented, on one of the five pages | The human copies it right after the run. **Round 4's transcripts have the same limit**, so the comparison has to run, or they have to be copied, before they are removed |
+| 1 | Is the transcript documented? | Yes: one JSONL file for each session, in Claude Code's own projects folder. It is kept for `cleanupPeriodDays`, by default 30 | Documented, `sessions`, and `settings-reference` for how long it is kept | The human copies it right after the run. **Round 4's transcripts have the same limit**, so the comparison has to run, or they have to be copied, before they are removed |
 | 2 | Is the form of its events stable? | No: "internal to Claude Code and changes between versions". The page points to `/export` or the script interfaces instead | Documented, `sessions` | The reader is made for 2.1.358's form, and the results say so. The comparison shows that it reads that form. Another version is named in the result |
-| 3 | Does it hold every call, its input and its result? | Yes | Documented, on one of the five pages. Observed: each run's calls match its stream's, by ID and in order | CK-1's A stands |
+| 3 | Does it hold every call, its input and its result? | Yes | Documented, `claude-directory`. Observed: each run's calls match its stream's, by ID and in order | CK-1's A stands |
 | | And a call that failed or was refused? | A result marked as an error. Only its text tells a refusal, a hook's refusal and a failure apart | Observed. The documentation doesn't say | The list says only that a call didn't work. Whether permissions refused a needed one comes from the human's notes |
-| 4 | Are a subagent's calls in it? | In files of their own with the same form, in the folder `<session-id>/subagents/` | Documented, on one of the five pages | The human hands over that folder too. If the session started a subagent whose file is missing, criteria 3 and 5 are void |
-| 5 | What does a resume leave? | The same file goes on. Only `--fork-session` makes a new session | Documented, on one of the five pages. Observed: one run has both of its starts in one file | A pause is allowed (CK-7 A). The runbook doesn't use `--fork-session` |
+| 4 | Are a subagent's calls in it? | In files of their own with the same form, in the folder `<session-id>/subagents/` | Documented, `hooks` and `claude-directory` | The human hands over that folder too. If the session started a subagent whose file is missing, criteria 3 and 5 are void |
+| 5 | What does a resume leave? | The same file goes on. Only `--fork-session` makes a new session | Documented, `sessions`. Observed: one run has both of its starts in one file | A pause is allowed (CK-7 A). The runbook doesn't use `--fork-session` |
 | | And a compaction? | The same file goes on, with an event that marks the place | Observed. The documentation doesn't say | A compaction is allowed (CK-7 A). The first look can't show it so early, so the judge says if it finds the mark |
 | 6 | Does it hold SessionStart's output? | Yes, as observed: a start and a resume each add one | Observed. A sentence on `hooks` says so, but a second reading couldn't confirm its words | The judge compares it with the audit log for criterion 2. Without it, the audit log is enough |
 | 7 | How does it hold an answer picked from a list? | Not known | Neither documented nor observed | The reader counts only what it knows as a message, and criterion 9's reading says so |
-| 8 | Do `--session-id` and `--resume` work in an interactive session? | Yes. The ID must be a valid UUID | Documented, on one of the five pages | The runbook fixes the ID before the start, as stage 1 did |
-| 9 | Could C, the recorder, be built? | Yes. A hook's input names the tool, its input and its result, and `--plugin-dir` can be repeated. A refused call fires no event for a failure | Documented, `hooks`, and for `--plugin-dir` one of the five pages | C stays the named fallback. It would miss why a call was refused, as A does |
+| 8 | Do `--session-id` and `--resume` work in an interactive session? | Yes. The ID must be a valid UUID | Documented, `cli-reference` | The runbook fixes the ID before the start, as stage 1 did |
+| 9 | Could C, the recorder, be built? | Yes. A hook's input names the tool, its input and its result, and `--plugin-dir` can be repeated. A refused call fires no event for a failure | Documented, `hooks`, and for `--plugin-dir` `cli-reference` | C stays the named fallback. It would miss why a call was refused, as A does |
 
 **The form that the reader is made for**, by the names of the keys, is in block S4c. Its values there are invented.
 
