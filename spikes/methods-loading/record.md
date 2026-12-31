@@ -5019,3 +5019,122 @@ RULES AND WHERE THEY COME FROM
 
 OUT OF BOUNDS: any code, test, adapter or script change; part 1 of slice 4 and beyond; any claude session or run; reading any transcript, stream or tool-results folder, including the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); everything under plugins/ (read only); tools/ and .github/; rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
 ````
+
+## Block S4c, recorded 2026-12-31T07:58:35Z
+
+````text
+D5 spike, round 64 (S4c): the decisions on CK-1 to CK-10, the documentation's answers and the cost correction go into the plan; then part 1 (the adapter), test-first; stop after part 1
+
+You are the working session for D5's spike. In S4b you wrote slice 4's plan, build-and-check-6.md.
+
+VERIFIED STATE (review, 2026-12-30)
+- soorma-dev HEAD = origin/dev = 51e6a245462c585158994b2fa422923fdec91b67. git status --short is empty. CI run 52715784309, on 51e6a24, concluded success.
+- The review read build-and-check-6.md in full:
+  - its nine criteria match plan.md section 5 word for word;
+  - your reads stayed inside soorma-dev and your scratch folder.
+- The cost (the review checked the streams):
+  - your S4b reading is right: the resume's reported cost includes the cost before the resume;
+  - in the resume's stream, the token counts are the first part's plus its own (input 20 + 8 = 28, output 19515 + 4491 = 24006);
+  - the 21 reported costs sum to 23.19, and the real spend is 21.67;
+  - the review's S4b verified state said "costs (23.19 for 21 sessions) ... All match". That was wrong: the review checked the sum, not what a resume reports.
+- The documentation's answers to your section 3. Sources are code.claude.com/docs/en/ sessions, claude-directory, settings-reference, hooks and cli-reference, read by the review's agents on 2026-12-30:
+  1. Documented: "By default, Claude Code stores transcripts as JSONL at ~/.claude/projects/<project>/<session-id>.jsonl". They are kept for cleanupPeriodDays, default 30.
+  2. Documented as internal. The sessions page, read in full: "The entry format is internal to Claude Code and changes between versions, so scripts that parse these files directly can break on any release. To build on session data, use /export or the script interfaces instead."
+  3. Documented: the transcript holds "messages, tool calls, and tool results". Not documented: how a failed call or a refused call is marked in it. For a stream, the SDK page calls the result's permission_denials "the authoritative record".
+  4. Documented: a subagent's calls are in a separate file in the same format, at <session-id>/subagents/agent-<id>.jsonl. SubagentStop's input names it as agent_transcript_path.
+  5. Documented: a resume writes to the same transcript; --fork-session makes a new session ID. Not documented: what a compaction does to the file on disk.
+  6. Quoted by the docs agent from the hooks page: "Claude Code saves the injected text in the session transcript." A second read couldn't confirm that sentence word for word, so treat it as likely, not settled.
+  7. Not documented: how an answer picked from a list is recorded.
+  8. Documented: --session-id ("must be a valid UUID") and --resume work without -p.
+  9. Documented:
+     - every hook's input carries transcript_path;
+     - PreToolUse carries tool_name, tool_input and tool_use_id, and PostToolUse adds tool_response;
+     - PostToolUseFailure carries an error field, and refusals don't fire it;
+     - --plugin-dir can be repeated.
+- The review's observations on Claude Code 2.1.358, from round 4's runs. Observed, not documented:
+  - claude -p runs write transcripts too, so round 4's 18 runs have them;
+  - each transcript's tool calls match its stream's by ID and order. Run 1 has 58 and 58. Run 12 has 77 = 52 + 25, both starts in one file;
+  - a compaction stays in the same file, as a system event with subtype compact_boundary;
+  - the SessionStart output is in the transcript. A start and a resume each add one.
+  - a refused call is a tool_result with is_error true. Only its text tells a refusal from a hook's refusal or a failure.
+- The transcript's shape, as key names. The values are invented and nothing is quoted:
+  - Each line is one JSON object with a top-level "type": "user", "assistant", "attachment" or "system", plus metadata types that the reader ignores. Common keys are "sessionId", "uuid", "parentUuid", "timestamp" and "isSidechain".
+  - An assistant event: "message": {"content": [{"type": "tool_use", "id": "toolu_X", "name": "Read", "input": {...}}]}
+  - A user event: "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_X", "content": "...", "is_error": false}]}, and often "toolUseResult".
+  - A hook's output: "type": "attachment", "attachment": {"type": "hook_success", "hookEvent": "SessionStart", "hookName": "SessionStart:startup" (or "SessionStart:resume"), "exitCode": 0, "stdout": "...", "stderr": "", "content": "..."}
+  - A subagent's file has the same shape, with "isSidechain": true, and a sibling file agent-<id>.meta.json.
+  - Metadata events also hold account and organization identifiers. The reader must never print them.
+- Plan files for part 1: plugins/methods-spike/adapters/github.md, and spikes/methods-machinery/tests/test_adapters.py, whose line 32 pins STATUS "until check 5's run".
+
+HUMAN DECISION: CK-1 A; CK-2 A; CK-3 A; CK-4 A; CK-5 A; CK-6 A; CK-7 A; CK-8 A, with the stop at $40; CK-9 A; CK-10 A; RV64-Q1 A; RV64-Q2 A
+
+CK-1 to CK-10 are your questions, with the options in build-and-check-6.md section 4. The review's questions:
+- RV64-Q1: what this block does.
+  - A: the plan's update, then part 1, with a stop after part 1.
+  - B: the plan's update only, then a stop.
+- RV64-Q2: is part 2's reader checked before check 6?
+  - A: part 2 adds a comparison command that the human runs over round 4's 18 runs. For each, it reads the transcript with the new reader and the stream with the judge's existing one, and prints only counts and whether the two lists of calls agree. The reader counts as ready only if every run agrees.
+    - The judge records the Claude Code version that it was checked on. If a later run shows another version, the judge says so.
+  - B: no comparison. The first look at check 6's first gate is the only early check.
+  If you see a reason against A, give it with your recommendation in the report. The review hasn't read part 2's design.
+
+STEPS
+1. Before any reading, record this whole block, as sent, in record.md below block S4b, with a heading time from date -u. Quote the decision line in your reply.
+2. Below it, add a correction entry, as S3z's was, without changing earlier entries. It is the review's: round 4's spend was 21.67, not 23.19, because the resume's reported cost includes its first part. The review's S4b verified state was wrong to say "All match".
+3. Update build-and-check-6.md:
+   - the status: the decisions, block S4c;
+   - section 3: each answer, marked documented (with its page) or observed by the review (2.1.358), and what follows for the plan, using your own "if no" column;
+   - CK-1: the human hands over the session's whole folder, the .jsonl and its <session-id>/subagents/ folder. The reader is written for 2.1.358's form and says so in the results. RV64-Q2's comparison goes before the first run;
+   - section 5: 21.67, with the reason;
+   - section 8: whatever RV64-Q2 adds.
+   Keep part 2's design at the level the plan already has, and don't write its code.
+4. Gate, then commit this as one commit: the record entries and the plan.
+5. Part 1, test-first, as section 1 and CK-9 A say:
+   a. In test_adapters.py, write the typed list:
+      - the seven verified reads, each with its run and date, and the two reads plus six writes still unverified;
+      - the three meanings.
+      Run it on the current adapter, and show it failing with its failing assertion.
+   b. Change plugins/methods-spike/adapters/github.md: the seven statuses, and the three meanings. Take the third from this repository's ci.yml, read in full.
+   c. Show the test passing, and run the whole gate.
+   Foreseen: those two files, the record, and build-and-check-6.md's status line. Any other change is a stop. That includes a test that pins a hash, a fixture or an assembly, and that breaks because the adapter changed: report it, don't edit it.
+6. Commit part 1 as a second commit. Push both to origin dev. Watch the new CI run to its end with gh run watch <run ID> --repo soorma-ai/soorma-dev --exit-status. If CI fails, read gh run view <run ID> --log-failed, then stop and report.
+7. Stop and report:
+   - both SHAs and the CI run ID, with its conclusion;
+   - the red assertion and the green result;
+   - the gate's counts;
+   - the seven statuses and the three meanings, as written;
+   - your recommendation on RV64-Q2 if it differs from A;
+   - git status --short;
+   - anything you decided without asking.
+   Don't start part 2.
+
+RULES AND WHERE THEY COME FROM
+- S2k's rules stand unchanged, as recorded in record.md. In short:
+  - stop and ask where the sources are silent or contradictory, with a recommendation (the review's standing clauses);
+  - read the whole group first, collect every open point, and stop once, most critical first (the review's standing clauses);
+  - a change to earlier approved code or tests is a stop unless step 5 names it (the review's standing clauses);
+  - never shape code or tests to avoid a check; a red check is fixed, never rerun until it passes (the review's standing clauses);
+  - no model session (RV2-Q1 A);
+  - the threat model (RV20-Q3 A, in plan.md);
+  - the floor (D8r, CONTRIBUTING). No soorma content, no other real organization's, no answers from GitHub, no transcript excerpts, and no local path in the files. The key names above aren't excerpts. Quote the documentation only as briefly as the plan needs, with its page;
+  - commits on dev, as a heredoc into git commit -F -, with the trailer naming your model (S1-Q7);
+  - write "for #N", never a closing keyword (hazard 1);
+  - copy every identifier from the output that holds it (hazard 27);
+  - a refused command is a stop (hazard 4);
+  - a network timeout gets one logged retry, then a stop (the review's standing clauses).
+- Test-first, red then green (the human's).
+- Every deferred part keeps a seam (the human's). Prove value first (the human's).
+- Foreground only (the human's, 2026-12-18). Give every Bash call that can run past 2 minutes the timeout 600000. Never run a background task or a sleep loop.
+- US English (the human's, 2026-12-26).
+- Network:
+  - git fetch and git push origin dev in soorma-dev;
+  - gh run list, gh run watch and gh run view --log-failed for soorma-ai/soorma-dev (S2g).
+- Precedence: where this block conflicts with soorma-dev's README, CONTRIBUTING or the repository's rules, those win. Stop and report the conflict.
+
+OUT OF BOUNDS: part 2 and beyond, including the reader's code and the comparison command; any claude session or run; reading any transcript, stream or tool-results folder, including round 4's, the review's and your own; the human's run and results folders; the plugin's data folder; Claude Code's documentation, which the review reads; plan.md (read only); everything under plugins/ except plugins/methods-spike/adapters/github.md; tools/ and .github/ (read ci.yml only); rewriting record.md's earlier entries; issues, pull requests, merges and tags; plugin installs, marketplaces and settings; memory notes; other repositories; rebase, amend or force-push.
+````
+
+Correction, the review's, in block S4c: round 4's 21 sessions cost **21.67** US dollars, not 23.19. The 21 costs in
+"Round 4's results" do sum to 23.19, but the resume of "resumed" reported 2.43824, which includes the 1.5181634000000002
+of its first part. So the resume alone cost 0.92. The review's verified state in block S4b, "costs (23.19 for 21 sessions)
+... All match", was wrong: the review had checked the sum, and not what a resume reports.

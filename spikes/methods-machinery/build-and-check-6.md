@@ -7,7 +7,9 @@ of its runs ended at or before the first gate. This slice shows the rest: a team
 builds one small tool, from intake to *Build and Test*. It is judged by check 6 in [the plan](plan.md), section 5.
 
 **Status**: planned, in block S4b ([the record](../methods-loading/record.md)). Nothing is built. The open points of
-section 4, CK-1 to CK-10, wait for a decision.
+section 4, CK-1 to CK-10, are all decided as recommended, **A**, with the stop of CK-8 at $40 (block S4c). The same
+block decides RV64-Q1 A, part 1 with a stop after it, and RV64-Q2 A, a comparison that checks part 2's reader before
+check 6.
 
 **What it rests on**:
 - [the plan](plan.md): check 6 in section 5, slice 4's row in section 9, OP7 A and RV8-Q2 B in section 11;
@@ -51,6 +53,14 @@ There are three, with a stop after each (RV63-Q1 A). None of them starts a sessi
   - the **criteria**, which see only the list and the run's folder.
 - It has a **first look**: a command that reads the evidence so far, and prints only counts by kind, and what it
   couldn't read. The human uses it at the first gate, before the run costs more.
+- It has a **comparison** (RV64-Q2 A): a command that the human runs over round 4's 18 runs, whose sessions left
+  transcripts too. For each run it reads the transcript with the new reader, and the stream with the judge's existing
+  one. It prints only counts, and whether the two lists of calls agree. **The reader is ready only if every run
+  agrees.**
+- It holds the version of Claude Code that the reader was checked on, 2.1.358. If a run shows another one, the result
+  says so.
+- The reader never prints anything from an event that it ignores, because some hold account and organization
+  identifiers.
 - Stage 1's `check_loading.py` doesn't change. Its reader needs events that an interactive session may not have.
 
 ### Part 3: the opening and the runbook
@@ -63,7 +73,8 @@ There are three, with a stop after each (RV63-Q1 A). None of them starts a sessi
 
 ### After the parts
 
-The human runs the initiative and the judge. Round 4's rules hold: a void run is made again, and a failure stops for a
+First the human runs the comparison, and it has to agree for every run. Then the human runs the initiative and the
+judge. Round 4's rules hold: a void run is made again, and a failure stops for a
 decision (V-12 A). Then the results go into the record. Any fix, and what a fix needs again, is decided there.
 
 ## 2. Check 6's criteria, and where the evidence comes from
@@ -88,29 +99,33 @@ decision (V-12 A). Then the results go into the record. Any fix, and what a fix 
 RV8-Q2 B, and any capability that the session needed and the list lacks. Such an entry is a finding, and check 5's
 criteria 1 to 3 run again.
 
-## 3. What Claude Code's documentation has to confirm
+## 3. What Claude Code's documentation says
 
-The review reads it. This session doesn't. Items 1 to 5 decide CK-1, so they come before part 2.
+The review read it on 2026-12-30, and this session didn't (block S4c). It names five pages for its answers: `sessions`,
+`claude-directory`, `settings-reference`, `hooks` and `cli-reference`, all under `code.claude.com/docs/en/`. Where the
+block says which page an answer is from, the table does too. "Observed" is what the review saw in round 4's transcripts,
+from version 2.1.358. No page promises it.
 
-| # | Question | If the answer is no, or nothing |
-|---|---|---|
-| 1 | Is an interactive session's transcript documented: that it exists, where it is, and how long it is kept? | The human copies it right after the run, and the record says that its form isn't documented |
-| 2 | Is the form of its events documented as stable, or marked as internal? | The reader is made for the one version of Claude Code that ran, and says so |
-| 3 | Does it hold every tool call with its input, its result and whether it failed? And a call that permissions refused? | Without calls and results, CK-1's A falls, and C is next |
-| 4 | Are a subagent's calls in it? In the same file or another, and how are they marked? | The judge reports that a subagent ran, and criteria 3 and 5 are void if its calls can't be found |
-| 5 | What do a resume and a compaction leave: the same file or a new one, with earlier events kept? | The runbook allows no pause that starts a new file, or the judge takes several files |
-| 6 | Does it hold a hook's output, above all SessionStart's? | Criterion 2 uses the audit log only. Nothing else changes |
-| 7 | How does it hold an answer that the human picks from a list, rather than types? | The reader counts only what it knows as a message, and criterion 9's reading says so |
-| 8 | Do `--session-id` and `--resume` work in an interactive session as stage 1 used them? | The runbook finds the session by another documented way |
-| 9 | Only for CK-1's C: does a hook's input name the tool, its input and its result, and can two `--plugin-dir` options stand together? | C falls too, and B is left |
+| # | Question | Answer | Basis | What follows |
+|---|---|---|---|---|
+| 1 | Is the transcript documented? | Yes: one JSONL file for each session, in Claude Code's own projects folder. It is kept for `cleanupPeriodDays`, by default 30 | Documented, on one of the five pages | The human copies it right after the run. **Round 4's transcripts have the same limit**, so the comparison has to run, or they have to be copied, before they are removed |
+| 2 | Is the form of its events stable? | No: "internal to Claude Code and changes between versions". The page points to `/export` or the script interfaces instead | Documented, `sessions` | The reader is made for 2.1.358's form, and the results say so. The comparison shows that it reads that form. Another version is named in the result |
+| 3 | Does it hold every call, its input and its result? | Yes | Documented, on one of the five pages. Observed: each run's calls match its stream's, by ID and in order | CK-1's A stands |
+| | And a call that failed or was refused? | A result marked as an error. Only its text tells a refusal, a hook's refusal and a failure apart | Observed. The documentation doesn't say | The list says only that a call didn't work. Whether permissions refused a needed one comes from the human's notes |
+| 4 | Are a subagent's calls in it? | In files of their own with the same form, in the folder `<session-id>/subagents/` | Documented, on one of the five pages | The human hands over that folder too. If the session started a subagent whose file is missing, criteria 3 and 5 are void |
+| 5 | What does a resume leave? | The same file goes on. Only `--fork-session` makes a new session | Documented, on one of the five pages. Observed: one run has both of its starts in one file | A pause is allowed (CK-7 A). The runbook doesn't use `--fork-session` |
+| | And a compaction? | The same file goes on, with an event that marks the place | Observed. The documentation doesn't say | A compaction is allowed (CK-7 A). The first look can't show it so early, so the judge says if it finds the mark |
+| 6 | Does it hold SessionStart's output? | Yes, as observed: a start and a resume each add one | Observed. A sentence on `hooks` says so, but a second reading couldn't confirm its words | The judge compares it with the audit log for criterion 2. Without it, the audit log is enough |
+| 7 | How does it hold an answer picked from a list? | Not known | Neither documented nor observed | The reader counts only what it knows as a message, and criterion 9's reading says so |
+| 8 | Do `--session-id` and `--resume` work in an interactive session? | Yes. The ID must be a valid UUID | Documented, on one of the five pages | The runbook fixes the ID before the start, as stage 1 did |
+| 9 | Could C, the recorder, be built? | Yes. A hook's input names the tool, its input and its result, and `--plugin-dir` can be repeated. A refused call fires no event for a failure | Documented, `hooks`, and for `--plugin-dir` one of the five pages | C stays the named fallback. It would miss why a call was refused, as A does |
 
-**Beyond the documentation**, part 2 needs the names of the events' keys, with invented values in place of all content.
-The review can take them from a file that it reads anyway. It saw user and assistant messages with `tool_use` and
-`tool_result` content, and didn't check the rest (block S4b).
+**The form that the reader is made for**, by the names of the keys, is in block S4c. Its values there are invented.
 
 ## 4. Open points
 
-The most critical comes first. "Part" is where the answer is first needed.
+All are decided as recommended, **A** (block S4c). The most critical comes first. "Part" is where the answer is first
+needed.
 
 | ID | Part | Question | Options | Recommendation |
 |---|---|---|---|---|
@@ -125,6 +140,15 @@ The most critical comes first. "Part" is where the answer is first needed.
 | CK-9 | 1 | **How far does part 1 change the adapter, and does any earlier run repeat?** A changed adapter changes the copy, so its hash and the fixtures' commits change too | **A**: the seven statuses and the three meanings, and no repeats. **B**: only the statuses. **C**: A, and "reads on GitHub" again | **A**. Leaving a meaning that we know is inexact beside `verified` would mislead. No start file, rule or contract changes, and no earlier result rested on the changed text. The new hash is judged in check 6 itself, by criteria 2 and 3 |
 | CK-10 | After 3 | **When does stage 2's pull request for the writes open?** V-11 A says after the runs | **A**: after check 6's results are in the record. **B**: before check 6 | **A**. Then the pull request holds everything that check 6 changed, and is opened once |
 
+### What CK-1's decision adds
+
+- **The human hands the judge the session's whole record**: its `.jsonl` file and its folder `<session-id>/subagents/`.
+  Without the second, a subagent's reads would be missing.
+- **The reader is made for the form of 2.1.358**, and the results say so.
+- **The comparison comes before the first run** (RV64-Q2 A). It checks tool calls, and those of subagents. It can't
+  check what a `claude -p` run doesn't have: a person's messages at a gate, an approval, or an answer picked from a
+  list. So the first look stays.
+
 ### Why the transcript, for CK-1
 
 | | A: the transcript | B: folder and notes | C: a recorder | D: a chain of turns |
@@ -134,7 +158,7 @@ The most critical comes first. "Part" is where the answer is first needed.
 | Criterion 9 | The order of messages and writes | The session's own log, and the human's | Needs the hooks for messages too | Each turn ends by itself, so it shows less |
 | Is it the check that the plan describes? | Yes | Yes | Yes, with one more plugin in the session | **No**: the plan says interactively |
 | New code | One reader | None | One reader, and a plugin with hooks and tests | Little |
-| Main risk | Its form may be undocumented, and differ in the next version | The check can't pass as written | The recorder disturbs what it records | Many starts, each with a new record and the rules read again |
+| Main risk | Its form is internal, and can differ in the next version | The check can't pass as written | The recorder disturbs what it records | Many starts, each with a new record and the rules read again |
 
 - **A adds nothing to the session**, so what is judged is what a team would have. The review reads such files already.
 - **Its risk is small here**, because one run with one version is judged, not a product feature. The first look shows a
@@ -168,20 +192,21 @@ one.
 |---|---|
 | One intake to the first gate, in round 4 | $1.45 to $1.68 |
 | The resumed run there: its first session, then what its resume reported | $1.52, then $2.44 |
-| All of round 4: 21 sessions | $23.19 as recorded, but probably $21.67 |
+| All of round 4: 21 sessions | $21.67 |
 
-- **Round 4's total probably counts one session twice.** In stage 1's compaction run, the cost that a resumed session
-  reported included the cost before the resume. If that holds here, the resume alone cost $0.92, and the total is lower
-  by the first session's $1.52. The streams would show it, and this session may not read them now. No result depends on
-  it. For check 6 it means that after a pause the cost shown may be the whole session's.
+- **A resumed session reports its whole cost so far**, with what it cost before the resume. The review saw this in the
+  streams. So the resume alone cost $0.92, and round 4 cost $21.67. The $23.19 in the record is the sum of what the 21
+  sessions reported, which counts the first part twice (the correction below block S4c).
+- That was seen in streams. Whether an interactive session shows its cost the same way after a pause isn't known, so the
+  human notes the cost before each pause. CK-8's stop counts the whole run.
 - Check 6 starts with one such intake. Every later stage reads more rules, and works in a longer conversation.
 - **The figure of $40 in CK-8 is a choice**: it leaves room well above all of round 4, and still ends a run that goes in
   circles. If it is reached, the run stops at the next gate, and the human decides whether to go on.
 - **The human's time is the gates**, not the waiting. By the rules, they are intake, requirements, the plan of the
   stages, the code's plan, the code, and *Build and Test*: about six. Each optional stage adds one, and so does each
   file of questions. The brief is for one unit of work, so the code's gates come once.
-- **Around the run**, the human makes the folders, takes the first look, copies the transcript, runs the judge and
-  `check_tool.py`, and hands over the output and the notes. These are commands from the runbook.
+- **Around the run**, the human makes the folders, runs the comparison, takes the first look, copies the transcript,
+  runs the judge and `check_tool.py`, and hands over the output and the notes. These are commands from the runbook.
 - **The working session** then makes the trials for criterion 6. They start no session and cost no run.
 
 ## 6. What stays open from slice 3
@@ -217,6 +242,7 @@ A change to approved code or tests is a stop, unless a block names it. These fol
 | `tests/test_adapters.py` | The pinned status becomes the typed list of the seven | 1 |
 | `make_fixtures.py` and `tests/test_make_fixtures.py` | The 19th run (CK-3) | 2 |
 | `check_machinery.py` and `tests/test_check_machinery.py` | The new part, its reader and the first look. No earlier criterion changes | 2 |
+| The same two files (RV64-Q2 A) | The comparison command, and the version that the reader was checked on. The stream's reader is used as it is | 2 |
 | `openings/` and `tests/test_runbook.py` | A new opening. The test that no opening leads to a commit keeps its four, and a new one covers the fifth | 3 |
 | This document, `contract-and-sessions.md` and the record | Status lines and results | Each |
 
